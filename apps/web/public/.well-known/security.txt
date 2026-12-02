@@ -1,0 +1,8 @@
+# RFC 9116 security.txt for MediLens (DRAFT: owner must replace every placeholder before launch).
+# Placeholder domain (.invalid) is intentional. The owner must set the real security mailbox
+# and the real canonical/policy URLs before this file is published.
+Contact: mailto:security@example.invalid
+Expires: 2027-11-30T23:59:00Z
+Policy: https://medilens.example.invalid/security/vdp
+Preferred-Languages: vi, en
+Canonical: https://medilens.example.invalid/.well-known/security.txt

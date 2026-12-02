@@ -18,14 +18,17 @@
 State-changing BFF routes additionally check `Origin`/a CSRF token. Use the `__Host-` cookie prefix in prod.
 
 ## API configuration (`MEDILENS_OIDC_*`)
-| Variable | Keycloak (local) | Cognito |
+| Variable | Keycloak (local) | Cognito (staging/prod) |
 |---|---|---|
-| `ISSUER` | `http://localhost:8080/realms/medilens` | `https://cognito-idp.<region>.amazonaws.com/<pool-id>` |
-| `AUDIENCE` | `medilens-api` (audience mapper) | app client id |
-| `JWKS_URL` | `<issuer>/protocol/openid-connect/certs` | `<issuer>/.well-known/jwks.json` |
-| `ROLES_CLAIMS` | `realm_access.roles` | `cognito:groups` |
+| `MEDILENS_OIDC_ISSUER` | `http://localhost:8080/realms/medilens` | terraform output `oidc_issuer_url` |
+| `MEDILENS_OIDC_CLIENT_IDS` (JSON list) | unset (falls back to `MEDILENS_OIDC_AUDIENCE`) | `["<app client id>"]`, terraform output `oidc_client_id` |
+| `MEDILENS_OIDC_AUDIENCE` | `medilens-api` (audience mapper) | unused when client ids are set |
+| `MEDILENS_OIDC_JWKS_URL` | `<issuer>/protocol/openid-connect/certs` | `<issuer>/.well-known/jwks.json` |
+| `MEDILENS_OIDC_ROLES_CLAIMS` | `realm_access.roles` | `cognito:groups` |
 
-Note: Cognito access tokens carry `client_id` instead of `aud`; configure a resource server or validate ID tokens, otherwise the `aud` check will (correctly) reject.
+The ECS task definitions (`infra/terraform/envs/{staging,prod}/services.tf`) set the issuer, client ids and JWKS URL from the identity module. The environment name is the plain `ENV` variable (`local|dev|staging|prod`) read by api, worker and phi-service; outside `local` the api refuses to start without issuer and client ids, phi-service without `PHI_KEK_B64`, and the worker without its gateway settings. Other service settings in AWS: `PHI_SERVICE_URL` (api), `AI_GATEWAY_URL` (worker); secrets `PHI_SERVICE_SECRET`, `PHI_KEK_B64`, `AI_GATEWAY_SERVICE_SECRET` come from Secrets Manager ARNs, never literals. The web BFF uses `AUTH_OIDC_ISSUER` / `AUTH_OIDC_CLIENT_ID` (no `AUTH_OIDC_CLIENT_SECRET` for the public Cognito client).
+
+Note: Cognito access tokens carry `client_id` instead of `aud`; the API checks `client_id` against `MEDILENS_OIDC_CLIENT_IDS`.
 
 ## Behaviour
 - Algorithms are pinned (default `RS256`); `none`/HS* and tokens without `kid` are rejected.

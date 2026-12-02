@@ -24,6 +24,7 @@ class Env:
     doc: UUID  # alice's document
     low: UUID  # alice's low-confidence field
     high: UUID  # alice's high-confidence field
+    rls: dict[str, bool]  # set rls['on'] = False to run as the superuser (BYPASSRLS, BUG-17)
 
     def query(self, sql: str, **params: object) -> list[tuple[object, ...]]:
         engine = make_engine(self.url)
@@ -77,9 +78,12 @@ def env(migrated_url: str) -> Iterator[Env]:  # noqa: F811
             for f, conf in (("a.low", 0.5), ("b.high", 0.95))
         ]
 
+    rls = {"on": True}
+
     @event.listens_for(engine, "begin")
     def _as_app_rw(conn):  # type: ignore[no-untyped-def]
-        conn.exec_driver_sql("SET LOCAL ROLE app_rw")  # RLS applies, like the real login role
+        if rls["on"]:
+            conn.exec_driver_sql("SET LOCAL ROLE app_rw")  # RLS applies, like the real login role
 
     factory = make_session_factory(engine)
     current = {"sub": "alice"}
@@ -95,5 +99,7 @@ def env(migrated_url: str) -> Iterator[Env]:  # noqa: F811
             app.dependency_overrides[get_current_user] = lambda: Principal(sub=current["sub"])
         return TestClient(app)
 
-    yield Env(make_client(True), make_client(False), migrated_url, current, doc, ids[0], ids[1])
+    yield Env(
+        make_client(True), make_client(False), migrated_url, current, doc, ids[0], ids[1], rls
+    )
     engine.dispose()

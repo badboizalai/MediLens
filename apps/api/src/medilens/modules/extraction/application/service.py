@@ -22,10 +22,11 @@ class ReviewService:
 
     def _open(self, subject: str, document_id: UUID) -> tuple[UUID, UUID]:
         actor = self._repo.resolve(subject)
-        run = self._repo.latest_run(document_id) if actor else None  # RLS hides others' runs
-        if actor is None or run is None:
+        found = self._repo.latest_run(document_id) if actor else None  # RLS hides others' runs
+        # Checked here too, not only by RLS: a BYPASSRLS login must not open others' runs.
+        if actor is None or found is None or not self._repo.owns(actor, found[1]):
             raise ExtractionNotFound
-        return actor, run
+        return actor, found[0]
 
     def list_fields(self, subject: str, document_id: UUID) -> list[FieldView]:
         _, run = self._open(subject, document_id)

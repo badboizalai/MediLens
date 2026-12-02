@@ -1,0 +1,30 @@
+variable "name" { type = string }
+variable "tags" { type = map(string) }
+variable "cluster_name" { type = string }
+variable "api_service_name" { type = string }
+variable "worker_service_name" { type = string }
+variable "alb_arn" { type = string }
+variable "target_group_arn" { type = string }
+variable "jobs_queue_arn" { type = string }
+variable "jobs_dlq_arn" { type = string }
+variable "api_events_queue_arn" { type = string }
+variable "api_events_dlq_arn" { type = string }
+variable "rds_identifier" { type = string }
+variable "alert_email" {
+  type        = string
+  default     = null
+  description = "Optional on-call email subscribed to the alarm topic (confirm the subscription by hand)."
+}
+variable "latency_p95_threshold_seconds" {
+  type    = number
+  default = 0.6
+}
+variable "jobs_queue_age_threshold_seconds" {
+  type        = number
+  default     = 300
+  description = "Oldest-message age that threatens the NFR-04 2-minute processing SLO."
+}
+variable "rds_free_storage_threshold_bytes" {
+  type    = number
+  default = 5368709120 # 5 GiB
+}

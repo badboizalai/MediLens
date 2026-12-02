@@ -412,12 +412,14 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 | CONSENT-ENF | Record purpose consents + enforce AI/overseas consent; data-inventory retention fix | backend+regulatory | opus | apps/api identity/document, migration 0012 | S13-T124 | in-progress | feat/CONSENT-ENF-purpose-consents | | |
 | DSR-SHRED | DSR erase calls phi-service shred_profile | backend+security | opus | apps/api identity dsr | CONSENT-ENF (same module) | todo | | | |
 | AUTH-CFG | Web auth: public PKCE client without secret; API JWT iss/client_id checks for Cognito | security+frontend | opus | apps/web/src/lib/auth, apps/api shared/auth.py | S12-T111b | todo | | | |
+| DSR-UI | Web screens for data export, account deletion, consent withdrawal (API exists, no UI) | frontend | sonnet | apps/web/src/features/settings | S12-T118 (apps/web) | todo | | | |
 
 ## Run 6 batches
 - **Batch 1** (21:55): S12-T111 (opus), S12-T112 (sonnet), S12-T113 (opus), S12-T114 (opus) — 4 workers, 4 GB available.
 - **Batch 2** (~22:30): S12-T115 (sonnet), S12-T113 round 2 (opus), S12-T119 (sonnet), BUG-16 (sonnet), S13-T121 (sonnet). Merged #147 #148 #149 #150.
 - **Batch 3** (~23:00, owner raised cap to 8 workers, max 4 heavy): S13-T123, S13-T124, S13-T125, S13-T126, S13-T128 (sonnet), S14-T131 (opus). Merged #151 #152.
 - **Batch 4** (~00:30): S13-T129, S14-T135 (haiku), S14-T136 (haiku), S14-T137 (haiku), S14-T134, S12-T111b, CLAIMS-FIX, CONSENT-ENF (opus), S12-T117, S12-T118, S14-T132 (haiku). Merged #153–#164.
+- **Batch 5** (~01:00): S12-T116 (sonnet), S14-T138 (sonnet), PM-RPT (haiku). Merged #163 #165 #166.
 
 ## Run 6 decisions
 - 2026-12-02: "Image scan + SBOM (api)" (Trivy OS CVEs in python:3.10-slim) and "pnpm audit (non-blocking)" fail on every PR independent of the diff → merges gated on green python, web, terraform, security, skills; image scan fixed by BUG-16.
@@ -435,3 +437,5 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 - #162: MFA ON for all users is stricter than SEC-ID-03 — owner decides ON vs OPTIONAL before apply; web sends clientSecret, API lacks iss/client_id checks (AUTH-CFG).
 - #160: CSO confirms severity label "Noted in record / Đã ghi trong hồ sơ". #164: 5 pp fairness threshold needs CSO confirmation; plan strata handwritten/photo missing (data-curator).
 - #161: owner sets real security contact + domain before publishing security.txt/VDP.
+
+- #166: drill instance uses --deletion-protection; cleanup must disable it first. #165: macros M4/M5 route DSR to DPO until DSR-UI ships.

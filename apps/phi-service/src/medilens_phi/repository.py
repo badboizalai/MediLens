@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -18,12 +19,18 @@ class SubjectRepository(Protocol):
 
 
 class ProfileKeyRepository(Protocol):
-    """Wrapped per-profile DEKs, stored apart from ciphertext so a data backup never holds them."""
+    """Wrapped per-profile DEKs, stored apart from ciphertext so a data backup never holds them.
+
+    put_if_absent is atomic: it stores the key only if the profile has none and is not
+    tombstoned, and returns the wrapped key actually stored (the winner's, under a race),
+    or None when the profile was shredded. A SQL implementation must do the tombstone check,
+    INSERT ... ON CONFLICT DO NOTHING and the re-select in one transaction; destroy must
+    write the tombstone and delete the key in one transaction.
+    """
 
     def get(self, profile_id: str) -> bytes | None: ...
-    def put(self, profile_id: str, wrapped_data_key: bytes) -> None: ...
+    def put_if_absent(self, profile_id: str, wrapped_data_key: bytes) -> bytes | None: ...
     def destroy(self, profile_id: str) -> bool: ...
-    def is_shredded(self, profile_id: str) -> bool: ...
 
 
 class InMemorySubjectRepository:
@@ -44,19 +51,21 @@ class InMemoryProfileKeyRepository:
     def __init__(self) -> None:
         self._keys: dict[str, bytes] = {}
         self._shredded: set[str] = set()  # tombstones: a shredded profile never gets a new DEK
+        self._lock = threading.Lock()  # sync endpoints run in a threadpool
 
     def get(self, profile_id: str) -> bytes | None:
         return self._keys.get(profile_id)
 
-    def put(self, profile_id: str, wrapped_data_key: bytes) -> None:
-        self._keys[profile_id] = wrapped_data_key
+    def put_if_absent(self, profile_id: str, wrapped_data_key: bytes) -> bytes | None:
+        with self._lock:
+            if profile_id in self._shredded:
+                return None
+            return self._keys.setdefault(profile_id, wrapped_data_key)
 
     def destroy(self, profile_id: str) -> bool:
-        self._shredded.add(profile_id)
-        return self._keys.pop(profile_id, None) is not None
-
-    def is_shredded(self, profile_id: str) -> bool:
-        return profile_id in self._shredded
+        with self._lock:
+            self._shredded.add(profile_id)
+            return self._keys.pop(profile_id, None) is not None
 
 
 class SqlSubjectRepository:

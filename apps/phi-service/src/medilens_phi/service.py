@@ -37,14 +37,15 @@ class SubjectService:
         self._enc = encryptor
 
     def _profile_dek(self, profile_id: str, *, create: bool = False) -> bytes:
+        aad = _profile_aad(profile_id)
         wrapped = self._keys.get(profile_id)
-        if wrapped is not None:
-            return self._enc.unwrap(wrapped, _profile_aad(profile_id))
-        if not create or self._keys.is_shredded(profile_id):
+        if wrapped is None and create:
+            # Unwrap whatever was stored: a concurrent create may have won the race.
+            fresh = self._enc.wrap(self._enc.new_data_key(), aad)
+            wrapped = self._keys.put_if_absent(profile_id, fresh)
+        if wrapped is None:
             raise ProfileKeyDestroyed(profile_id)
-        dek = self._enc.new_data_key()
-        self._keys.put(profile_id, self._enc.wrap(dek, _profile_aad(profile_id)))
-        return dek
+        return self._enc.unwrap(wrapped, aad)
 
     def create(self, profile_id: str, values: dict[str, str | None]) -> str:
         key = "sub_" + secrets.token_urlsafe(24)

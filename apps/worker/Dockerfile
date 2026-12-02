@@ -14,7 +14,8 @@ RUN uv venv /opt/venv && uv pip install --python /opt/venv/bin/python --no-cache
 # Runtime stage: only the venv; pip/setuptools/wheel removed from the base image.
 FROM python:3.10-slim
 # libgomp1: OpenMP runtime needed by paddle/torch wheels.
-RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends libgomp1 \
     && rm -rf /var/lib/apt/lists/* \
     && (pip uninstall -y setuptools wheel pip 2>/dev/null || true)
 COPY --from=build /opt/venv /opt/venv

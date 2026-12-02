@@ -175,6 +175,7 @@ module "alb" {
   subnet_ids         = module.network.public_subnet_ids
   security_group_ids = [aws_security_group.alb.id]
   certificate_arn    = var.certificate_arn
+  blue_green         = true
   # WAF is associated ONLY by module.edge_security (single path, #149); do not pass waf_web_acl_arn here.
   tags = local.tags
 }
@@ -265,12 +266,14 @@ module "api" {
   subnet_ids         = module.network.app_subnet_ids
   security_group_ids = [module.network.app_security_group_id]
   target_group_arn   = module.alb.target_group_arn
-  task_policy_json   = data.aws_iam_policy_document.api_task.json
-  log_kms_key_arn    = aws_kms_key.data.arn
-  desired_count      = 3
-  min_capacity       = 3
-  max_capacity       = 12
-  log_retention_days = 365
+
+  deployment_controller = "CODE_DEPLOY" # blue/green, see bluegreen.tf
+  task_policy_json      = data.aws_iam_policy_document.api_task.json
+  log_kms_key_arn       = aws_kms_key.data.arn
+  desired_count         = 3
+  min_capacity          = 3
+  max_capacity          = 12
+  log_retention_days    = 365
   environment = {
     APP_ENV              = "prod"
     DB_HOST              = split(":", module.rds.endpoint)[0]

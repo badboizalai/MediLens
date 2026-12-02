@@ -1,0 +1,11 @@
+# Example only: synthetic placeholders, no secrets. Copy to prod.tfvars (do not commit) and fill in.
+api_image           = "111111111111.dkr.ecr.ap-southeast-1.amazonaws.com/medilens-prod/api:REPLACE"
+worker_image        = "111111111111.dkr.ecr.ap-southeast-1.amazonaws.com/medilens-prod/worker:REPLACE"
+phi_service_image   = "111111111111.dkr.ecr.ap-southeast-1.amazonaws.com/medilens-prod/phi-service:REPLACE"
+ai_gateway_image    = "111111111111.dkr.ecr.ap-southeast-1.amazonaws.com/medilens-prod/ai-gateway:REPLACE"
+certificate_arn     = "arn:aws:acm:ap-southeast-1:111111111111:certificate/REPLACE"
+kms_admin_role_arns = ["arn:aws:iam::111111111111:role/REPLACE-kms-admin"]
+bedrock_model_arns  = ["arn:aws:bedrock:ap-southeast-1::foundation-model/REPLACE"]
+web_callback_urls   = ["https://REPLACE.example.org/api/auth/callback/oidc"]
+web_logout_urls     = ["https://REPLACE.example.org/"]
+alert_email         = "oncall@example.org"

@@ -26,3 +26,23 @@ def scope_to_profiles(session: Session, profile_ids: Iterable[UUID]) -> None:
     """
     ids = ",".join(str(UUID(str(p))) for p in profile_ids)
     session.execute(text("SELECT set_config('app.profile_ids', :ids, true)"), {"ids": ids})
+
+
+def assert_rls_enforced(engine: Engine, env: str) -> None:
+    """Refuse a login role that RLS does not apply to (superuser or BYPASSRLS) outside local.
+
+    RLS is the ownership boundary (ADR-0006); BUG-17 showed such a login exposes every profile.
+    """
+    if env == "local":
+        return
+    with engine.connect() as conn:
+        bypasses = conn.execute(
+            text(
+                "SELECT bool_or(rolsuper OR rolbypassrls) FROM pg_roles "
+                "WHERE rolname IN (current_user, session_user)"
+            )
+        ).scalar()
+    if bypasses:
+        raise RuntimeError(
+            "DB login role is a superuser or has BYPASSRLS; refusing to start outside ENV=local"
+        )

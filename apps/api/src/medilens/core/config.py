@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Env = Literal["local", "dev", "staging", "prod"]
@@ -14,8 +14,9 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     database_url: str = "postgresql+psycopg://medilens:medilens_dev@localhost:5432/medilens"
     redis_url: str = "redis://localhost:6379/0"
-    oidc_issuer: str = ""
-    oidc_audience: str = "medilens-api"
+    # Same env vars the identity module reads; declared here so non-local starts fail fast.
+    oidc_issuer: str = Field("", validation_alias="MEDILENS_OIDC_ISSUER")
+    oidc_client_ids: list[str] = Field([], validation_alias="MEDILENS_OIDC_CLIENT_IDS")
     cors_origins: list[str] = ["http://localhost:3000"]
     knowledge_allow_drafts: bool = False  # BR-024/BR-051: only CSO-reviewed articles in prod
 
@@ -27,6 +28,8 @@ class Settings(BaseSettings):
     def _prod_is_strict(self) -> "Settings":
         if "*" in self.cors_origins:
             raise ValueError("wildcard CORS origin is not allowed; list explicit origins")
+        if self.env != "local" and not (self.oidc_issuer and self.oidc_client_ids):
+            raise ValueError("MEDILENS_OIDC_ISSUER and MEDILENS_OIDC_CLIENT_IDS are required")
         return self
 
     @property

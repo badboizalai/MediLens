@@ -136,3 +136,79 @@ def test_unregistered_validator_fails_loudly(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr(deps, "_factory", None)
     with pytest.raises(RuntimeError, match="no token validator"):
         deps.get_token_validator()
+
+
+# --- Cognito profile (client_ids configured): access tokens carry client_id + token_use, no aud ---
+COGNITO_CLIENT = "web-client-1"
+
+
+def cognito_token(**over: Any) -> str:
+    base: dict[str, Any] = {
+        "aud": None,
+        "realm_access": None,
+        "token_use": "access",
+        "client_id": COGNITO_CLIENT,
+        "cognito:groups": ["patient"],
+    }
+    return token(**{**base, **over})
+
+
+@pytest.fixture
+def cognito_client() -> TestClient:
+    doc = {"keys": [jwk(KEY, "k1")]}
+    jwks = CachedJwks("https://idp.test/jwks", min_refresh=0, fetch=lambda _u: doc)
+    cfg = ValidatorConfig(issuer=ISS, audience=AUD, client_ids=(COGNITO_CLIENT,))
+    app = FastAPI()
+    app.add_exception_handler(AppError, app_error_handler)
+    app.include_router(router, prefix="/v1")
+    app.dependency_overrides[deps.get_token_validator] = lambda: TokenValidator(cfg, jwks.get_key)
+    return TestClient(app)
+
+
+def test_cognito_access_token_accepted(cognito_client: TestClient) -> None:
+    r = cognito_client.get("/v1/me", headers=bearer(cognito_token()))
+    assert r.status_code == 200
+    assert r.json() == {"sub": "user-1", "roles": ["patient"]}
+
+
+@pytest.mark.parametrize(
+    "tok",
+    [
+        pytest.param(lambda: cognito_token(iss="https://evil.test"), id="wrong-issuer"),
+        pytest.param(lambda: cognito_token(iss=None), id="missing-iss"),
+        pytest.param(lambda: cognito_token(token_use="id", aud=COGNITO_CLIENT), id="id-token"),
+        pytest.param(lambda: cognito_token(token_use=None), id="missing-token-use"),
+        pytest.param(lambda: cognito_token(client_id="other-client"), id="unknown-client-id"),
+        pytest.param(lambda: cognito_token(client_id=None), id="missing-client-id"),
+        pytest.param(lambda: cognito_token(sub=None), id="missing-sub"),
+        pytest.param(lambda: cognito_token(exp=None), id="missing-exp"),
+    ],
+)
+def test_cognito_rejections(cognito_client: TestClient, tok: Any) -> None:
+    assert cognito_client.get("/v1/me", headers=bearer(tok())).status_code == 401
+
+
+def test_id_token_rejected_on_audience_profile(client: TestClient) -> None:
+    assert client.get("/v1/me", headers=bearer(token(token_use="id"))).status_code == 401
+
+
+@pytest.mark.parametrize("env", ["dev", "staging", "prod"])
+def test_non_local_env_requires_issuer_and_client_ids(env: str) -> None:
+    from medilens.core.config import Settings
+
+    with pytest.raises(ValueError, match="MEDILENS_OIDC_"):
+        Settings(env=env)
+    with pytest.raises(ValueError, match="MEDILENS_OIDC_"):
+        Settings(env=env, MEDILENS_OIDC_ISSUER=ISS)
+    ok = Settings(env=env, MEDILENS_OIDC_ISSUER=ISS, MEDILENS_OIDC_CLIENT_IDS=[COGNITO_CLIENT])
+    assert ok.oidc_client_ids == [COGNITO_CLIENT]
+
+
+def test_oidc_settings_read_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    from medilens.core.config import Settings
+    from medilens.modules.identity.infra.settings import IdentitySettings
+
+    monkeypatch.setenv("MEDILENS_OIDC_ISSUER", ISS)
+    monkeypatch.setenv("MEDILENS_OIDC_CLIENT_IDS", '["a","b"]')
+    assert Settings(env="prod").oidc_client_ids == ["a", "b"]
+    assert IdentitySettings().client_ids == ("a", "b")

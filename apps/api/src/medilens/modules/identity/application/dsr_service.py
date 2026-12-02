@@ -7,17 +7,24 @@ from datetime import datetime, timezone
 from typing import Any
 from uuid import UUID
 
-from medilens.modules.identity.domain.dsr import DsrRepository, ProfileStore, UserNotFound
+from medilens.modules.identity.domain.dsr import (
+    DsrRepository,
+    PhiKeyShredder,
+    ProfileStore,
+    UserNotFound,
+)
 
 
 class ErasureIncomplete(RuntimeError):
-    """verify_erased found leftovers; nothing was committed."""
+    """Key shred failed or verify_erased found leftovers; nothing was committed."""
 
 
 class DsrService:
-    def __init__(self, repo: DsrRepository, stores: Sequence[ProfileStore]) -> None:
+    def __init__(
+        self, repo: DsrRepository, stores: Sequence[ProfileStore], shredder: PhiKeyShredder
+    ) -> None:
         # Order matters for erasure: dependants first (extraction before documents).
-        self._repo, self._stores = repo, stores
+        self._repo, self._stores, self._shredder = repo, stores, shredder
 
     def _user(self, subject: str) -> UUID:
         user = self._repo.resolve(subject)
@@ -53,6 +60,12 @@ class DsrService:
             return receipt
         pids = [p["id"] for p in self._repo.profiles(user)]
         self._repo.scope_to(pids)
+        # Shred first: a failure leaves every row in place for an idempotent retry.
+        for pid in pids:
+            try:
+                self._shredder.shred(pid)
+            except Exception as e:
+                raise ErasureIncomplete("phi-service profile key shred failed") from e
         for pid in pids:
             for store in self._stores:
                 store.erase_profile(pid)
@@ -61,7 +74,9 @@ class DsrService:
         left = self.verify_erased(user, pids)
         if left:  # not committed: the transaction rolls back and the request can be retried
             raise ErasureIncomplete(", ".join(left))
-        self._repo.add_receipt(receipt, digest, {"profiles": len(pids)})
+        self._repo.add_receipt(
+            receipt, digest, {"profiles": len(pids), "phi_keys_shredded": len(pids)}
+        )
         self._repo.audit(None, "dsr.erase", receipt)
         self._repo.commit()
         return receipt

@@ -1,4 +1,11 @@
-"""Validate an OIDC access token and map it to a Principal (API only validates; PKCE lives in web/BFF)."""
+"""Validate an OIDC access token and map it to a Principal (API only validates; PKCE lives in web/BFF).
+
+Rule (always): RS256 + known `kid`, `exp`/`iss`/`sub` present, `iss` == configured issuer, and any
+`token_use` other than "access" (e.g. a Cognito ID token) is rejected. Then, by profile:
+- `client_ids` configured (Cognito, required outside local): `token_use` == "access" and
+  `client_id` in the allowlist; `aud` is not checked because Cognito access tokens have none.
+- `client_ids` empty (local Keycloak / DAST IdP only): `aud` == configured audience.
+"""
 
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -19,6 +26,7 @@ class ValidatorConfig:
     algorithms: tuple[str, ...] = ("RS256",)
     roles_claims: tuple[str, ...] = ("realm_access.roles", "cognito:groups", "roles")
     leeway_seconds: int = 30
+    client_ids: tuple[str, ...] = ()  # non-empty selects the Cognito access-token rule
 
 
 def _dig(claims: dict[str, Any], path: str) -> Any:
@@ -50,10 +58,16 @@ class TokenValidator:
                 key=self._resolve_key(kid),
                 algorithms=list(cfg.algorithms),
                 issuer=cfg.issuer,
-                audience=cfg.audience,
+                audience=None if cfg.client_ids else cfg.audience,
                 leeway=cfg.leeway_seconds,
-                options={"require": ["exp", "iss", "sub"]},
+                options={"require": ["exp", "iss", "sub"], "verify_aud": not cfg.client_ids},
             )
+            if claims.get("token_use", "access") != "access":
+                raise InvalidToken("not an access token")
+            if cfg.client_ids and (
+                claims.get("token_use") != "access" or claims.get("client_id") not in cfg.client_ids
+            ):
+                raise InvalidToken("token_use or client_id not allowed")
         except InvalidToken:
             raise
         except (jwt.PyJWTError, KeyError, ValueError) as exc:

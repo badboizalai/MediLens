@@ -3,6 +3,7 @@ from uuid import UUID
 from medilens.modules.document.domain.models import (
     ALLOWED_TYPES,
     CONSENT_AI,
+    CONSENT_PROCESSING,
     EVENT_DOCUMENT_UPLOADED,
     MAX_BYTES,
     MAX_PENDING_UPLOADS,
@@ -11,7 +12,6 @@ from medilens.modules.document.domain.models import (
     STATUS_PENDING,
     STATUS_UPLOADED,
     AiConsentRequired,
-    ConsentWithdrawn,
     Document,
     DocumentNotFound,
     DuplicateDocument,
@@ -35,9 +35,9 @@ from medilens.modules.document.domain.ports import (
 class UploadService:
     """The caller commits the DB transaction; the outbox row shares it.
 
-    AI consent (CONSENT-ENF) is checked when an upload is requested and again right before
-    DocumentUploaded is enqueued, so a withdrawal also stops uploads still in flight. Jobs
-    enqueued before the withdrawal are not recalled: they had consent when enqueued."""
+    Health-data and AI consents (CONSENT-LEGACY, CONSENT-ENF) are checked when an upload is
+    requested and again right before DocumentUploaded is enqueued, so a withdrawal also stops
+    uploads still in flight. Jobs enqueued before the withdrawal are not recalled."""
 
     def __init__(
         self,
@@ -50,9 +50,9 @@ class UploadService:
         self._storage, self._repo, self._owners, self._outbox = storage, repo, owners, outbox
         self._consents = consents
 
-    def _require_ai_consent(self, subject: str) -> None:
-        if not self._consents.granted(subject, CONSENT_AI):
-            raise AiConsentRequired("Grant the AI processing consent to upload records.")
+    def _require_consents(self, subject: str) -> None:
+        if not all(self._consents.granted(subject, t) for t in (CONSENT_PROCESSING, CONSENT_AI)):
+            raise AiConsentRequired("Grant the health-data and AI processing consents to upload.")
 
     def _scope(self, subject: str) -> list[UUID]:
         ids = list(self._owners.owned_profile_ids(subject))
@@ -64,9 +64,7 @@ class UploadService:
     ) -> tuple[Document, Presigned]:
         if profile_id not in self._scope(subject):
             raise DocumentNotFound
-        if not self._owners.processing_allowed(subject):
-            raise ConsentWithdrawn("Processing consent was withdrawn; uploads are disabled.")
-        self._require_ai_consent(subject)
+        self._require_consents(subject)
         if content_type not in ALLOWED_TYPES:
             raise UnsupportedFileType("Accepted formats: JPEG, PNG, HEIC, PDF.")
         if size_bytes > MAX_BYTES:
@@ -95,7 +93,7 @@ class UploadService:
         doc = self.get(subject, document_id)
         if doc.status == STATUS_UPLOADED:
             return doc  # idempotent retry: no second event
-        self._require_ai_consent(subject)  # stays pending; completes after a re-grant
+        self._require_consents(subject)  # stays pending; completes after a re-grant
         size = self._storage.size(doc.storage_key)
         if size is None:
             raise UploadMissing("No uploaded object found for this document.")

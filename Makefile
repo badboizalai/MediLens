@@ -39,6 +39,12 @@ typecheck: ## Type checks
 test: ## Run all unit tests
 	uv run pytest
 	pnpm test
+coverage: ## Coverage: API (overall + domain layers) and web
+	uv run pytest apps/api --cov=medilens --cov-report=term --cov-report=json:coverage-api.json
+	python3 -c "import json;f=json.load(open('coverage-api.json'))['files'];d=[v['summary'] for k,v in f.items() if '/domain/' in k.replace(chr(92),'/')];c=sum(x['covered_lines'] for x in d);n=sum(x['num_statements'] for x in d);print(f'API domain layers: {c}/{n} = {100*c/max(n,1):.1f}%')"
+	pnpm --filter @medilens/web exec vitest run --coverage
+i18n-check: ## VI/EN message parity (RG-21)
+	python3 .claude/skills/medilens-technical-writer/scripts/i18n_check.py apps/web/messages/vi.json apps/web/messages/en.json
 e2e: ## Playwright E2E
 	pnpm --filter @medilens/web e2e
 load: ## k6 load test
@@ -61,4 +67,4 @@ governance: ## Run the CI governance checks locally
 	@paths=""; for p in regulatory docs/ux apps/web/messages; do [ -e "$$p" ] && paths="$$paths $$p"; done; \
 	[ -z "$$paths" ] || python3 .claude/skills/medilens-regulatory-privacy-officer/scripts/claims_lint.py $$paths
 
-.PHONY: help setup up down api-dev web-dev worker-dev migrate api-client lint api-lint format typecheck test e2e load skills-check skills-sync skills-package governance
+.PHONY: help setup up down api-dev web-dev worker-dev migrate api-client lint api-lint format typecheck test e2e load skills-check skills-sync skills-package governance coverage i18n-check

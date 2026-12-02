@@ -8,12 +8,15 @@ from fastapi import APIRouter, Depends, Path
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session, sessionmaker
 
+from medilens.core.config import get_settings
 from medilens.core.db import make_engine, make_session_factory
 from medilens.modules.identity.application.consent_service import ConsentService
 from medilens.modules.identity.application.dsr_service import DsrService
 from medilens.modules.identity.domain.consent import ConsentType
-from medilens.modules.identity.domain.dsr import CONFIRM_PHRASE, ProfileStore
+from medilens.modules.identity.domain.dsr import CONFIRM_PHRASE, PhiKeyShredder, ProfileStore
 from medilens.modules.identity.infra.dsr_repository import SqlDsrRepository
+from medilens.modules.identity.infra.phi_key_shredder import make_phi_key_shredder
+from medilens.modules.identity.infra.settings import PhiServiceSettings
 from medilens.shared.auth import Principal, get_current_user
 
 router = APIRouter(tags=["identity"])
@@ -52,11 +55,18 @@ def get_dsr_stores() -> Sequence[ProfileStore]:
     raise RuntimeError("DSR stores are not wired")
 
 
+@lru_cache  # a RuntimeError (missing config outside local) is not cached: every erase fails
+def get_phi_key_shredder() -> PhiKeyShredder:
+    s = PhiServiceSettings()
+    return make_phi_key_shredder(get_settings().env, s.url, s.secret)
+
+
 def get_dsr_service(
     session: Annotated[Session, Depends(get_session)],
     stores: Annotated[Sequence[ProfileStore], Depends(get_dsr_stores)],
+    shredder: Annotated[PhiKeyShredder, Depends(get_phi_key_shredder)],
 ) -> DsrService:
-    return DsrService(SqlDsrRepository(session), stores)
+    return DsrService(SqlDsrRepository(session), stores, shredder)
 
 
 def get_consent_service(session: Annotated[Session, Depends(get_session)]) -> ConsentService:

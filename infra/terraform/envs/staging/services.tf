@@ -266,15 +266,20 @@ module "api" {
   desired_count      = 2
   min_capacity       = 2
   environment = {
-    APP_ENV              = "staging"
+    ENV                  = "staging" # read by api settings; non-local enables the fail-fast checks
     DB_HOST              = split(":", module.rds.endpoint)[0]
     WORKER_QUEUE_URL     = module.jobs_queue.queue_url
     API_EVENTS_QUEUE_URL = module.api_events_queue.queue_url
     MEDILENS_S3_BUCKET   = module.storage.bucket_names["quarantine"]
     # Result bucket for extractions/* (ADR-0005).
     EXTRACTION_RESULTS_BUCKET = module.storage.bucket_names["phi"]
+    MEDILENS_OIDC_ISSUER      = module.identity.issuer_url
+    MEDILENS_OIDC_CLIENT_IDS  = jsonencode([module.identity.client_id])
+    MEDILENS_OIDC_JWKS_URL    = "${module.identity.issuer_url}/.well-known/jwks.json"
+    PHI_SERVICE_URL           = var.phi_service_url
   }
-  tags = local.tags
+  secrets = { PHI_SERVICE_SECRET = var.phi_service_secret_arn }
+  tags    = local.tags
 }
 
 module "worker" {
@@ -288,7 +293,7 @@ module "worker" {
   task_policy_json   = data.aws_iam_policy_document.worker_task.json
   log_kms_key_arn    = aws_kms_key.data.arn
   environment = {
-    APP_ENV              = "staging"
+    ENV                  = "staging"
     DB_HOST              = split(":", module.rds.endpoint)[0]
     WORKER_QUEUE_URL     = module.jobs_queue.queue_url
     API_EVENTS_QUEUE_URL = module.api_events_queue.queue_url
@@ -298,6 +303,9 @@ module "worker" {
     WORKER_REQUIRE_MALWARE_SCAN = "true"
     EXTRACTION_RESULTS_BUCKET   = module.storage.bucket_names["phi"]
     PHI_KMS_KEY_ID              = module.storage.kms_key_arns["phi"]
+    AI_GATEWAY_URL              = var.ai_gateway_url
+    WORKER_TENANT_ID            = "medilens-staging"
   }
-  tags = local.tags
+  secrets = { AI_GATEWAY_SERVICE_SECRET = var.ai_gateway_secret_arn }
+  tags    = local.tags
 }

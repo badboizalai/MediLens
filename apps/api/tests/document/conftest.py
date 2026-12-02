@@ -93,13 +93,14 @@ def env(migrated_url: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[Env]:  #
                 text("INSERT INTO identity.users (external_sub) VALUES (:s) RETURNING id"),
                 {"s": sub},
             ).scalar_one()
-            c.execute(
-                text(
-                    "INSERT INTO identity.consents (user_id, type, terms_version, given_at) "
-                    "VALUES (:u, 'ai_processing_overseas', 'v1', now())"
-                ),
-                {"u": uid},
-            )
+            for consent in ("health_data_processing", "ai_processing_overseas"):
+                c.execute(
+                    text(
+                        "INSERT INTO identity.consents (user_id, type, terms_version, given_at) "
+                        "VALUES (:u, :t, 'v1', now())"
+                    ),
+                    {"u": uid, "t": consent},
+                )
             ids.append(
                 c.execute(
                     text(

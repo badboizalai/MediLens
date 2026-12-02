@@ -408,11 +408,16 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 | BUG-16 | api/worker image fixable HIGH OS CVEs (Trivy fails every PR) | security | sonnet | apps/api/Dockerfile, apps/worker/Dockerfile | — | in-progress | fix/BUG-16-api-image-os-cves | | |
 | S12-T111b | Cognito user pool policy: password ≥ 12, MFA, lockout (SEC-ID-02/03/06) Terraform | cloud-devops+security | sonnet | infra/terraform/modules/identity, envs/staging/identity.tf | — | todo | | | |
 | S12-T111c | Refresh evidence pack after S12/S13 merges | security | sonnet | docs/security/evidence-pack.md, docs/security/security-requirements.md | S12 merged | todo | | | |
+| CLAIMS-FIX | Copy fixes F1–F5 from claims review | technical-writer | sonnet | content/articles/KA-003.md, apps/web/messages, README, capture guide | S13-T126 | **merged** | fix/CLAIMS-FIX-copy | #160 | 1 |
+| CONSENT-ENF | Record purpose consents + enforce AI/overseas consent; data-inventory retention fix | backend+regulatory | opus | apps/api identity/document, migration 0012 | S13-T124 | in-progress | feat/CONSENT-ENF-purpose-consents | | |
+| DSR-SHRED | DSR erase calls phi-service shred_profile | backend+security | opus | apps/api identity dsr | CONSENT-ENF (same module) | todo | | | |
+| AUTH-CFG | Web auth: public PKCE client without secret; API JWT iss/client_id checks for Cognito | security+frontend | opus | apps/web/src/lib/auth, apps/api shared/auth.py | S12-T111b | todo | | | |
 
 ## Run 6 batches
 - **Batch 1** (21:55): S12-T111 (opus), S12-T112 (sonnet), S12-T113 (opus), S12-T114 (opus) — 4 workers, 4 GB available.
 - **Batch 2** (~22:30): S12-T115 (sonnet), S12-T113 round 2 (opus), S12-T119 (sonnet), BUG-16 (sonnet), S13-T121 (sonnet). Merged #147 #148 #149 #150.
 - **Batch 3** (~23:00, owner raised cap to 8 workers, max 4 heavy): S13-T123, S13-T124, S13-T125, S13-T126, S13-T128 (sonnet), S14-T131 (opus). Merged #151 #152.
+- **Batch 4** (~00:30): S13-T129, S14-T135 (haiku), S14-T136 (haiku), S14-T137 (haiku), S14-T134, S12-T111b, CLAIMS-FIX, CONSENT-ENF (opus), S12-T117, S12-T118, S14-T132 (haiku). Merged #153–#164.
 
 ## Run 6 decisions
 - 2026-12-02: "Image scan + SBOM (api)" (Trivy OS CVEs in python:3.10-slim) and "pnpm audit (non-blocking)" fail on every PR independent of the diff → merges gated on green python, web, terraform, security, skills; image scan fixed by BUG-16.
@@ -424,3 +429,9 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 - #149: ALB module `waf_web_acl_arn` path unused; pick one association path in prod (S14-T138).
 
 - #151: burn-rate alarms are policy-only; implement with prod (S14-T138). #152: CSO checklist must require n=100 per question when running D122.
+
+- #158: anchor the daily audit head in S3 Object Lock; consider UNIQUE seq index.
+- #159/DPIA-v1: consent recording + AI consent enforcement missing (CONSENT-ENF); DSR erase does not shred phi-service key (DSR-SHRED).
+- #162: MFA ON for all users is stricter than SEC-ID-03 — owner decides ON vs OPTIONAL before apply; web sends clientSecret, API lacks iss/client_id checks (AUTH-CFG).
+- #160: CSO confirms severity label "Noted in record / Đã ghi trong hồ sơ". #164: 5 pp fairness threshold needs CSO confirmation; plan strata handwritten/photo missing (data-curator).
+- #161: owner sets real security contact + domain before publishing security.txt/VDP.

@@ -1,4 +1,4 @@
-# Postgres only, on a non-default port, for the DAST/fuzz run (S12-T117).
+# Postgres and S3 (SeaweedFS) on non-default ports for the DAST/fuzz run (S12-T117, S14-T133).
 # docker compose -p medilens-dast -f tests/dast/compose.yml up -d --wait
 name: medilens-dast
 services:
@@ -8,3 +8,8 @@ services:
     ports: ["127.0.0.1:5433:5432"]
     tmpfs: [/var/lib/postgresql/data]
     healthcheck: {test: ["CMD-SHELL", "pg_isready -U medilens"], interval: 3s, retries: 20}
+  s3:
+    image: chrislusf/seaweedfs:latest  # same S3 emulator as infra/docker-compose.yml
+    command: server -s3 -dir=/data -volume.max=50 -master.volumeSizeLimitMB=16  # tmpfs: small volumes
+    ports: ["127.0.0.1:9333:8333"]
+    tmpfs: [/data]

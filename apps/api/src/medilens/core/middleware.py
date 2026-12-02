@@ -41,6 +41,7 @@ _SECURITY_HEADERS = {
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "no-referrer",
     "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
+    "Cross-Origin-Resource-Policy": "same-origin",  # no-cors embeds only; CORS fetch unaffected
 }
 _API_CSP = "default-src 'none'; frame-ancestors 'none'"
 _DOCS_PREFIXES = ("/docs", "/openapi.json")  # Swagger UI needs scripts; docs are off in prod

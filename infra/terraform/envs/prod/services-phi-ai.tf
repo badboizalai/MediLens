@@ -23,6 +23,30 @@ variable "ai_gateway_image" {
   description = "Full ECR image URI for the ai-gateway."
 }
 
+# Internal base URLs (no service discovery in this stack yet): supply the internal DNS name or NLB/Cloud Map
+# address owners create for each service, e.g. http://phi-service.internal:8001.
+variable "phi_service_url" {
+  type        = string
+  description = "Base URL the api uses to reach the phi-service (internal only)."
+}
+variable "ai_gateway_url" {
+  type        = string
+  description = "Base URL the worker uses to reach the ai-gateway (internal only)."
+}
+# Secrets Manager ARNs only; values are created out-of-band and never pass through Terraform.
+variable "phi_service_secret_arn" {
+  type        = string
+  description = "Secret holding the shared service-token secret (PHI_SERVICE_SECRET) for api and phi-service."
+}
+variable "phi_kek_secret_arn" {
+  type        = string
+  description = "Secret holding PHI_KEK_B64 (base64 32-byte profile-key KEK) for phi-service."
+}
+variable "ai_gateway_secret_arn" {
+  type        = string
+  description = "Secret holding AI_GATEWAY_SERVICE_SECRET for worker and ai-gateway."
+}
+
 resource "aws_ecr_repository" "internal" {
   for_each             = local.internal_svcs
   name                 = "${local.name}/${each.key}"
@@ -136,10 +160,11 @@ module "phi_service" {
   log_kms_key_arn    = aws_kms_key.data.arn
   log_retention_days = 365
   environment = {
-    APP_ENV = "prod"
+    ENV     = "prod" # phi-service refuses to start without PHI_KEK_B64 unless ENV=local
     DB_HOST = split(":", module.rds.endpoint)[0]
   }
-  tags = local.tags
+  secrets = { PHI_SERVICE_SECRET = var.phi_service_secret_arn, PHI_KEK_B64 = var.phi_kek_secret_arn }
+  tags    = local.tags
 }
 
 module "ai_gateway" {
@@ -154,7 +179,8 @@ module "ai_gateway" {
   task_policy_json   = data.aws_iam_policy_document.ai_task.json
   log_kms_key_arn    = aws_kms_key.data.arn
   log_retention_days = 365
-  environment        = { APP_ENV = "prod" }
+  environment        = { ENV = "prod" }
+  secrets            = { AI_GATEWAY_SERVICE_SECRET = var.ai_gateway_secret_arn }
   tags               = local.tags
 }
 

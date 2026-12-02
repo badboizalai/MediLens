@@ -405,6 +405,19 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 | S14-T140 | G3 + G3-P evidence packs (NOT READY where human items remain) | qc-release | sonnet | docs/gates/G3.md, docs/gates/G3-P.md | all | todo | | | |
 | S7-T69b | analytics_job definer for cross-profile metrics read | backend | sonnet | apps/api migration | S12-T114 (migration order) | todo | | | |
 | PM-RPT | Sprint reports 12–14 + risk register refresh | product-manager | haiku | docs/project/reports/, docs/project/risk-register.md | per sprint | todo | | | |
+| BUG-16 | api/worker image fixable HIGH OS CVEs (Trivy fails every PR) | security | sonnet | apps/api/Dockerfile, apps/worker/Dockerfile | — | in-progress | fix/BUG-16-api-image-os-cves | | |
+| S12-T111b | Cognito user pool policy: password ≥ 12, MFA, lockout (SEC-ID-02/03/06) Terraform | cloud-devops+security | sonnet | infra/terraform/modules/identity, envs/staging/identity.tf | — | todo | | | |
+| S12-T111c | Refresh evidence pack after S12/S13 merges | security | sonnet | docs/security/evidence-pack.md, docs/security/security-requirements.md | S12 merged | todo | | | |
 
 ## Run 6 batches
 - **Batch 1** (21:55): S12-T111 (opus), S12-T112 (sonnet), S12-T113 (opus), S12-T114 (opus) — 4 workers, 4 GB available.
+- **Batch 2** (~22:30): S12-T115 (sonnet), S12-T113 round 2 (opus), S12-T119 (sonnet), BUG-16 (sonnet), S13-T121 (sonnet). Merged #147 #148 #149 #150.
+
+## Run 6 decisions
+- 2026-12-02: "Image scan + SBOM (api)" (Trivy OS CVEs in python:3.10-slim) and "pnpm audit (non-blocking)" fail on every PR independent of the diff → merges gated on green python, web, terraform, security, skills; image scan fixed by BUG-16.
+- 2026-12-02: workers must not edit shared one-line READMEs (infra/terraform/README.md caused a conflict between #147 and #149).
+
+## Run 6 follow-ups (from reviews)
+- #147: ports 8001/8002 and DB user `medilens_phi` are assumptions (owner confirms at deploy); ECR layer pulls need S3 gateway prefix-list egress on all task SGs (pre-existing) → check before first apply.
+- #148: apps/api DSR erasure should call phi-service `DELETE /v1/profiles/{id}/key`; SQL key store (S4-T34b) must live outside data backups.
+- #149: ALB module `waf_web_acl_arn` path unused; pick one association path in prod (S14-T138).

@@ -2,7 +2,9 @@
 
 from uuid import UUID
 
+import pytest
 from medilens.main import dsr_stores  # noqa: F401
+from medilens.modules.identity.application.dsr_service import ErasureIncomplete
 from medilens.modules.identity.domain.dsr import CONFIRM_PHRASE
 
 from tests.dsr.conftest import Env
@@ -83,3 +85,30 @@ def test_unknown_account_is_404(env: Env) -> None:
     assert env.client.get("/v1/me/export").status_code == 404
     assert env.client.post("/v1/me/consents/research_use/withdraw").status_code == 404
     assert env.client.request("DELETE", "/v1/me", json=CONFIRM).status_code == 404
+
+
+def test_erase_shreds_phi_key_of_every_owned_profile(env: Env) -> None:
+    r = env.client.request("DELETE", "/v1/me", json=CONFIRM)
+    assert r.status_code == 200
+    assert set(env.shredder.shredded) == {env.ids["alice_profile"], env.ids["alice_gone"]}
+    summary = env.query(
+        "SELECT summary FROM audit.erasure_receipts WHERE id=:i", i=r.json()["receipt_id"]
+    )[0][0]
+    assert summary == {"profiles": 2, "phi_keys_shredded": 2}
+
+
+def test_shred_failure_fails_erasure_and_retry_completes(env: Env) -> None:
+    alice = env.ids["alice"]
+    env.shredder.fail = True
+    with pytest.raises(ErasureIncomplete):
+        env.client.request("DELETE", "/v1/me", json=CONFIRM)
+    # nothing deleted and no receipt: not reported complete
+    assert _count(env, "SELECT count(*) FROM identity.users WHERE id=:u", u=alice) == 1
+    docs = "SELECT count(*) FROM clinical.documents WHERE profile_id=:p"
+    assert _count(env, docs, p=env.ids["alice_profile"]) == 1
+    assert _count(env, "SELECT count(*) FROM audit.erasure_receipts") == 0
+    env.shredder.fail = False
+    r = env.client.request("DELETE", "/v1/me", json=CONFIRM)
+    assert r.status_code == 200
+    assert _count(env, "SELECT count(*) FROM identity.users WHERE id=:u", u=alice) == 0
+    assert set(env.shredder.shredded) == {env.ids["alice_profile"], env.ids["alice_gone"]}

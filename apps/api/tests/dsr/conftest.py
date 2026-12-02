@@ -37,6 +37,19 @@ class FakeStorage:
         self.keys -= set(self.list_prefix(prefix))
 
 
+class FakeShredder:
+    """Records phi-service key shreds (PhiKeyShredder); set fail to simulate an outage."""
+
+    def __init__(self) -> None:
+        self.shredded: list[UUID] = []
+        self.fail = False
+
+    def shred(self, profile_id: UUID) -> None:
+        if self.fail:
+            raise OSError("phi-service unavailable")
+        self.shredded.append(profile_id)
+
+
 @dataclass
 class Env:
     client: TestClient
@@ -45,6 +58,7 @@ class Env:
     current: dict[str, str]
     storage: FakeStorage
     stores: dict[str, Sequence[ProfileStore] | None]  # override to drop a store
+    shredder: FakeShredder
     ids: dict[str, UUID] = field(default_factory=dict)  # "alice", "alice_profile", ...
 
     def query(self, sql: str, **params: object) -> list[tuple[object, ...]]:
@@ -169,6 +183,7 @@ def seed(c, storage: FakeStorage, sub: str, other: UUID | None) -> dict[str, UUI
 def env(migrated_url: str) -> Iterator[Env]:  # noqa: F811
     engine = make_engine(migrated_url)
     storage = FakeStorage()
+    shredder = FakeShredder()
     ids: dict[str, UUID] = {}
     with engine.begin() as c:
         ids |= seed(c, storage, "bob", None)
@@ -200,11 +215,14 @@ def env(migrated_url: str) -> Iterator[Env]:  # noqa: F811
         app.dependency_overrides[id_router.get_session_factory] = lambda: factory
         app.dependency_overrides[doc_router.get_dsr_storage] = lambda: storage
         app.dependency_overrides[id_router.get_dsr_stores] = dsr_stores
+        app.dependency_overrides[id_router.get_phi_key_shredder] = lambda: shredder
         app.dependency_overrides[get_token_validator] = lambda: None
         if authenticated:
             app.dependency_overrides[get_current_user] = lambda: Principal(sub=current["sub"])
         return TestClient(app)
 
-    yield Env(make_client(True), make_client(False), engine, current, storage, stores, ids)
+    yield Env(
+        make_client(True), make_client(False), engine, current, storage, stores, shredder, ids
+    )
     app_engine.dispose()
     engine.dispose()

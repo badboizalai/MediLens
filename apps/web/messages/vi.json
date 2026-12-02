@@ -86,7 +86,7 @@
     "item": "{region}: {severity}",
     "note": "Màu sắc minh họa những gì được ghi trong hồ sơ của bạn, chỉ để bạn dễ hiểu hơn, không phải lời khuyên y tế.",
     "severity": {
-      "monitor": "Theo dõi",
+      "monitor": "Đã ghi trong hồ sơ",
       "mild": "Nhẹ",
       "moderate": "Trung bình",
       "severe": "Nặng",
@@ -171,7 +171,7 @@
     },
     "failed": {
       "title": "Chúng tôi chưa đọc được hồ sơ này",
-      "body": "Đã có sự cố từ phía chúng tôi. Tệp của bạn vẫn an toàn; vui lòng thử lại.",
+      "body": "Đã có sự cố từ phía chúng tôi. Tệp của bạn được mã hóa khi truyền và khi lưu trữ; vui lòng thử lại.",
       "action": "Tải lên lại"
     }
   },

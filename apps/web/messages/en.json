@@ -86,7 +86,7 @@
     "item": "{region}: {severity}",
     "note": "Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.",
     "severity": {
-      "monitor": "Monitor",
+      "monitor": "Noted in record",
       "mild": "Mild",
       "moderate": "Moderate",
       "severe": "Severe",
@@ -171,7 +171,7 @@
     },
     "failed": {
       "title": "We couldn't read this record",
-      "body": "Something went wrong on our side. Your file is safe; please try again.",
+      "body": "Something went wrong on our side. Your file is encrypted in transit and at rest; please try again.",
       "action": "Upload again"
     }
   },

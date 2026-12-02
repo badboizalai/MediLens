@@ -21,7 +21,7 @@
 ## Tiếng Việt
 
 ### Giới thiệu
-MediLens là web app giúp bệnh nhân **hiểu hồ sơ y tế của mình**: quét hồ sơ (OCR) → AI trích xuất chẩn đoán, vị trí tổn thương, số đo → hiển thị trên **mô hình cơ thể 3D/2D** và sơ đồ cơ quan theo từng khoa, kèm **dòng thời gian trước/sau**. Dự án vận hành như một dự án doanh nghiệp (quy trình, tài liệu, test, bảo mật, vận hành) nhưng do một người đảm nhiệm mọi vai trò, với **23 AI skill theo role** hỗ trợ.
+MediLens là web app giúp bệnh nhân **hiểu hồ sơ y tế của mình**: quét hồ sơ (OCR) → AI trích xuất những gì hồ sơ ghi (tình trạng như đã ghi, vị trí, số đo như đã ghi) → hiển thị trên **mô hình cơ thể 3D/2D** và sơ đồ cơ quan theo từng khoa, kèm **dòng thời gian trước/sau**. Dự án vận hành như một dự án doanh nghiệp (quy trình, tài liệu, test, bảo mật, vận hành) nhưng do một người đảm nhiệm mọi vai trò, với **23 AI skill theo role** hỗ trợ.
 
 ### Tính năng chính
 | Nhóm | Nội dung |
@@ -50,7 +50,7 @@ MVP **v1.0 tuần 32** → v1.5 tuần 40 (nhập bệnh án số, thư viện t
 ## English
 
 ### Overview
-MediLens helps patients **understand their own medical records**: OCR → AI extracts diagnoses, lesion locations and measurements → shown on a **3D/2D body model** per department with a **before/after timeline**. It is run like an enterprise project by one person, assisted by **23 role-based AI skills**.
+MediLens helps patients **understand their own medical records**: OCR → AI extracts what the record says (conditions as written, locations, measurements as written) → shown on a **3D/2D body model** per department with a **before/after timeline**. It is run like an enterprise project by one person, assisted by **23 role-based AI skills**.
 
 ### Highlights
 Auth + profiles · photo/PDF upload with VI/EN OCR · structured extraction with mandatory human review · 2D/3D viewer coloured by `region_code` (Dental, Cardiology, Oncology in v1.0) · RAG explanations with citations · timeline & time-limited sharing · audit log, RLS, field-level encryption.

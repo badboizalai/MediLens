@@ -23,7 +23,7 @@ Note: Run 6 also merged S14 items #161 (S14-T132), #163 (S14-T131), #164 (S14-T1
 - S13-T127 Clinical Safety Case draft and hazard log update: no PR found. Run 6 state lists it as todo. Carry over. It is an opus task in the state file.
 - S13-T130 G2-CS evidence pack: no PR. Depends on T127 and on human items, so it can only be "NOT READY" for now. Carry over.
 - CONSENT-ENF (purpose consents and AI/overseas enforcement): in progress, no PR. Carried from S12. DPIA v1 names it as a gap.
-- S14-T135 UAT script kit: PR #167 is open, not merged. Run 6 state says merged; this needs reconciling.
+- S14-T135 UAT script kit: PR #167 (S14 scope) was open when this report was written.
 
 ## Human-only open items
 - D122 clinical validation run: two clinicians, 100 synthetic records per question, kappa computed by people. The CSO checklist must require n=100 per question (run 6 follow-up on #152). AI must not record any kappa.
@@ -69,7 +69,6 @@ Proposed carry-over actions for the next planning, for human review:
 | --- | --- | --- |
 | Write the Clinical Safety Case draft (T127) and the G2-CS pack shell (T130), marked NOT READY | clinical-safety-officer, QC | S14 planning |
 | Schedule the D122 clinician sessions and D123 usability sessions, with named people | PO/PM, clinical-safety-officer | before D122 |
-| Reconcile PR #167 (S14-T135) and the run 6 state file | PO/PM | before next run |
 
 ## Learned
 - Kits are not evidence. The reports count them as delivered drafts only, and every result line stays n/m until a human has run the session.

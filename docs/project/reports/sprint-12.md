@@ -26,7 +26,7 @@ P3 hardening for security and operations: evidence pack, PHI and AI gateway spli
 - DSR-SHRED (DSR erase calls phi-service key deletion): todo. Until it lands, erasure does not make PHI unrecoverable. See R30.
 - AUTH-CFG (web public PKCE client without secret; API checks iss/client_id for Cognito): todo. See R32.
 - DSR-UI (web screens for export, deletion, consent withdrawal): todo.
-- Run 6 state file batch notes say #153-#164 included CONSENT-ENF, S12-T117, S12-T118 and S14-T135/T136. GitHub shows no such PRs in that range, so the state file needs reconciling (owner: PO/PM, next run).
+- In progress at report time (not delivered in S12): S12-T116 k6, S12-T117 DAST (#170 open), S12-T118 WCAG, CONSENT-ENF. The Run 6 batch notes list tasks *launched* in a batch; the backlog table holds merge status.
 - Terraform follow-ups from reviews, to resolve before any apply: ports 8001/8002 and DB user `medilens_phi` are assumptions (#147); ECR layer pulls need S3 gateway prefix-list egress on all task SGs (#147); ALB `waf_web_acl_arn` path unused (#149); burn-rate alarms policy-only (#151); anchor the audit head in S3 Object Lock (#158).
 
 ## Human-only open items
@@ -66,7 +66,6 @@ Proposed carry-over actions for the next planning, for human review:
 
 | Action | Owner | Due |
 | --- | --- | --- |
-| Reconcile the run 6 state file with GitHub PRs (T116-T118, CONSENT-ENF, S14-T135/T136 status) | PO/PM | before next run |
 | Schedule DSR-SHRED and AUTH-CFG ahead of any staging login or deletion feature | Backend + security | S13 planning |
 | Record the MFA ON vs OPTIONAL decision in the decision log | PO + security | before Cognito apply |
 

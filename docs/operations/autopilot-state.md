@@ -366,3 +366,44 @@ Merged this run (squash, each with a B4 review + verdict, re-tested on head merg
 Final verification on main @ 3700d2d (clean worktree): api / worker / ai-gateway / phi-service pytest exit 0 (0 failures), root `uv run pytest` exit 0; lint-imports 12 kept / 0 broken; single alembic head 0010; ruff check clean; ruff format clean with repo ruff and CI ruff 0.17.2; `make governance` PASS; web lint clean, typecheck 0, vitest web 108 + design-system 16 passed, `next build` compiled; main CI success.
 Honest gaps (not claimed done): field F1 / ECE / end-to-end region accuracy need model predictions (Bedrock credentials); region accuracy 1.000 and VietOCR CER 4.18% are synthetic-only; GLBs are stylised placeholders; WebKit/iPhone e2e not run (host libs); semantic cache, quota and rate limits are per-process; regex guardrails (RT-006 open).
 Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-off (docs/gates/G2.md), G2-CS (9 hazard rows draft-pending-CSO, oncology BR-046..051, 20 KnowledgeArticles, D79 kit), D87 usability test, LIC-002/LIC-003; 3) deployment: Terraform apply (staging reviewers, kms_admin_role_arns), pgvector on RDS, `GRANT api_events_consumer`, RESULTS_BUCKET + consumer s3:GetObject extractions/*, API s3:GetObject+kms on pre/* + MEDILENS_S3_PAGES_BUCKET, NEXT_PUBLIC_STORAGE_ORIGIN incl. pages bucket, ship data/terminology in API + worker images, analytics_job definer role (S7-T69b); 4) workflow PRs (human): e2e job with `playwright install --with-deps`, pin ruff in CI and pre-commit to one version, worker image build + Trivy; 5) Bedrock access → run golden-v2 predictions and `extraction_eval run` for G2 F1/ECE; 6) remove finished worktrees under .claude/worktrees (denied to AI). Session is long → /compact before the next run.
+
+# Run 6 — S12–S14 (P3 Hardening) (owner: "Tiếp tục schedule tiến trình của dự án. Switch model phù hợp với từng tác vụ. Không cần tôi approve, toàn quyền xử lí tiếp theo.", 2026-12-02)
+- Started: 2026-12-02 21:47 +07 · main @ eade985 · AI merge under RULES A3 (never RULES.md / .claude/settings* / .github/workflows → `needs-owner`). RAM ~4 GB → max 4 workers.
+- Model rule: opus = review + security/crypto/safety-critical; sonnet = normal implementation; haiku = mechanical text.
+- Scope = AI-doable parts of D111–D140. Human-only: D122 run validation (kappa with clinicians), D123 summative usability sessions, D130 G2-CS sign-off, D131 RoE signature + external pentest, D135 UAT with people, D140 G3/G3-P sign-off, any terraform apply / real AWS.
+
+## Run 6 backlog
+| ID | Task | Owner | Model | Paths | Depends | Status | Branch | PR | Rounds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S12-T111 | Security Evidence Pack: ASVS L2 + SEC-xx → evidence map | security | opus | docs/security/evidence-pack.md | — | todo | | | |
+| S12-T112 | PHI Service + AI Gateway as separate ECS services, own IAM roles, deny bedrock:InvokeModel* elsewhere (Terraform, no apply) | cloud-devops | sonnet | infra/terraform/envs/staging/services-phi-ai.tf, infra/terraform/modules/ecs-service | — | todo | | | |
+| S12-T113 | Per-profile DEK envelope encryption + crypto-shredding | security+backend | opus | apps/phi-service | — | todo | | | |
+| S12-T114 | Hash-chained audit log + integrity job (SEC-AR-05) | backend+security | opus | apps/api audit module + migration 0011 | — | todo | | | |
+| S12-T115 | WAF managed + rate rules, Security Hub/GuardDuty/Config (Terraform) | cloud-devops | sonnet | infra/terraform/modules/edge-security, envs/staging/security.tf | — | todo | | | |
+| S12-T116 | k6 load tests NFR-02/03/04 + local run evidence | qa | sonnet | tests/load, docs/qa/perf-report.md | — | todo | | | |
+| S12-T117 | ZAP DAST config + schemathesis fuzz vs local stack | security+qa | sonnet | tests/dast, docs/security/reviews/ | — | todo | | | |
+| S12-T118 | WCAG 2.2 AA audit + fixes | frontend | sonnet | apps/web/src, docs/qa/a11y-report.md | — | todo | | | |
+| S12-T119 | SLOs + alarms (Terraform) + one runbook per alarm + dashboard | sre | sonnet | docs/operations/slo.md, docs/runbooks/, infra/terraform/modules/observability | — | todo | | | |
+| S13-T121 | Clinical validation protocol kit (2 clinicians × 100 synthetic, kappa) | clinical-safety | sonnet | safety/validation-protocol.md, safety/validation/ | — | todo | | | |
+| S13-T123 | Summative usability script kit (use-error scenarios) | ux-ui | sonnet | docs/ux/summative.md | — | todo | | | |
+| S13-T124 | Terms, privacy notice, purpose-based consent drafts + DPIA v1 | regulatory | sonnet | regulatory/legal/, regulatory/privacy/DPIA-v1.md | — | todo | | | |
+| S13-T125 | OTIA dossier draft | regulatory | sonnet | regulatory/privacy/OTIA.md | — | todo | | | |
+| S13-T126 | Claims review of landing/store/prompts/emails (claims_lint) | regulatory | sonnet | regulatory/claims-review.md | — | todo | | | |
+| S13-T127 | Clinical Safety Case draft + hazard log update (draft-pending-CSO) | clinical-safety | opus | safety/CSC.md, safety/hazard-log.csv | S13-T121 | todo | | | |
+| S13-T128 | Incident Response Plan + tabletop script (public PHI bucket) | security | sonnet | docs/security/IR-plan.md | — | todo | | | |
+| S13-T129 | DR drill runbook + local restore rehearsal script | sre | sonnet | docs/runbooks/dr-drill.md, tools/dr/ | — | todo | | | |
+| S13-T130 | G2-CS evidence pack (NOT READY where human items remain) | qc-release | sonnet | docs/gates/G2-CS.md | T121,T123,T126,T127 | todo | | | |
+| S14-T131 | Pentest scope + rules of engagement | security | opus | docs/security/pentest-RoE.md | S12-T111 | todo | | | |
+| S14-T132 | security.txt + vulnerability disclosure policy | security | haiku | apps/web/public/.well-known/, docs/security/VDP.md | — | todo | | | |
+| S14-T133 | Fix High/Medium found by our DAST/fuzz + retest | security | opus | per finding | S12-T117 | todo | | | |
+| S14-T134 | Bias check by stratum + ECE on synthetic golden-v2 | ai-ml | sonnet | ml/eval/fairness/, docs/ai/fairness-report.md | — | todo | | | |
+| S14-T135 | UAT script kit | qa | haiku | docs/qa/uat.md | — | todo | | | |
+| S14-T136 | User guide / FAQ / API docs VI/EN completion | technical-writer | haiku | docs/user-guide/, docs/api/ | — | todo | | | |
+| S14-T137 | Support model L1/L2/L3 + SLAs + macros VI/EN | support | haiku | docs/support/ | — | todo | | | |
+| S14-T138 | Prod Terraform + blue/green + rollback test plan (code only) | cloud-devops | sonnet | infra/terraform/envs/prod, docs/runbooks/rollback.md | T112,T115 | todo | | | |
+| S14-T139 | release_gate.py run + readiness report | qc-release | sonnet | docs/qa/readiness-v1.md | most | todo | | | |
+| S14-T140 | G3 + G3-P evidence packs (NOT READY where human items remain) | qc-release | sonnet | docs/gates/G3.md, docs/gates/G3-P.md | all | todo | | | |
+| S7-T69b | analytics_job definer for cross-profile metrics read | backend | sonnet | apps/api migration | S12-T114 (migration order) | todo | | | |
+| PM-RPT | Sprint reports 12–14 + risk register refresh | product-manager | haiku | docs/project/reports/, docs/project/risk-register.md | per sprint | todo | | | |
+
+## Run 6 batches

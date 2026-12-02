@@ -9,7 +9,9 @@ class IdentitySettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="MEDILENS_OIDC_", extra="ignore")
 
     issuer: str = "http://localhost:8080/realms/medilens"
-    audience: str = "medilens-api"
+    audience: str = "medilens-api"  # checked only when client_ids is empty (local IdP)
+    # Cognito app client ids (terraform identity output `client_id`); JSON list in env.
+    client_ids: tuple[str, ...] = ()
     # Keycloak: <issuer>/protocol/openid-connect/certs ; Cognito: <issuer>/.well-known/jwks.json
     jwks_url: str = "http://localhost:8080/realms/medilens/protocol/openid-connect/certs"
     algorithms: tuple[str, ...] = ("RS256",)

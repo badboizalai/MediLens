@@ -12,6 +12,7 @@ Every place personal data lives, how it is exported and erased. Update this tabl
 | `clinical.outbox` | events carrying profile/document ids | not exported | deleted by `payload.profile_id` | same request |
 | `worker.document_status` | job status per document | not exported | `SqlDocumentDsr` delete | same request |
 | S3 `quarantine/{profile}/`, `raw/{doc}/`, `pre/{doc}/`, `ocr/{doc}/`, `extractions/{doc}/` | original files, derived images, OCR text | presigned URL (15 min) for originals | `DsrStorage.delete_prefix` | same request |
+| phi-service subjects + per-profile DEK (`apps/phi-service`) | direct identifiers, AES-GCM under the profile's data key | not exported (no subjects written yet) | crypto-shred: `DELETE /v1/profiles/{id}/key` per owned profile (incl. soft-deleted), **before** any row is deleted; failure fails the erasure (no receipt), retry is idempotent; receipt `summary.phi_keys_shredded` | same request; ciphertext in phi-service backups unreadable once the key is gone |
 | `audit.audit_events` | who did what (ids only) | not exported | **not deleted**: legal retention; `actor_id` pseudonymised (`md5(receipt salt || id)`) | same request; events kept per audit retention |
 | `audit.break_glass_grants` | support access grants | not exported | deleted | same request |
 | `audit.erasure_receipts` | receipt id + hash of IdP subject | n/a | kept as proof of erasure (no PII) | audit retention |

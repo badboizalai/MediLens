@@ -18,6 +18,16 @@ class IdentitySettings(BaseSettings):
     jwks_min_refresh_seconds: int = 30
 
 
+class PhiServiceSettings(BaseSettings):
+    """phi-service base URL and the shared service-token secret (same env name as phi-service;
+    from Secrets Manager outside local). Both required unless ENV=local."""
+
+    model_config = SettingsConfigDict(env_prefix="PHI_SERVICE_", extra="ignore")
+
+    url: str = ""
+    secret: str = ""
+
+
 @lru_cache
 def get_identity_settings() -> IdentitySettings:
     return IdentitySettings()

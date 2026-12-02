@@ -29,6 +29,12 @@ class ProfileStore(Protocol):
         """Names of anything still holding data of these (already erased) profiles."""
 
 
+class PhiKeyShredder(Protocol):
+    def shred(self, profile_id: UUID) -> None:
+        """Destroy the profile's data key in phi-service (crypto-shred). Idempotent; raises on
+        any failure so erasure never completes with the key still alive."""
+
+
 class DsrRepository(Protocol):
     def resolve(self, subject: str) -> UUID | None: ...
 

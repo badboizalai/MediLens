@@ -413,6 +413,8 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 | DSR-SHRED | DSR erase calls phi-service shred_profile | backend+security | opus | apps/api identity dsr | CONSENT-ENF (same module) | todo | | | |
 | AUTH-CFG | Web auth: public PKCE client without secret; API JWT iss/client_id checks for Cognito | security+frontend | opus | apps/web/src/lib/auth, apps/api shared/auth.py | S12-T111b | todo | | | |
 | DSR-UI | Web screens for data export, account deletion, consent withdrawal (API exists, no UI) | frontend | sonnet | apps/web/src/features/settings | S12-T118 (apps/web) | todo | | | |
+| CONSENT-UI | Web consent step before upload + privacy settings (consents, export, delete) | frontend | sonnet | apps/web/src/features/privacy, documents hook, messages | CONSENT-ENF | in-progress (died on usage limit; resume in worktree agent-a0b9d9bafaf744cd6) | feat/CONSENT-UI-privacy-screens | | |
+| AUTHZ-DOC | Regenerate docs/qa/authz-matrix.md after CONSENT-ENF | qa | haiku | docs/qa/authz-matrix.md | CONSENT-ENF | todo | | | |
 
 ## Run 6 batches
 - **Batch 1** (21:55): S12-T111 (opus), S12-T112 (sonnet), S12-T113 (opus), S12-T114 (opus) — 4 workers, 4 GB available.
@@ -420,6 +422,7 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 - **Batch 3** (~23:00, owner raised cap to 8 workers, max 4 heavy): S13-T123, S13-T124, S13-T125, S13-T126, S13-T128 (sonnet), S14-T131 (opus). Merged #151 #152.
 - **Batch 4** (~00:30): S13-T129, S14-T135 (haiku), S14-T136 (haiku), S14-T137 (haiku), S14-T134, S12-T111b, CLAIMS-FIX, CONSENT-ENF (opus), S12-T117, S12-T118, S14-T132 (haiku). Merged #153–#164.
 - **Batch 5** (~01:00): S12-T116 (sonnet), S14-T138 (sonnet), PM-RPT (haiku). Merged #163 #165 #166.
+- **Batch 6** (~02:00): S14-T133 (opus), S13-T127 (opus), S14-T138 round 2, CONSENT-UI. Merged #167–#173. Usage limit hit ~02:30; reset 23:10 (next day).
 
 ## Run 6 decisions
 - 2026-12-02: "Image scan + SBOM (api)" (Trivy OS CVEs in python:3.10-slim) and "pnpm audit (non-blocking)" fail on every PR independent of the diff → merges gated on green python, web, terraform, security, skills; image scan fixed by BUG-16.
@@ -439,3 +442,7 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 - #161: owner sets real security contact + domain before publishing security.txt/VDP.
 
 - #166: drill instance uses --deletion-protection; cleanup must disable it first. #165: macros M4/M5 route DSR to DPO until DSR-UI ships.
+
+- #173: real uploads return 403 ai-consent-required until CONSENT-UI ships; caller vs data-subject consent for caregivers needs CSO/DPO decision; health_data_processing check still reads identity table from document infra.
+- #169: prod env files copy staging (drift risk). #172: alb-unhealthy-targets watches blue TG only; burn-rate alarms not in prod.
+- #170: DAST depth limited (no seed, single user, admin 403 only) → deepened in S14-T133.

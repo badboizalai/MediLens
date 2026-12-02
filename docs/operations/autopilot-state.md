@@ -375,10 +375,10 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 ## Run 6 backlog
 | ID | Task | Owner | Model | Paths | Depends | Status | Branch | PR | Rounds |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S12-T111 | Security Evidence Pack: ASVS L2 + SEC-xx → evidence map | security | opus | docs/security/evidence-pack.md | — | todo | | | |
-| S12-T112 | PHI Service + AI Gateway as separate ECS services, own IAM roles, deny bedrock:InvokeModel* elsewhere (Terraform, no apply) | cloud-devops | sonnet | infra/terraform/envs/staging/services-phi-ai.tf, infra/terraform/modules/ecs-service | — | todo | | | |
-| S12-T113 | Per-profile DEK envelope encryption + crypto-shredding | security+backend | opus | apps/phi-service | — | todo | | | |
-| S12-T114 | Hash-chained audit log + integrity job (SEC-AR-05) | backend+security | opus | apps/api audit module + migration 0011 | — | todo | | | |
+| S12-T111 | Security Evidence Pack: ASVS L2 + SEC-xx → evidence map | security | opus | docs/security/evidence-pack.md | — | in-progress | docs/S12-T111-security-evidence-pack | | |
+| S12-T112 | PHI Service + AI Gateway as separate ECS services, own IAM roles, deny bedrock:InvokeModel* elsewhere (Terraform, no apply) | cloud-devops | sonnet | infra/terraform/envs/staging/services-phi-ai.tf, infra/terraform/modules/ecs-service | — | in-progress | feat/S12-T112-phi-ai-ecs-services | | |
+| S12-T113 | Per-profile DEK envelope encryption + crypto-shredding | security+backend | opus | apps/phi-service | — | in-progress | feat/S12-T113-dek-crypto-shredding | | |
+| S12-T114 | Hash-chained audit log + integrity job (SEC-AR-05) | backend+security | opus | apps/api audit module + migration 0011 | — | in-progress | feat/S12-T114-audit-hash-chain | | |
 | S12-T115 | WAF managed + rate rules, Security Hub/GuardDuty/Config (Terraform) | cloud-devops | sonnet | infra/terraform/modules/edge-security, envs/staging/security.tf | — | todo | | | |
 | S12-T116 | k6 load tests NFR-02/03/04 + local run evidence | qa | sonnet | tests/load, docs/qa/perf-report.md | — | todo | | | |
 | S12-T117 | ZAP DAST config + schemathesis fuzz vs local stack | security+qa | sonnet | tests/dast, docs/security/reviews/ | — | todo | | | |
@@ -407,3 +407,4 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 | PM-RPT | Sprint reports 12–14 + risk register refresh | product-manager | haiku | docs/project/reports/, docs/project/risk-register.md | per sprint | todo | | | |
 
 ## Run 6 batches
+- **Batch 1** (21:55): S12-T111 (opus), S12-T112 (sonnet), S12-T113 (opus), S12-T114 (opus) — 4 workers, 4 GB available.

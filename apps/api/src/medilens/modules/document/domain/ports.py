@@ -41,9 +41,6 @@ class DsrStorage(Protocol):
 class ProfileOwnership(Protocol):
     def owned_profile_ids(self, subject: str) -> Sequence[UUID]: ...
 
-    def processing_allowed(self, subject: str) -> bool:
-        """False once the user withdrew the health-data processing consent (T106)."""
-
 
 class ConsentGate(Protocol):
     """Identity's ConsentService, wired in main.py (document must not import identity)."""

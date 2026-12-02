@@ -19,7 +19,6 @@ sys.path.insert(0, str(ROOT / "apps" / "worker" / "src"))
 sys.path.insert(0, str(ROOT / "ml" / "eval" / "anatomy"))
 sys.path.insert(0, str(ROOT / "ml" / "eval" / "extraction"))
 
-from extraction_eval.metrics import calibration  # noqa: E402,F401  (ECE once predictions exist)
 from medilens_worker.anatomy import map_region  # noqa: E402
 from run_eval_v2 import items  # noqa: E402
 

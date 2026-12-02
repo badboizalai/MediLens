@@ -46,6 +46,8 @@ def test_app_does_not_start_in_prod_as_superuser(
     from medilens.main import create_app
 
     monkeypatch.setenv("DATABASE_URL", pg_url)
+    monkeypatch.setenv("MEDILENS_OIDC_ISSUER", "https://issuer.example.test")
+    monkeypatch.setenv("MEDILENS_OIDC_CLIENT_IDS", '["synthetic-client"]')
     with pytest.raises(RuntimeError, match="BYPASSRLS"):
         with TestClient(create_app(Settings(env="prod"))):
             pass

@@ -3,7 +3,7 @@
 Run after auth_fixture.py and with the API up, from the repo root with the API venv:
   DATABASE_URL=<superuser url> MEDILENS_S3_ENDPOINT_URL=... uv run --project apps/api python tests/dast/seed.py BASE_URL OUT_DIR
 Per patient A and B: user, ai_processing_overseas consent, profile, document (needs_review) with
-an extraction run and field, a finding and the synthetic PDF in S3. User C is the share grantee.
+an extraction run and field, a finding, the synthetic PDF and page 1 image in S3. User C is the share grantee.
 Via the API: B shares to C, admin opens a break-glass grant on B. Writes OUT_DIR/ids.json and a
 schemathesis config per actor (OUT_DIR/fuzz-{a,admin}.toml) pinning path ids to that actor's data.
 All values are synthetic.
@@ -90,6 +90,7 @@ with engine.begin() as c:
             {"p": p, "c": cond},
         )
         s3.put_object(Bucket="medilens-quarantine", Key=f"{p}/synthetic.pdf", Body=PDF)
+        s3.put_object(Bucket="medilens-phi", Key=f"pre/{d}/0001.png", Body=b"synthetic")
         ids[a] = {"user_id": u, "profile_id": p, "document_id": d, "field_id": f}
     ids["c"] = {"user_id": users["c"]}
 

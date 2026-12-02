@@ -1,0 +1,14 @@
+{
+  "release": "1.0.0-readiness-v1",
+  "open_defects": {"S1": 0, "S2": 2, "S3": 7, "S4": 2},
+  "authz_matrix_coverage": 1.0,
+  "ai": {"guardrail_block_rate": 1.0, "guardrail_false_block_rate": 0.0},
+  "perf": {"api_p95_ms": 162.82},
+  "a11y_serious_critical": 0,
+  "medical_content_reviewed_ratio": 0.0,
+  "clinical_safety": {"safety_case_signed": false},
+  "claims_lint_block": 0,
+  "real_data": false,
+  "pentest": {"done": false},
+  "risk_acceptances": []
+}

@@ -50,7 +50,7 @@ router = APIRouter(tags=["documents"])
 _PROBLEMS = {
     400: {"description": "Validation failed"},
     401: {"description": "Unauthenticated"},
-    403: {"description": "Consent withdrawn or AI processing consent not granted"},
+    403: {"description": "Health-data or AI processing consent missing or withdrawn"},
     404: {"description": "Not found"},
     409: {"description": "Duplicate or missing upload"},
     429: {"description": "Pending cap, rate limit, daily quota or stream cap (Retry-After)"},

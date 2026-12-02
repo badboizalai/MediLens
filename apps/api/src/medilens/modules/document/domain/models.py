@@ -62,18 +62,13 @@ class DocumentNotFound(NotFound):
         super().__init__("Resource not found.")
 
 
-CONSENT_PROCESSING = "health_data_processing"  # withdrawing it stops new uploads (T106)
-
-
-class ConsentWithdrawn(Forbidden):
-    slug = "consent-withdrawn"
-    title = "Consent withdrawn"
-
-
+CONSENT_PROCESSING = "health_data_processing"  # explicit opt-in; no row means refused
 CONSENT_AI = "ai_processing_overseas"  # every completed upload is sent to AI extraction
 
 
 class AiConsentRequired(Forbidden):
+    """Either required consent is missing; one type so the web consent step grants both."""
+
     slug = "ai-consent-required"
     title = "AI processing consent required"
 

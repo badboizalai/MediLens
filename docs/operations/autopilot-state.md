@@ -416,6 +416,8 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 | CONSENT-UI | Web consent step before upload + privacy settings (consents, export, delete) | frontend | sonnet | apps/web/src/features/privacy, documents hook, messages | CONSENT-ENF | in-progress (died on usage limit; resume in worktree agent-a0b9d9bafaf744cd6) | feat/CONSENT-UI-privacy-screens | | |
 | AUTHZ-DOC | Regenerate docs/qa/authz-matrix.md after CONSENT-ENF | qa | haiku | docs/qa/authz-matrix.md | CONSENT-ENF | todo | | | |
 | CONSENT-LEGACY | Require explicit health_data_processing consent (HZ-021), via ConsentGate | backend+regulatory | opus | apps/api document, hazard-log HZ-021 | CONSENT-ENF | in-progress | fix/CONSENT-LEGACY-explicit-health-consent | | |
+| INFRA-ENV | ECS tasks set ENV, OIDC, PHI/AI gateway settings; secrets via ARNs | cloud-devops | sonnet | infra/terraform/envs/*, docs/architecture/auth.md | AUTH-CFG, DSR-SHRED | ready-to-merge (after #182) | fix/INFRA-ENV-task-settings | #184 | 1 |
+| BUG-17 | App-layer ownership checks on document/extraction/share-revoke + no-BYPASSRLS startup guard (Medium from DAST retest) | backend+security | opus | apps/api document, extraction, sharing, core/db.py | S14-T133 | in-progress | fix/BUG-17-app-layer-ownership | | |
 
 ## Run 6 batches
 - **Batch 1** (21:55): S12-T111 (opus), S12-T112 (sonnet), S12-T113 (opus), S12-T114 (opus) — 4 workers, 4 GB available.
@@ -452,3 +454,7 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 - 2026-12-02: owner asked to keep running automatically through usage limits and resume after reset.
 - #177: replacing the pinned hazard-check count with an invariant was denied by the permission system; pin updated to 24 instead.
 - #181: rerun NFR-03 peak and NFR-04 end-to-end on staging (deploy-time). #179: owner sets PHI_SERVICE_URL/SECRET per env.
+
+- GitHub Actions queues slowly and some PRs got no pull_request run until an empty commit/reopen; merges wait for python+web (+governance/terraform/security when present).
+- Owner: root .env.example could not be edited by agents (access denied) — add ENV, MEDILENS_OIDC_*, PHI_SERVICE_*; remove unused OIDC_ISSUER/OIDC_AUDIENCE.
+- #183: BUG-17 Medium — API must never connect as superuser/BYPASSRLS; app-layer ownership checks added.

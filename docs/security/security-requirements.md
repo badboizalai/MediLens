@@ -128,4 +128,4 @@ New requirements from threat-model open items: SEC-AP-07a (O-01), SEC-AI-10 (O-0
 | SEC-06 | Appears only in docs/plan as early placeholder; superseded by the typed codes above, no separate requirement | Avoid ambiguity | review: remove in next plan revision | security-engineer | planned | `docs/plan/project-plan.en.md` |
 
 ## Summary
-planned 58, implemented 12, verified 8.
+planned 40, implemented 31, verified 7 (recounted 2026-12-02, S12-T111c).

@@ -21,7 +21,7 @@ tables by `data/marts/run.py`. Rates use the UTC day of `extraction_runs.created
 cd data && DATABASE_URL=postgresql://... python -m marts.run [--eval-csv eval.csv]
 cd data && python -m marts.run --check-only      # DQ + freshness only, no refresh
 ```
-The role needs read access across profiles on `clinical.*` (RLS bypass; a dedicated `analytics_job` role is a follow-up) and CREATE on the DB for `analytics`. Needs `psycopg` (already an api dependency).
+The job connects as `analytics_job` (migration 0012, ADR-0006): it has no privilege on any OLTP table and reads only the SECURITY DEFINER functions `metrics.run_metrics()`, `metrics.doc_status()`, `metrics.source_counts()` (owner `analytics_definer`, NOLOGIN, pinned search_path). They return aggregates only and suppress any group with fewer than 5 distinct profiles (`MIN_GROUP_PROFILES`, k-anonymity), so on small data the mart is empty or partial and DQ only requires mart totals <= source totals. `analytics_job` owns schema `analytics` (the mart writes there). Owner deploy action: the migration creates the role without a password; set one (`ALTER ROLE analytics_job PASSWORD ...`) and store the DSN in Secrets Manager. Needs `psycopg` (already an api dependency).
 
 ## DQ checks (`data/marts/dq/checks.sql`)
 non-negative cost, all rates in [0,1], eval CER >= 0 and F1 in [0,1], no NULL day, mart row sums equal source counts (runs, documents), freshness (`refreshed_at` < 1h after refresh; `--check-only` catches a job that stopped running). On any failure the transaction is rolled back (last good mart stays) and the exit code is 1.

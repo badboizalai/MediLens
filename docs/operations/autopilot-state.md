@@ -415,6 +415,7 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 | DSR-UI | Web screens for data export, account deletion, consent withdrawal (API exists, no UI) | frontend | sonnet | apps/web/src/features/settings | S12-T118 (apps/web) | todo | | | |
 | CONSENT-UI | Web consent step before upload + privacy settings (consents, export, delete) | frontend | sonnet | apps/web/src/features/privacy, documents hook, messages | CONSENT-ENF | in-progress (died on usage limit; resume in worktree agent-a0b9d9bafaf744cd6) | feat/CONSENT-UI-privacy-screens | | |
 | AUTHZ-DOC | Regenerate docs/qa/authz-matrix.md after CONSENT-ENF | qa | haiku | docs/qa/authz-matrix.md | CONSENT-ENF | todo | | | |
+| CONSENT-LEGACY | Require explicit health_data_processing consent (HZ-021), via ConsentGate | backend+regulatory | opus | apps/api document, hazard-log HZ-021 | CONSENT-ENF | in-progress | fix/CONSENT-LEGACY-explicit-health-consent | | |
 
 ## Run 6 batches
 - **Batch 1** (21:55): S12-T111 (opus), S12-T112 (sonnet), S12-T113 (opus), S12-T114 (opus) — 4 workers, 4 GB available.
@@ -423,6 +424,7 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 - **Batch 4** (~00:30): S13-T129, S14-T135 (haiku), S14-T136 (haiku), S14-T137 (haiku), S14-T134, S12-T111b, CLAIMS-FIX, CONSENT-ENF (opus), S12-T117, S12-T118, S14-T132 (haiku). Merged #153–#164.
 - **Batch 5** (~01:00): S12-T116 (sonnet), S14-T138 (sonnet), PM-RPT (haiku). Merged #163 #165 #166.
 - **Batch 6** (~02:00): S14-T133 (opus), S13-T127 (opus), S14-T138 round 2, CONSENT-UI. Merged #167–#173. Usage limit hit ~02:30; reset 23:10 (next day).
+- **Batch 7** (23:10 after limit reset): resumed S12-T116, S14-T133, S13-T127, CONSENT-UI in their worktrees (new worker per worktree; SendMessage not available); new DSR-SHRED, AUTHZ-DOC, S12-T111c, AUTH-CFG, S13-T130, CONSENT-LEGACY, S7-T69b. Merged #174–#177.
 
 ## Run 6 decisions
 - 2026-12-02: "Image scan + SBOM (api)" (Trivy OS CVEs in python:3.10-slim) and "pnpm audit (non-blocking)" fail on every PR independent of the diff → merges gated on green python, web, terraform, security, skills; image scan fixed by BUG-16.
@@ -446,3 +448,7 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 - #173: real uploads return 403 ai-consent-required until CONSENT-UI ships; caller vs data-subject consent for caregivers needs CSO/DPO decision; health_data_processing check still reads identity table from document infra.
 - #169: prod env files copy staging (drift risk). #172: alb-unhealthy-targets watches blue TG only; burn-rate alarms not in prod.
 - #170: DAST depth limited (no seed, single user, admin 403 only) → deepened in S14-T133.
+
+- 2026-12-02: owner asked to keep running automatically through usage limits and resume after reset.
+- #177: replacing the pinned hazard-check count with an invariant was denied by the permission system; pin updated to 24 instead.
+- #181: rerun NFR-03 peak and NFR-04 end-to-end on staging (deploy-time). #179: owner sets PHI_SERVICE_URL/SECRET per env.

@@ -1,6 +1,6 @@
 # Cách chụp ảnh hồ sơ bệnh án
 
-Ảnh rõ giúp MediLens đọc hồ sơ của bạn chính xác hơn. Chỉ mất khoảng một phút.
+Ảnh rõ giúp MediLens đọc hồ sơ của bạn dễ hơn. Chỉ mất khoảng một phút.
 
 ## Trước khi chụp
 - Chọn nơi sáng, có ánh sáng ban ngày hoặc đèn phòng đều.

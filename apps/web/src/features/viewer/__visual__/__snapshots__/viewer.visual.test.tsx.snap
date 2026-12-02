@@ -106,7 +106,7 @@ exports[`BodyMap2D snapshots > back: one finding per severity 1`] = `
 </ellipse>
 <ellipse cx="113" cy="170" rx="4" ry="4" fill="none" aria-hidden="true">
 </ellipse>
-<ellipse cx="84" cy="188" rx="6" ry="11" data-region="kidney_l" data-severity="monitor" tabindex="0" role="img" aria-label="Left kidney: Monitor" style="fill: var(--ml-color-severity-monitor); fill-opacity: 0.75; stroke: currentColor; stroke-width: 2;" class="outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ml-color-brand-primary)]">
+<ellipse cx="84" cy="188" rx="6" ry="11" data-region="kidney_l" data-severity="monitor" tabindex="0" role="img" aria-label="Left kidney: Noted in record" style="fill: var(--ml-color-severity-monitor); fill-opacity: 0.75; stroke: currentColor; stroke-width: 2;" class="outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ml-color-brand-primary)]">
 </ellipse>
 <ellipse cx="116" cy="188" rx="6" ry="11" data-region="kidney_r" data-severity="mild" tabindex="0" role="img" aria-label="Right kidney: Mild" style="fill: var(--ml-color-severity-mild); fill-opacity: 0.75; stroke: currentColor; stroke-width: 2;" class="outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ml-color-brand-primary)]">
 </ellipse>
@@ -124,7 +124,7 @@ exports[`BodyMap2D snapshots > back: one finding per severity 1`] = `
 <h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
 <ul class="list-disc pl-5 text-sm">
 <li>Spleen: Reference</li>
-<li>Left kidney: Monitor</li>
+<li>Left kidney: Noted in record</li>
 <li>Right kidney: Mild</li>
 <li>Left lung: Moderate</li>
 <li>Left adrenal gland: Severe</li>
@@ -279,7 +279,7 @@ exports[`BodyMap2D snapshots > front: one finding per severity 1`] = `
 </ellipse>
 <ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
 </ellipse>
-<ellipse cx="82" cy="172" rx="20" ry="11" data-region="liver" data-severity="monitor" tabindex="0" role="img" aria-label="Liver: Monitor" style="fill: var(--ml-color-severity-monitor); fill-opacity: 0.75; stroke: currentColor; stroke-width: 2;" class="outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ml-color-brand-primary)]">
+<ellipse cx="82" cy="172" rx="20" ry="11" data-region="liver" data-severity="monitor" tabindex="0" role="img" aria-label="Liver: Noted in record" style="fill: var(--ml-color-severity-monitor); fill-opacity: 0.75; stroke: currentColor; stroke-width: 2;" class="outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ml-color-brand-primary)]">
 </ellipse>
 <ellipse cx="116" cy="170" rx="12" ry="10" data-region="stomach" data-severity="mild" tabindex="0" role="img" aria-label="Stomach: Mild" style="fill: var(--ml-color-severity-mild); fill-opacity: 0.75; stroke: currentColor; stroke-width: 2;" class="outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ml-color-brand-primary)]">
 </ellipse>
@@ -331,7 +331,7 @@ exports[`BodyMap2D snapshots > front: one finding per severity 1`] = `
 <h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
 <ul class="list-disc pl-5 text-sm">
 <li>Heart: Reference</li>
-<li>Liver: Monitor</li>
+<li>Liver: Noted in record</li>
 <li>Stomach: Mild</li>
 <li>Left lung: Moderate</li>
 <li>Right lung: Severe</li>

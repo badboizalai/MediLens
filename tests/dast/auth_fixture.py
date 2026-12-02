@@ -1,8 +1,9 @@
-"""Throwaway IdP for DAST: serves a JWKS for a fresh RSA key and writes a signed synthetic-user token.
+"""Throwaway IdP for DAST: serves a JWKS for a fresh RSA key and writes signed synthetic-user tokens.
 
 The API still runs its real TokenValidator (iss/aud/exp/alg checks); only the key source is local.
 Run with the API venv: uv run --project apps/api python tests/dast/auth_fixture.py OUT_DIR
-OUT_DIR/token is a 2h token for a synthetic user; never commit it.
+Writes OUT_DIR/token_{a,b,c,admin} (2h; patients A, B, share grantee C, admin), OUT_DIR/token (= A, for ZAP) and
+OUT_DIR/subs.json (subject per actor, for seed.py). Never commit them.
 """
 
 import http.server
@@ -18,7 +19,8 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 
 PORT = 8099
 ISS, AUD = "http://127.0.0.1:8099/realms/medilens", "medilens-api"
-ROLES = os.environ.get("DAST_ROLES", "patient").split(",")
+ADMIN_ROLE = os.environ.get("MEDILENS_ADMIN_ROLE", "medilens-admin")  # same default as the API
+ACTORS = {"a": ["patient"], "b": ["patient"], "c": ["patient"], "admin": [ADMIN_ROLE]}
 
 out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
@@ -29,15 +31,21 @@ jwk = {
     "use": "sig",
     "alg": "RS256",
 }
-claims = {
-    "sub": str(uuid.uuid4()),
-    "iss": ISS,
-    "aud": AUD,
-    "exp": int(time.time()) + 7200,
-    "realm_access": {"roles": ROLES},
-}
-(out / "token").write_text(jwt.encode(claims, key, "RS256", {"kid": "dast"}))
+subs = {}
+for actor, roles in ACTORS.items():
+    subs[actor] = str(uuid.uuid4())
+    claims = {
+        "sub": subs[actor],
+        "iss": ISS,
+        "aud": AUD,
+        "exp": int(time.time()) + 7200,
+        "realm_access": {"roles": roles},
+    }
+    (out / f"token_{actor}").write_text(jwt.encode(claims, key, "RS256", {"kid": "dast"}))
+    (out / f"token_{actor}").chmod(0o600)
+(out / "token").write_bytes((out / "token_a").read_bytes())
 (out / "token").chmod(0o600)
+(out / "subs.json").write_text(json.dumps(subs))
 body = json.dumps({"keys": [jwk]}).encode()
 
 

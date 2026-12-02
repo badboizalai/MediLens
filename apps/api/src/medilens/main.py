@@ -5,12 +5,17 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.exc import DataError
 from sqlalchemy.orm import Session
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from medilens.core.config import Settings, get_settings
 from medilens.core.errors import (
     AppError,
     app_error_handler,
+    db_data_error_handler,
+    document_validation_as_400,
+    http_error_handler,
     unhandled_error_handler,
     validation_error_handler,
 )
@@ -87,6 +92,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )  # composition root wires identity into shared auth
     app.add_exception_handler(AppError, app_error_handler)
     app.add_exception_handler(RequestValidationError, validation_error_handler)
+    app.add_exception_handler(StarletteHTTPException, http_error_handler)
+    app.add_exception_handler(DataError, db_data_error_handler)
     app.add_exception_handler(Exception, unhandled_error_handler)
     app.add_middleware(
         CORSMiddleware,
@@ -127,6 +134,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.dependency_overrides[identity_api.get_dsr_stores] = dsr_stores
     app.dependency_overrides[document_api.get_consent_gate] = consent_gate
     app.include_router(v1)
+    document_validation_as_400(app)
     return app
 
 

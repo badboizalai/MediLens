@@ -45,3 +45,5 @@ def test_security_headers_on_every_response() -> None:
         assert "frame-ancestors 'none'" in r.headers["content-security-policy"]
         assert r.headers["cache-control"] == "no-store"
         assert "max-age=" in r.headers["strict-transport-security"]
+        assert r.headers["referrer-policy"] == "no-referrer"
+        assert r.headers["cross-origin-resource-policy"] == "same-origin"  # ZAP 90004

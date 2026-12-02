@@ -1,4 +1,5 @@
-"""CONSENT-ENF: no AI extraction is enqueued without the ai_processing_overseas consent."""
+"""CONSENT-ENF / CONSENT-LEGACY: no upload or AI extraction without both active consents
+(health_data_processing and ai_processing_overseas). Default-deny: no row means refused."""
 
 from medilens.core.db import make_engine
 from sqlalchemy import text
@@ -49,3 +50,27 @@ def test_in_flight_upload_is_not_enqueued_after_withdrawal(env: Env) -> None:
 def test_other_users_profile_is_still_404_first(env: Env) -> None:
     _withdraw_ai(env)
     assert request(env, profile=env.bob_profile, size_bytes=len(PNG)).status_code == 404
+
+
+def _refused(env: Env) -> None:
+    r = request(env)
+    assert r.status_code == 403
+    assert r.json()["type"].endswith("ai-consent-required")  # the web consent step recovers
+    assert env.query("SELECT count(*) FROM clinical.documents") == [(0,)]
+
+
+def test_upload_refused_when_health_consent_never_given(env: Env) -> None:
+    _sql(env, "DELETE FROM identity.consents WHERE type = 'health_data_processing'")
+    _refused(env)
+
+
+def test_upload_refused_when_health_consent_withdrawn(env: Env) -> None:
+    _sql(
+        env,
+        "UPDATE identity.consents SET withdrawn_at = now() WHERE type = 'health_data_processing'",
+    )
+    _refused(env)
+
+
+def test_upload_allowed_with_both_consents_active(env: Env) -> None:
+    assert request(env).status_code == 201

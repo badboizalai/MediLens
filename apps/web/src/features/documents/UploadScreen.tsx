@@ -10,6 +10,8 @@ import {
   putToPresignedUrl,
   type UploadTarget,
 } from '@/lib/api/client';
+import { ConsentStep } from '@/features/privacy/ConsentStep';
+import { isAiConsentRequired } from '@/features/privacy/api';
 import { useProfileId } from '@/lib/profile/useProfileId';
 import { ACCEPT, checkFile, contentTypeOf, MAX_FILE_BYTES, MAX_PAGES } from './validation';
 
@@ -32,6 +34,7 @@ export function UploadScreen({ profileId: override }: { profileId?: string }) {
   const [phase, setPhase] = useState<Phase>('select');
   const [done, setDone] = useState(0);
   const [networkError, setNetworkError] = useState(false);
+  const [needsConsent, setNeedsConsent] = useState(false);
   const nextId = useRef(0);
   const created = useRef<UploadTarget[]>([]);
   const captureRef = useRef<HTMLInputElement>(null);
@@ -78,13 +81,15 @@ export function UploadScreen({ profileId: override }: { profileId?: string }) {
       router.push(`/${locale}/documents/${created.current[0]!.document_id}/progress`);
     } catch (e) {
       // fetch rejects with TypeError on network failure; keep the selection so Retry continues.
-      if (e instanceof TypeError) setNetworkError(true);
+      if (isAiConsentRequired(e)) setNeedsConsent(true);
+      else if (e instanceof TypeError) setNetworkError(true);
       else setProblems([t('genericError')]);
       setPhase('select');
     }
   };
 
   const uploading = phase === 'uploading';
+  if (needsConsent) return <ConsentStep onDone={() => { setNeedsConsent(false); void start(); }} />;
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <section className="grid content-start gap-4" aria-labelledby="upload-select">

@@ -337,5 +337,57 @@
       "error": "Chưa tải được sơ đồ răng. Vui lòng thử lại sau.",
       "empty": "Hồ sơ của bạn chưa có ghi chú về răng."
     }
+  },
+  "privacy": {
+    "title": "Quyền riêng tư",
+    "consent": {
+      "title": "Trước khi thêm hồ sơ",
+      "intro": "Hãy chọn những gì MediLens được phép làm với dữ liệu của bạn. Mỗi lựa chọn là riêng biệt và không có ô nào được đánh dấu sẵn. Bạn có thể đổi ý bất cứ lúc nào tại Cài đặt > Quyền riêng tư.",
+      "required": "Cần để thêm hồ sơ",
+      "optional": "Tùy chọn",
+      "submit": "Lưu lựa chọn và tiếp tục",
+      "needRequired": "Để thêm hồ sơ, chúng tôi cần hai lựa chọn đầu tiên. Nếu không có, bạn không thể tải lên.",
+      "error": "Chúng tôi chưa lưu được lựa chọn của bạn. Vui lòng thử lại.",
+      "types": {
+        "health_data_processing": {
+          "label": "Xử lý hồ sơ sức khỏe để cung cấp MediLens",
+          "text": "Tôi đồng ý để MediLens xử lý ảnh/tệp hồ sơ sức khỏe và thông tin tôi nhập (dữ liệu cá nhân nhạy cảm) nhằm trích xuất, hiển thị trên mô hình cơ thể minh họa và giải thích cho tôi.",
+          "withdraw": "Nếu rút lại: ngừng nhận tải lên mới. Dữ liệu đã có được giữ cho đến khi bạn xóa. Bạn vẫn tải xuống được dữ liệu."
+        },
+        "ai_processing_overseas": {
+          "label": "Xử lý bằng AI và ở nước ngoài",
+          "text": "Tôi hiểu và đồng ý rằng dữ liệu của tôi được lưu và xử lý trên hạ tầng đám mây ngoài Việt Nam và, sau khi che thông tin định danh, có thể được gửi qua AI Gateway của MediLens tới các nhà cung cấp mô hình AI.",
+          "withdraw": "Nếu rút lại: MediLens ngừng gửi dữ liệu của bạn tới AI, nên tải lên mới sẽ dừng cho đến khi bạn đồng ý lại."
+        },
+        "data_donation": {
+          "label": "Tặng bản đã khử định danh để cải thiện mô hình",
+          "text": "Tôi đồng ý đóng góp bản đã khử định danh của hồ sơ đã được tôi xác nhận để đánh giá và cải thiện mô hình của MediLens. Không đồng ý không ảnh hưởng đến việc dùng dịch vụ.",
+          "withdraw": "Nếu rút lại: dữ liệu của bạn không được đưa vào các phiên bản bộ dữ liệu tạo sau đó."
+        },
+        "product_analytics": {
+          "label": "Phân tích sử dụng sản phẩm",
+          "text": "Tôi đồng ý để MediLens thu thập số liệu sử dụng đã giả danh (không chứa nội dung hồ sơ) để cải thiện sản phẩm.",
+          "withdraw": "Nếu rút lại: ngừng thu thập số liệu mới."
+        }
+      }
+    },
+    "settings": {
+      "title": "Cài đặt quyền riêng tư",
+      "consentsTitle": "Lựa chọn của bạn",
+      "loadError": "Chúng tôi chưa tải được lựa chọn của bạn. Vui lòng thử lại.",
+      "actionError": "Thao tác chưa thành công. Vui lòng thử lại.",
+      "on": "Đã đồng ý",
+      "off": "Chưa đồng ý",
+      "withdraw": "Rút lại",
+      "grant": "Đồng ý lại",
+      "exportTitle": "Tải xuống dữ liệu của tôi",
+      "exportText": "Nhận một bản sao dữ liệu MediLens đang giữ về bạn dưới dạng tệp.",
+      "exportButton": "Tải xuống dữ liệu của tôi",
+      "deleteTitle": "Xóa tài khoản của tôi",
+      "deleteWarning": "Không thể hoàn tác. Tài khoản và dữ liệu gắn với tài khoản sẽ bị xóa ngay.",
+      "deleteLabel": "Nhập {phrase} để xác nhận",
+      "deleteButton": "Xóa tài khoản của tôi",
+      "deleting": "Đang xóa..."
+    }
   }
 }

@@ -337,5 +337,57 @@
       "error": "We could not load your teeth chart. Please try again later.",
       "empty": "No tooth findings in your record yet."
     }
+  },
+  "privacy": {
+    "title": "Privacy",
+    "consent": {
+      "title": "Before you add a record",
+      "intro": "Choose what MediLens may do with your data. Each choice is separate and nothing is ticked for you. You can change your mind at any time in Settings > Privacy.",
+      "required": "Required to add records",
+      "optional": "Optional",
+      "submit": "Save my choices and continue",
+      "needRequired": "To add a record we need the first two choices. Without them, you cannot upload.",
+      "error": "We could not save your choices. Please try again.",
+      "types": {
+        "health_data_processing": {
+          "label": "Process my health records to provide MediLens",
+          "text": "I agree that MediLens processes my health record images/files and the information I enter (sensitive personal data) to extract it, show it on illustrative body models and explain it to me.",
+          "withdraw": "If you withdraw: new uploads stop. Your existing data is kept until you delete it. You can still download it."
+        },
+        "ai_processing_overseas": {
+          "label": "AI processing and processing outside Vietnam",
+          "text": "I understand and agree that my data is stored and processed on cloud infrastructure outside Vietnam and, after identifying details are removed, may be sent through the MediLens AI Gateway to AI model providers.",
+          "withdraw": "If you withdraw: MediLens stops sending your data to AI, so new uploads stop until you agree again."
+        },
+        "data_donation": {
+          "label": "Donate de-identified copies to improve models",
+          "text": "I agree to donate de-identified copies of records I have confirmed to evaluate and improve MediLens models. Saying no does not affect the service.",
+          "withdraw": "If you withdraw: your data is not used in dataset versions created after that."
+        },
+        "product_analytics": {
+          "label": "Product analytics",
+          "text": "I agree that MediLens collects pseudonymised usage metrics (no record content) to improve the product.",
+          "withdraw": "If you withdraw: no new metrics are collected."
+        }
+      }
+    },
+    "settings": {
+      "title": "Privacy settings",
+      "consentsTitle": "Your choices",
+      "loadError": "We could not load your choices. Please try again.",
+      "actionError": "That did not work. Please try again.",
+      "on": "Agreed",
+      "off": "Not agreed",
+      "withdraw": "Withdraw",
+      "grant": "Agree again",
+      "exportTitle": "Download my data",
+      "exportText": "Get a copy of the data MediLens holds about you as a file.",
+      "exportButton": "Download my data",
+      "deleteTitle": "Delete my account",
+      "deleteWarning": "This cannot be undone. Your account and the data linked to it will be deleted now.",
+      "deleteLabel": "Type {phrase} to confirm",
+      "deleteButton": "Delete my account",
+      "deleting": "Deleting..."
+    }
   }
 }

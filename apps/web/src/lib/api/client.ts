@@ -32,6 +32,7 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly title?: string,
+    readonly type?: string, // Problem Details `type`; ends with the error slug, e.g. ai-consent-required
   ) {
     super(title ?? `HTTP ${status}`);
   }
@@ -39,7 +40,7 @@ export class ApiError extends Error {
 
 const base = () => process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
 
-async function call(path: string, init: RequestInit): Promise<unknown> {
+export async function call(path: string, init: RequestInit): Promise<unknown> {
   const res = await fetch(`${base()}${path}`, {
     ...init,
     credentials: 'include',
@@ -47,8 +48,8 @@ async function call(path: string, init: RequestInit): Promise<unknown> {
   });
   if (!res.ok) {
     // RFC 7807 Problem Details: keep only the title, never the detail.
-    const problem = (await res.json().catch(() => ({}))) as { title?: string };
-    throw new ApiError(res.status, problem.title);
+    const problem = (await res.json().catch(() => ({}))) as { title?: string; type?: string };
+    throw new ApiError(res.status, problem.title, problem.type);
   }
   return res.json();
 }

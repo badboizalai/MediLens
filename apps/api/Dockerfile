@@ -8,6 +8,9 @@ RUN uv venv /opt/venv && uv pip install --python /opt/venv/bin/python --no-cache
 
 # Runtime stage: only the venv; pip/setuptools/wheel removed from the base image.
 FROM python:3.10-slim
+# Pull Debian security fixes newer than the base image (Trivy HIGH/CRITICAL gate).
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 RUN pip uninstall -y setuptools wheel pip 2>/dev/null || true
 COPY --from=build /opt/venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"

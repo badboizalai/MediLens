@@ -1,4 +1,5 @@
-from collections.abc import Callable, Sequence
+from collections.abc import AsyncIterator, Callable, Sequence
+from contextlib import asynccontextmanager
 from typing import Annotated
 from uuid import UUID
 
@@ -10,6 +11,7 @@ from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from medilens.core.config import Settings, get_settings
+from medilens.core.db import assert_rls_enforced, make_engine
 from medilens.core.errors import (
     AppError,
     app_error_handler,
@@ -78,7 +80,18 @@ def consent_gate(
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level, settings.json_logs)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        engine = make_engine()  # module engines are lazy, so the role is checked here (BUG-17)
+        try:
+            assert_rls_enforced(engine, settings.env)
+        finally:
+            engine.dispose()
+        yield
+
     app = FastAPI(
+        lifespan=lifespan,
         title="MediLens API",
         version="0.1.0",
         description="Helps patients understand their records. Illustrates; never diagnoses.",

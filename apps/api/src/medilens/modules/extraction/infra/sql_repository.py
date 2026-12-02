@@ -35,15 +35,28 @@ class SqlReviewRepository:
         scope_to_profiles(self._session, list(ids))
         return user
 
-    def latest_run(self, document_id: UUID) -> UUID | None:
-        return self._session.execute(
+    def owns(self, user_id: UUID, profile_id: UUID) -> bool:
+        return (
+            self._session.execute(
+                text(
+                    "SELECT 1 FROM identity.patient_profiles "
+                    "WHERE id = :p AND owner_user_id = :u AND deleted_at IS NULL"
+                ),
+                {"p": profile_id, "u": user_id},
+            ).first()
+            is not None
+        )
+
+    def latest_run(self, document_id: UUID) -> tuple[UUID, UUID] | None:
+        row = self._session.execute(
             text(
-                "SELECT id FROM clinical.extraction_runs "
+                "SELECT id, profile_id FROM clinical.extraction_runs "
                 "WHERE document_id = :d AND deleted_at IS NULL "
                 "ORDER BY id DESC LIMIT 1"  # uuid_v7: id order is creation order
             ),
             {"d": document_id},
-        ).scalar()
+        ).first()
+        return (row[0], row[1]) if row else None
 
     def fields(self, run_id: UUID) -> list[FieldView]:
         rows = self._session.execute(

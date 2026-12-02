@@ -82,17 +82,15 @@ class UploadService:
         return doc, presigned
 
     def get(self, subject: str, document_id: UUID) -> Document:
-        self._scope(subject)
+        owned = self._scope(subject)
         doc = self._repo.get(document_id)
-        if doc is None:
+        # Checked here too, not only by RLS: a BYPASSRLS login must not open others' documents.
+        if doc is None or doc.profile_id not in owned:
             raise DocumentNotFound
         return doc
 
     def complete(self, subject: str, document_id: UUID) -> Document:
-        self._scope(subject)
-        doc = self._repo.get(document_id)
-        if doc is None:
-            raise DocumentNotFound
+        doc = self.get(subject, document_id)
         if doc.status == STATUS_UPLOADED:
             return doc  # idempotent retry: no second event
         self._require_consents(subject)  # stays pending; completes after a re-grant

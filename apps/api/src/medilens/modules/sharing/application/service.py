@@ -58,6 +58,10 @@ class SharingService:
 
     def revoke(self, subject: str, share_id: UUID) -> None:
         user = self._owner(subject)
+        profile = self._repo.share_profile(share_id)
+        # Checked here too, not only by RLS: a BYPASSRLS login must not revoke others' shares.
+        if profile is None or not self._repo.owns(user, profile):
+            raise ShareNotFound
         if not self._repo.revoke(share_id, self._clock()):
             raise ShareNotFound
         self._repo.audit(user, "share.revoke", share_id)

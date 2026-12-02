@@ -78,6 +78,14 @@ class SqlShareRepository:
         )
         return [Grant(*r) for r in rows]
 
+    def share_profile(self, share_id: UUID) -> UUID | None:
+        return self._s.execute(
+            text(
+                "SELECT profile_id FROM clinical.share_grants WHERE id = :i AND deleted_at IS NULL"
+            ),
+            {"i": share_id},
+        ).scalar()
+
     def revoke(self, share_id: UUID, at: datetime) -> bool:
         # RLS limits this to the owner's profiles; a foreign or unknown id matches nothing.
         found = self._s.execute(

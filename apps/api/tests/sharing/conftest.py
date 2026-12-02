@@ -28,6 +28,7 @@ class Env:
     users: dict[str, UUID]
     profile: UUID  # alice's
     bob_profile: UUID
+    rls: dict[str, bool]  # set rls['on'] = False to run as the superuser (BYPASSRLS, BUG-17)
 
     def query(self, sql: str, **params: object) -> list[tuple[object, ...]]:
         with self.engine.connect() as c:
@@ -80,9 +81,12 @@ def env(migrated_url: str) -> Iterator[Env]:  # noqa: F811
 
     app_engine = make_engine(migrated_url)
 
+    rls = {"on": True}
+
     @event.listens_for(app_engine, "begin")
     def _as_app_rw(conn):  # type: ignore[no-untyped-def]
-        conn.exec_driver_sql("SET LOCAL ROLE app_rw")  # RLS applies, like the real login role
+        if rls["on"]:
+            conn.exec_driver_sql("SET LOCAL ROLE app_rw")  # RLS applies, like the real login role
 
     factory = make_session_factory(app_engine)
     current = {"sub": "alice"}
@@ -109,6 +113,7 @@ def env(migrated_url: str) -> Iterator[Env]:  # noqa: F811
         users,
         profiles["alice"],
         profiles["bob"],
+        rls,
     )
     app_engine.dispose()
     engine.dispose()

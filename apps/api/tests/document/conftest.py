@@ -65,6 +65,7 @@ class Env:
     current: dict[str, str]
     alice_profile: UUID
     bob_profile: UUID
+    rls: dict[str, bool]  # set rls['on'] = False to run as the superuser (BYPASSRLS, BUG-17)
 
     def as_user(self, sub: str) -> None:
         self.current["sub"] = sub
@@ -110,9 +111,12 @@ def env(migrated_url: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[Env]:  #
                 ).scalar_one()
             )
 
+    rls = {"on": True}
+
     @event.listens_for(engine, "begin")
     def _as_app_rw(conn):  # type: ignore[no-untyped-def]
-        conn.exec_driver_sql("SET LOCAL ROLE app_rw")  # RLS applies, like the real login role
+        if rls["on"]:
+            conn.exec_driver_sql("SET LOCAL ROLE app_rw")  # RLS applies, like the real login role
 
     factory = make_session_factory(engine)
     storage = FakeStorage()
@@ -128,5 +132,5 @@ def env(migrated_url: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[Env]:  #
     app.dependency_overrides[doc_router.get_storage] = lambda: storage
     app.dependency_overrides[doc_router.get_consent_gate] = consent_gate
     app.dependency_overrides[get_current_user] = lambda: Principal(sub=current["sub"])
-    yield Env(TestClient(app), limiter, storage, migrated_url, current, ids[0], ids[1])
+    yield Env(TestClient(app), limiter, storage, migrated_url, current, ids[0], ids[1], rls)
     engine.dispose()

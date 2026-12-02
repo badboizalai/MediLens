@@ -45,6 +45,12 @@ class ProfileOwnership(Protocol):
         """False once the user withdrew the health-data processing consent (T106)."""
 
 
+class ConsentGate(Protocol):
+    """Identity's ConsentService, wired in main.py (document must not import identity)."""
+
+    def granted(self, subject: str, consent_type: str) -> bool: ...
+
+
 class DocumentRepository(Protocol):
     def scope_to(self, profile_ids: Sequence[UUID]) -> None:
         """Bind RLS for the current transaction."""

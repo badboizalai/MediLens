@@ -26,7 +26,12 @@ from medilens.modules.document.domain.models import (
     FileTooLarge,
     UnsupportedFileType,
 )
-from medilens.modules.document.domain.ports import DsrStorage, ObjectStorage, PageImages
+from medilens.modules.document.domain.ports import (
+    ConsentGate,
+    DsrStorage,
+    ObjectStorage,
+    PageImages,
+)
 from medilens.modules.document.infra.s3_storage import (
     S3DsrStorage,
     S3PageImages,
@@ -45,6 +50,7 @@ router = APIRouter(tags=["documents"])
 _PROBLEMS = {
     400: {"description": "Validation failed"},
     401: {"description": "Unauthenticated"},
+    403: {"description": "Consent withdrawn or AI processing consent not granted"},
     404: {"description": "Not found"},
     409: {"description": "Duplicate or missing upload"},
     429: {"description": "Pending cap, rate limit, daily quota or stream cap (Retry-After)"},
@@ -113,12 +119,22 @@ def get_limiter() -> UsageLimiter:
     return InMemoryLimiter()
 
 
+def get_consent_gate() -> ConsentGate:
+    """Wired in main.py (document must not import identity)."""
+    raise RuntimeError("consent gate is not wired")
+
+
 def get_service(
     session: Annotated[Session, Depends(get_session)],
     storage: Annotated[ObjectStorage, Depends(get_storage)],
+    consents: Annotated[ConsentGate, Depends(get_consent_gate)],
 ) -> UploadService:
     return UploadService(
-        storage, SqlDocumentRepository(session), SqlProfileOwnership(session), SqlOutbox(session)
+        storage,
+        SqlDocumentRepository(session),
+        SqlProfileOwnership(session),
+        SqlOutbox(session),
+        consents,
     )
 
 
@@ -220,6 +236,7 @@ def document_events(
     storage: Annotated[ObjectStorage, Depends(get_storage)],
     clock: Annotated[Clock, Depends(get_clock)],
     limiter: Annotated[UsageLimiter, Depends(get_limiter)],
+    consents: Annotated[ConsentGate, Depends(get_consent_gate)],
 ) -> StreamingResponse:
     def poll() -> str | None:
         with factory() as session:  # short transaction per poll: no connection held while idle
@@ -228,6 +245,7 @@ def document_events(
                 SqlDocumentRepository(session),
                 SqlProfileOwnership(session),
                 SqlOutbox(session),
+                consents,  # unused by get()
             )
             try:
                 return service.get(user.sub, document_id).status

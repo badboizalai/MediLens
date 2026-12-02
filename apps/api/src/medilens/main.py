@@ -30,7 +30,9 @@ from medilens.modules.extraction.infra.dsr import SqlExtractionDsr
 from medilens.modules.identity.api import router as identity_api
 from medilens.modules.identity.api.dependencies import get_token_validator
 from medilens.modules.identity.api.router import router as identity_router
+from medilens.modules.identity.application.consent_service import ConsentService
 from medilens.modules.identity.domain.dsr import ProfileStore
+from medilens.modules.identity.infra.dsr_repository import SqlDsrRepository
 from medilens.modules.knowledge.api.router import router as knowledge_router
 from medilens.modules.knowledge.infra.dsr import SqlKnowledgeDsr
 from medilens.modules.sharing.api.router import router as sharing_router
@@ -59,6 +61,13 @@ def dsr_stores(
         SqlKnowledgeDsr(session),
         SqlSharingDsr(session),
     ]
+
+
+def consent_gate(
+    session: Annotated[Session, Depends(document_api.get_session)],
+) -> ConsentService:
+    """Document asks identity for consent through its service, in the upload's transaction."""
+    return ConsentService(SqlDsrRepository(session))
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -116,6 +125,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # v1.include_router(patient_router)
     app.dependency_overrides[extraction_api.get_confirm_hook] = clinical_confirm_hook
     app.dependency_overrides[identity_api.get_dsr_stores] = dsr_stores
+    app.dependency_overrides[document_api.get_consent_gate] = consent_gate
     app.include_router(v1)
     return app
 

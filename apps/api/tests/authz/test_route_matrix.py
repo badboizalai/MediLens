@@ -54,6 +54,8 @@ ROUTES: dict[Route, str] = {
     ("GET", "/v1/me"): SELF,
     ("DELETE", "/v1/me"): SELF,
     ("GET", "/v1/me/export"): SELF,
+    ("GET", "/v1/me/consents"): SELF,
+    ("POST", "/v1/me/consents/{consent_type}"): SELF,
     ("POST", "/v1/me/consents/{consent_type}/withdraw"): SELF,
     ("POST", "/v1/profiles/{profile_id}/documents"): OWNER,
     ("POST", "/v1/documents/{document_id}/complete"): OWNER,
@@ -188,7 +190,7 @@ def world(pg_url: str) -> Iterator[World]:  # noqa: F811
             c.execute(
                 text(
                     "INSERT INTO identity.consents (user_id, type, terms_version, given_at) "
-                    "VALUES (:u, 'research', 'v1', now())"
+                    "VALUES (:u, 'ai_processing_overseas', 'v1', now())"
                 ),
                 {"u": users[sub]},
             )
@@ -270,7 +272,7 @@ def world(pg_url: str) -> Iterator[World]:  # noqa: F811
         "field_id": str(field),
         "share_id": share,
         "page_no": "1",
-        "consent_type": "research",
+        "consent_type": "data_donation",
         "carol": str(users["carol"]),
     }
     yield World({"c": auth_client, "anon": anon_client}, current, ids, grant)
@@ -281,6 +283,7 @@ def world(pg_url: str) -> Iterator[World]:  # noqa: F811
 
 BODIES: dict[Route, dict] = {
     ("DELETE", "/v1/me"): {"confirmation": "wrong phrase"},  # never destructive
+    ("POST", "/v1/me/consents/{consent_type}"): {"terms_version": "v1"},
     ("POST", "/v1/profiles/{profile_id}/documents"): {
         "content_type": "application/pdf",
         "size_bytes": 1000,

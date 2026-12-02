@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from medilens.core.config import get_settings
 from medilens.core.db import make_engine, make_session_factory
 from medilens.core.errors import AppError, app_error_handler, validation_error_handler
+from medilens.main import consent_gate
 from medilens.modules.document.api import router as doc_router
 from medilens.modules.document.application.rate_limit import InMemoryLimiter
 from medilens.modules.document.domain.models import Presigned
@@ -91,6 +92,13 @@ def env(migrated_url: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[Env]:  #
                 text("INSERT INTO identity.users (external_sub) VALUES (:s) RETURNING id"),
                 {"s": sub},
             ).scalar_one()
+            c.execute(
+                text(
+                    "INSERT INTO identity.consents (user_id, type, terms_version, given_at) "
+                    "VALUES (:u, 'ai_processing_overseas', 'v1', now())"
+                ),
+                {"u": uid},
+            )
             ids.append(
                 c.execute(
                     text(
@@ -117,6 +125,7 @@ def env(migrated_url: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[Env]:  #
     app.dependency_overrides[doc_router.get_session_factory] = lambda: factory
     app.dependency_overrides[doc_router.get_limiter] = lambda: limiter
     app.dependency_overrides[doc_router.get_storage] = lambda: storage
+    app.dependency_overrides[doc_router.get_consent_gate] = consent_gate
     app.dependency_overrides[get_current_user] = lambda: Principal(sub=current["sub"])
     yield Env(TestClient(app), limiter, storage, migrated_url, current, ids[0], ids[1])
     engine.dispose()

@@ -9,3 +9,8 @@ body {
   color: var(--ml-color-brand-text);
   font-family: var(--ml-font-family-sans);
 }
+
+/* WCAG 2.4.11: keep focused fields clear of the sticky action bar on the review screen. */
+html {
+  scroll-padding-bottom: 6rem;
+}

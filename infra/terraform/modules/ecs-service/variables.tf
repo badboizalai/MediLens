@@ -33,6 +33,15 @@ variable "target_group_arn" {
   type    = string
   default = null
 }
+variable "deployment_controller" {
+  type        = string
+  default     = "ECS"
+  description = "ECS (rolling, circuit breaker) or CODE_DEPLOY (blue/green; requires target_group_arn)."
+  validation {
+    condition     = contains(["ECS", "CODE_DEPLOY"], var.deployment_controller)
+    error_message = "deployment_controller must be ECS or CODE_DEPLOY."
+  }
+}
 variable "task_policy_json" {
   type        = string
   default     = null

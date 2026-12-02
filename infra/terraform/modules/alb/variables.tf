@@ -26,3 +26,12 @@ variable "tags" {
   type    = map(string)
   default = {}
 }
+variable "blue_green" {
+  type        = bool
+  default     = false
+  description = "Create the green target group and test listener for CodeDeploy blue/green."
+}
+variable "test_listener_port" {
+  type    = number
+  default = 8443
+}

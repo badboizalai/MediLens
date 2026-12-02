@@ -33,6 +33,9 @@ resource "aws_lb_listener" "https" {
     type             = "forward"
     target_group_arn = aws_lb_target_group.this.arn
   }
+
+  # CodeDeploy swaps the target group on cutover; never let Terraform swap it back.
+  lifecycle { ignore_changes = [default_action] }
 }
 
 resource "aws_lb_listener" "http_redirect" {
@@ -54,4 +57,36 @@ resource "aws_wafv2_web_acl_association" "this" {
   count        = var.waf_web_acl_arn == null ? 0 : 1
   resource_arn = aws_lb.this.arn
   web_acl_arn  = var.waf_web_acl_arn
+}
+
+# Blue/green (CodeDeploy): second target group and a test listener to validate green before cutover.
+resource "aws_lb_target_group" "green" {
+  count       = var.blue_green ? 1 : 0
+  name        = "${var.name}-green"
+  vpc_id      = var.vpc_id
+  port        = var.target_port
+  protocol    = "HTTP"
+  target_type = "ip"
+  tags        = var.tags
+
+  health_check {
+    path    = var.health_check_path
+    matcher = "200"
+  }
+}
+
+resource "aws_lb_listener" "test" {
+  count             = var.blue_green ? 1 : 0
+  load_balancer_arn = aws_lb.this.arn
+  port              = var.test_listener_port
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  certificate_arn   = var.certificate_arn
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.green[0].arn
+  }
+
+  lifecycle { ignore_changes = [default_action] }
 }

@@ -87,6 +87,7 @@ resource "aws_ecs_task_definition" "this" {
 }
 
 resource "aws_ecs_service" "this" {
+  count           = var.deployment_controller == "ECS" ? 1 : 0
   name            = var.name
   cluster         = var.cluster_arn
   task_definition = aws_ecs_task_definition.this.arn
@@ -119,10 +120,46 @@ resource "aws_ecs_service" "this" {
   }
 }
 
+# Blue/green: CodeDeploy owns task_definition and the target group after creation, so Terraform must
+# ignore them (lifecycle cannot be conditional, hence a second resource). No circuit breaker with CODE_DEPLOY.
+resource "aws_ecs_service" "codedeploy" {
+  count           = var.deployment_controller == "CODE_DEPLOY" ? 1 : 0
+  name            = var.name
+  cluster         = var.cluster_arn
+  task_definition = aws_ecs_task_definition.this.arn
+  desired_count   = var.desired_count
+  launch_type     = "FARGATE"
+  tags            = var.tags
+
+  deployment_controller { type = "CODE_DEPLOY" }
+
+  network_configuration {
+    subnets          = var.subnet_ids
+    security_groups  = var.security_group_ids
+    assign_public_ip = false
+  }
+
+  load_balancer {
+    target_group_arn = var.target_group_arn
+    container_name   = var.name
+    container_port   = var.container_port
+  }
+
+  lifecycle {
+    ignore_changes = [desired_count, task_definition, load_balancer]
+  }
+}
+
+moved {
+  from = aws_ecs_service.this
+  to   = aws_ecs_service.this[0]
+}
+
 resource "aws_appautoscaling_target" "this" {
   service_namespace  = "ecs"
   scalable_dimension = "ecs:service:DesiredCount"
-  resource_id        = "service/${element(split("/", var.cluster_arn), 1)}/${aws_ecs_service.this.name}"
+  resource_id        = "service/${element(split("/", var.cluster_arn), 1)}/${var.name}"
+  depends_on         = [aws_ecs_service.this, aws_ecs_service.codedeploy]
   min_capacity       = var.min_capacity
   max_capacity       = var.max_capacity
 }

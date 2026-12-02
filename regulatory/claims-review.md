@@ -27,7 +27,8 @@ Lint command base: `python3 .claude/skills/medilens-regulatory-privacy-officer/s
 | Repo front page | `README.md` | VI, EN | 2 / 2 | F5 (BLOCK on line 53 is a real wording issue, others are negations) |
 | Product docs (internal) | `docs/product/*` | VI | 3 / 3 | Negations ("no diagnosis, no prognosis"); not patient-facing |
 | Design system README | `packages/design-system/README.md` | EN | 0 / 1 | Negation, false positive |
-| Landing / store listing | none (`(public)` route group has no pages) | n/a | n/a | Not yet written, review when created |
+| Landing placeholder | `apps/web/src/app/[locale]/(public)/page.tsx` | EN, VI | 0 / 0 PASS | Only title + `home.disclaimer`; a real landing page is not yet written, review when created |
+| Store listing | none | n/a | n/a | Not yet written, review when created |
 | Email / push templates | none | n/a | n/a | Not yet written, review when created |
 | Privacy notice / consent UI | none in app; text in skill `consent-texts-vi-en.md` | n/a | n/a | Not yet written in app, review when created |
 
@@ -80,7 +81,7 @@ Notes, no action now:
 
 ## Not yet written (review when created)
 
-- Landing / about page (`apps/web/src/app/[locale]/(public)` has no pages).
+- Real landing / about page (only a title + disclaimer placeholder exists).
 - App-store / web-store listing.
 - Email and push notification templates (notification module is a skeleton).
 - In-app privacy notice and consent screens (texts exist only as templates in the skill assets).

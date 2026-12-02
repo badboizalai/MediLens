@@ -70,6 +70,14 @@ class ConsentWithdrawn(Forbidden):
     title = "Consent withdrawn"
 
 
+CONSENT_AI = "ai_processing_overseas"  # every completed upload is sent to AI extraction
+
+
+class AiConsentRequired(Forbidden):
+    slug = "ai-consent-required"
+    title = "AI processing consent required"
+
+
 class FileTooLarge(AppError):
     status = 413
     code = "MEDILENS-413"

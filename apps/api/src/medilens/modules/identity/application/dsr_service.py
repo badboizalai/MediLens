@@ -1,4 +1,5 @@
-"""Export, consent withdrawal and account erasure (T106). Commits its own transaction."""
+"""Export and account erasure (T106); consents are in consent_service. Commits its own
+transaction."""
 
 import hashlib
 from collections.abc import Sequence
@@ -6,12 +7,7 @@ from datetime import datetime, timezone
 from typing import Any
 from uuid import UUID
 
-from medilens.modules.identity.domain.dsr import (
-    ConsentNotFound,
-    DsrRepository,
-    ProfileStore,
-    UserNotFound,
-)
+from medilens.modules.identity.domain.dsr import DsrRepository, ProfileStore, UserNotFound
 
 
 class ErasureIncomplete(RuntimeError):
@@ -45,15 +41,6 @@ class DsrService:
         self._repo.audit(user, "dsr.export", None)
         self._repo.commit()
         return bundle
-
-    def withdraw(self, subject: str, consent_type: str) -> datetime:
-        user = self._user(subject)
-        at = self._repo.withdraw(user, consent_type)
-        if at is None:
-            raise ConsentNotFound("No such consent.")
-        self._repo.audit(user, "dsr.consent_withdraw", None)
-        self._repo.commit()
-        return at
 
     def erase(self, subject: str) -> UUID:
         """Idempotent: a repeat after success returns the original receipt."""

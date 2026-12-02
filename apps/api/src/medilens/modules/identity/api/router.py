@@ -5,11 +5,13 @@ from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Path
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session, sessionmaker
 
 from medilens.core.db import make_engine, make_session_factory
+from medilens.modules.identity.application.consent_service import ConsentService
 from medilens.modules.identity.application.dsr_service import DsrService
+from medilens.modules.identity.domain.consent import ConsentType
 from medilens.modules.identity.domain.dsr import CONFIRM_PHRASE, ProfileStore
 from medilens.modules.identity.infra.dsr_repository import SqlDsrRepository
 from medilens.shared.auth import Principal, get_current_user
@@ -57,13 +59,29 @@ def get_dsr_service(
     return DsrService(SqlDsrRepository(session), stores)
 
 
+def get_consent_service(session: Annotated[Session, Depends(get_session)]) -> ConsentService:
+    return ConsentService(SqlDsrRepository(session))
+
+
 Service = Annotated[DsrService, Depends(get_dsr_service)]
+Consents = Annotated[ConsentService, Depends(get_consent_service)]
 User = Annotated[Principal, Depends(get_current_user)]
 
 
 class WithdrawOut(BaseModel):
     type: str
     withdrawn_at: datetime
+
+
+class GrantIn(BaseModel):
+    terms_version: str = Field(min_length=1, max_length=64, examples=["consent-v0.1-draft"])
+
+
+class ConsentOut(BaseModel):
+    type: str
+    terms_version: str
+    given_at: datetime
+    withdrawn_at: datetime | None
 
 
 class EraseIn(BaseModel):
@@ -87,15 +105,29 @@ def export_me(user: User, service: Service) -> dict[str, Any]:
     return service.export(user.sub)
 
 
+@router.get("/me/consents", response_model=list[ConsentOut], responses=_PROBLEMS)
+def list_consents(user: User, consents: Consents) -> list[dict[str, Any]]:
+    """Current state per type (newest record); full history is in GET /me/export."""
+    return consents.current(user.sub)
+
+
+@router.post("/me/consents/{consent_type}", response_model=ConsentOut, responses=_PROBLEMS)
+def grant_consent(
+    consent_type: ConsentType, body: GrantIn, user: User, consents: Consents
+) -> dict[str, Any]:
+    """Grants or re-grants; idempotent while the same terms_version is active."""
+    return consents.grant(user.sub, consent_type, body.terms_version)
+
+
 @router.post(
     "/me/consents/{consent_type}/withdraw", response_model=WithdrawOut, responses=_PROBLEMS
 )
 def withdraw_consent(
     consent_type: Annotated[str, Path(pattern=r"^[a-z][a-z0-9_]{0,63}$")],
     user: User,
-    service: Service,
+    consents: Consents,
 ) -> WithdrawOut:
-    return WithdrawOut(type=consent_type, withdrawn_at=service.withdraw(user.sub, consent_type))
+    return WithdrawOut(type=consent_type, withdrawn_at=consents.withdraw(user.sub, consent_type))
 
 
 @router.delete("/me", response_model=ReceiptOut, responses=_PROBLEMS)

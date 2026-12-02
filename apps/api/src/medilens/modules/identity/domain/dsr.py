@@ -42,6 +42,9 @@ class DsrRepository(Protocol):
     def withdraw(self, user_id: UUID, consent_type: str) -> datetime | None:
         """Sets withdrawn_at on active consents of that type; None when the user has none."""
 
+    def grant(self, user_id: UUID, consent_type: str, terms_version: str) -> dict[str, Any]:
+        """The active row with this terms_version, else a newly inserted one."""
+
     def new_id(self) -> UUID: ...
 
     def erase_user(self, user_id: UUID, salt: str) -> None:

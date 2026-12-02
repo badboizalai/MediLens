@@ -412,6 +412,7 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 ## Run 6 batches
 - **Batch 1** (21:55): S12-T111 (opus), S12-T112 (sonnet), S12-T113 (opus), S12-T114 (opus) — 4 workers, 4 GB available.
 - **Batch 2** (~22:30): S12-T115 (sonnet), S12-T113 round 2 (opus), S12-T119 (sonnet), BUG-16 (sonnet), S13-T121 (sonnet). Merged #147 #148 #149 #150.
+- **Batch 3** (~23:00, owner raised cap to 8 workers, max 4 heavy): S13-T123, S13-T124, S13-T125, S13-T126, S13-T128 (sonnet), S14-T131 (opus). Merged #151 #152.
 
 ## Run 6 decisions
 - 2026-12-02: "Image scan + SBOM (api)" (Trivy OS CVEs in python:3.10-slim) and "pnpm audit (non-blocking)" fail on every PR independent of the diff → merges gated on green python, web, terraform, security, skills; image scan fixed by BUG-16.
@@ -421,3 +422,5 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 - #147: ports 8001/8002 and DB user `medilens_phi` are assumptions (owner confirms at deploy); ECR layer pulls need S3 gateway prefix-list egress on all task SGs (pre-existing) → check before first apply.
 - #148: apps/api DSR erasure should call phi-service `DELETE /v1/profiles/{id}/key`; SQL key store (S4-T34b) must live outside data backups.
 - #149: ALB module `waf_web_acl_arn` path unused; pick one association path in prod (S14-T138).
+
+- #151: burn-rate alarms are policy-only; implement with prod (S14-T138). #152: CSO checklist must require n=100 per question when running D122.

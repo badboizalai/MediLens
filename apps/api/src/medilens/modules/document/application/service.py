@@ -172,11 +172,12 @@ class UploadService:
         if doc.status == STATUS_UPLOADED:
             return doc  # idempotent retry
         self._require_consents(subject)
-        if not self._storage.complete_multipart(doc.storage_key):
-            raise UploadMissing("No uploaded parts found for this CT upload.")
+        # False also when S3 already completed (lost DB commit, concurrent complete): the
+        # object's presence decides, so a retry succeeds instead of leaving the row pending.
+        self._storage.complete_multipart(doc.storage_key)
         size = self._storage.size(doc.storage_key)
         if size is None:
-            raise UploadMissing("No uploaded object found for this CT upload.")
+            raise UploadMissing("No uploaded parts found for this CT upload.")
         if size > CT_MAX_BYTES:
             self._reject(doc)
             raise FileTooLarge("Maximum CT series size is 1 GB.")
@@ -195,7 +196,7 @@ class UploadService:
         if doc.status != STATUS_PENDING:
             raise UploadAlreadyCompleted("This CT upload is already complete.")
         self._storage.abort_multipart(doc.storage_key)
-        self._repo.mark_rejected(doc.id)
+        self._reject(doc)  # also deletes an object S3 already assembled
 
     def _reject(self, doc: Document) -> None:
         self._repo.mark_rejected(doc.id)  # sha256 stays '': outside the unique index

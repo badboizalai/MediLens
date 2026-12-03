@@ -27,17 +27,15 @@ def s3() -> Iterator[tuple[S3Storage, Stubber]]:
         stub.assert_no_pending_responses()
 
 
-def test_start_multipart_forces_sse_kms(s3: tuple[S3Storage, Stubber]) -> None:
+def test_start_multipart_leaves_encryption_to_the_bucket_cmk(
+    s3: tuple[S3Storage, Stubber],
+) -> None:
+    # "aws:kms" without a key id would use the AWS managed aws/s3 key, not the quarantine CMK
     storage, stub = s3
     stub.add_response(
         "create_multipart_upload",
         {"UploadId": "u1"},
-        {
-            "Bucket": BUCKET,
-            "Key": KEY,
-            "ContentType": "application/zip",
-            "ServerSideEncryption": "aws:kms",
-        },
+        {"Bucket": BUCKET, "Key": KEY, "ContentType": "application/zip"},
     )
     assert storage.start_multipart(KEY, "application/zip") == "u1"
 

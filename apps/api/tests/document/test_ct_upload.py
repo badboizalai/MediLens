@@ -98,6 +98,16 @@ def test_complete_is_idempotent(env: Env) -> None:
     assert again.status_code == 200 and again.json()["status"] == "uploaded"
 
 
+def test_complete_after_lost_commit_succeeds(env: Env) -> None:
+    # S3 already assembled the object (earlier complete whose DB commit was lost, or a race)
+    upload_id = uploaded(env)
+    key = f"quarantine/{env.alice_profile}/{upload_id}"
+    env.storage.complete_multipart(key)
+    r = env.client.post(f"/v1/ct-uploads/{upload_id}/complete")
+    assert r.status_code == 200 and r.json()["status"] == "uploaded"
+    assert rows(env) == [("application/zip", "uploaded")]
+
+
 def test_complete_without_parts_is_409(env: Env) -> None:
     upload_id = create(env).json()["upload_id"]
     r = env.client.post(f"/v1/ct-uploads/{upload_id}/complete")
@@ -131,6 +141,15 @@ def test_abort(env: Env) -> None:
     assert env.storage.parts == {}
     assert rows(env) == [("application/zip", "rejected")]
     assert env.client.delete(f"/v1/ct-uploads/{upload_id}").status_code == 204  # idempotent
+
+
+def test_abort_deletes_an_assembled_object(env: Env) -> None:
+    upload_id = uploaded(env)
+    key = f"quarantine/{env.alice_profile}/{upload_id}"
+    env.storage.complete_multipart(key)  # S3 completed, DB still pending
+    assert env.client.delete(f"/v1/ct-uploads/{upload_id}").status_code == 204
+    assert env.storage.objects == {}
+    assert rows(env) == [("application/zip", "rejected")]
 
 
 def test_abort_after_complete_is_409(env: Env) -> None:

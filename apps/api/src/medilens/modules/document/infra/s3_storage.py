@@ -83,8 +83,10 @@ class S3Storage:
         self._client.delete_object(Bucket=self._bucket, Key=key)
 
     def start_multipart(self, key: str, content_type: str) -> str:
+        # No ServerSideEncryption header (as presign_put): "aws:kms" without a key id would use
+        # the AWS managed aws/s3 key; omitting it applies the bucket default CMK.
         r = self._client.create_multipart_upload(
-            Bucket=self._bucket, Key=key, ContentType=content_type, ServerSideEncryption="aws:kms"
+            Bucket=self._bucket, Key=key, ContentType=content_type
         )
         return str(r["UploadId"])
 

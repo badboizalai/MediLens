@@ -64,9 +64,10 @@ def sqs_publisher(queue_url: str, client: Any | None = None) -> Callable[[str], 
 
 
 def main() -> None:
-    from medilens.core.db import make_engine
+    from medilens.core.db import assert_rls_enforced, make_engine
 
     engine = make_engine(os.environ["DATABASE_URL"])
+    assert_rls_enforced(engine, os.environ.get("ENV", ""))  # unset ENV counts as non-local
     publish = sqs_publisher(os.environ["WORKER_QUEUE_URL"])
     while True:
         try:

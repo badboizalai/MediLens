@@ -160,9 +160,11 @@ def consume_once(
 def main() -> None:
     import boto3
 
-    from medilens.core.db import make_engine, make_session_factory
+    from medilens.core.db import assert_rls_enforced, make_engine, make_session_factory
 
-    factory = make_session_factory(make_engine(os.environ["DATABASE_URL"]))
+    engine = make_engine(os.environ["DATABASE_URL"])
+    assert_rls_enforced(engine, os.environ.get("ENV", ""))  # unset ENV counts as non-local
+    factory = make_session_factory(engine)
     client = boto3.client("sqs", endpoint_url=os.environ.get("AWS_ENDPOINT_URL"))
     queue_url = os.environ["API_EVENTS_QUEUE_URL"]
     s3 = boto3.client("s3", endpoint_url=os.environ.get("AWS_ENDPOINT_URL"))

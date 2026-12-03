@@ -18,7 +18,9 @@ def build_stores():  # noqa: ANN201 - returns (status repo, idempotency store), 
         from medilens_worker.storage.postgres import (  # noqa: PLC0415
             PgIdempotencyStore,
             PgStatusRepo,
+            assert_rls_enforced,
         )
 
+        assert_rls_enforced(url)
         return PgStatusRepo(url), PgIdempotencyStore(url)
     return StatusRepo(), InMemoryIdempotencyStore()

@@ -8,12 +8,14 @@ terraform {
 data "aws_caller_identity" "current" {}
 
 locals {
-  buckets = toset(["quarantine", "phi", "assets"])
+  # audit: Object Lock bucket for the daily audit-chain head anchor (SEC-AR-05).
+  buckets = toset(["quarantine", "phi", "assets", "audit"])
   # The GuardDuty plan role also needs the quarantine key.
   key_users = {
     quarantine = concat(var.quarantine_role_arns, var.enable_malware_protection ? [aws_iam_role.guardduty[0].arn] : [])
     phi        = var.phi_role_arns
     assets     = var.assets_role_arns
+    audit      = var.audit_role_arns
   }
 }
 
@@ -144,9 +146,23 @@ resource "aws_s3_bucket_policy" "logs" {
 
 # ---------- Data buckets ----------
 resource "aws_s3_bucket" "this" {
-  for_each = local.buckets
-  bucket   = "${var.name}-${each.key}-${data.aws_caller_identity.current.account_id}"
-  tags     = merge(var.tags, { data_class = each.key })
+  for_each            = local.buckets
+  bucket              = "${var.name}-${each.key}-${data.aws_caller_identity.current.account_id}"
+  object_lock_enabled = each.key == "audit" # only settable at creation
+  tags                = merge(var.tags, { data_class = each.key })
+}
+
+# COMPLIANCE: no principal, root included, can delete or shorten retention of an anchor.
+# The bucket cannot be destroyed while any object is still retained.
+resource "aws_s3_bucket_object_lock_configuration" "audit" {
+  bucket = aws_s3_bucket.this["audit"].id
+  rule {
+    default_retention {
+      mode = "COMPLIANCE"
+      days = var.audit_anchor_retention_days
+    }
+  }
+  depends_on = [aws_s3_bucket_versioning.this]
 }
 
 resource "aws_s3_bucket_public_access_block" "this" {

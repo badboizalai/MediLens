@@ -93,12 +93,14 @@ def _extract(z: zipfile.ZipFile, info: zipfile.ZipInfo, root: Path, total: int) 
     target = (root / info.filename).resolve()
     if not target.is_relative_to(root):
         raise CtZipRejected("ct_unsafe_path")
-    target.parent.mkdir(parents=True, exist_ok=True)
     written = 0
     try:
+        target.parent.mkdir(parents=True, exist_ok=True)
         out = target.open("xb")  # never overwrite (case-insensitive FS collisions included)
-    except FileExistsError as e:
-        raise CtZipRejected("ct_unsafe_path") from e
+    except OSError:
+        # file-vs-dir clashes, over-long names: deterministic, so terminal; `from None` keeps
+        # the entry path (may be a patient name) out of chained tracebacks
+        raise CtZipRejected("ct_unsafe_path") from None
     with out, z.open(info) as src:
         while chunk := src.read(CHUNK_BYTES):
             if written == 0 and _is_archive(chunk):
@@ -140,6 +142,8 @@ def extract_ct_zip(
     verdict = scan(source)
     if verdict == "infected":
         raise CtZipRejected("ct_malware_detected")
+    # shortcut: terminal while the only scanner is the sync stub; once GuardDuty's async S3 tag
+    # is wired, "pending" must become retryable like validate.py ScanPending
     if verdict != "clean" and require_scan:
         raise CtZipRejected("ct_malware_unscanned")
 

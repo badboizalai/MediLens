@@ -73,6 +73,17 @@ def test_rejects_unsafe_names(tmp_path, name):
     assert _reason(_zip({name: FAKE_DCM}), tmp_path) == "ct_unsafe_path"
 
 
+@pytest.mark.parametrize(
+    "entries",
+    [
+        {"Nguyen/a": FAKE_DCM, "Nguyen/a/b.dcm": FAKE_DCM},  # file, then a child of that file
+        {"Nguyen_" + "A" * 300 + ".dcm": FAKE_DCM},  # over NAME_MAX -> ENAMETOOLONG
+    ],
+)
+def test_os_errors_on_hostile_layouts_are_terminal_rejections(tmp_path, entries):
+    assert _reason(_zip(entries), tmp_path) == "ct_unsafe_path"
+
+
 def test_rejects_duplicate_names(tmp_path):
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z, pytest.warns(UserWarning):

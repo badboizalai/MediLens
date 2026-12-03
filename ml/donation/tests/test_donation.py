@@ -5,7 +5,7 @@ import json
 from datetime import datetime, timezone
 
 import pytest
-from build_version import build, deidentify, pseudonym, write_version
+from build_version import build, deidentify, main, pseudonym, write_version
 from sample_check import draw_sample, scan
 
 KEY = b"test-key-not-a-secret-0123456789"
@@ -169,3 +169,26 @@ def test_free_text_dates_reduced_to_year_when_enabled(date_text):
 @pytest.mark.parametrize("planted", [*DATES, "0900000000"])
 def test_scan_catches_iso_word_dates_and_phone(planted):
     assert scan([{"text": f"x {planted} y"}], []) != []
+
+
+def test_from_db_needs_url_and_records_needs_consented(tmp_path, monkeypatch):
+    monkeypatch.setenv("DONATION_HMAC_KEY", KEY.decode())
+    monkeypatch.delenv("DONATION_DATABASE_URL", raising=False)
+    assert main(["--from-db", "--out", str(tmp_path / "v.jsonl")]) == 2
+    with pytest.raises(SystemExit):
+        main(["--records", "r.jsonl", "--out", str(tmp_path / "v.jsonl")])
+    with pytest.raises(SystemExit):  # one input mode only
+        main(["--from-db", "--records", "r.jsonl", "--out", str(tmp_path / "v.jsonl")])
+
+
+def test_from_db_derives_consented_from_the_same_snapshot(tmp_path, monkeypatch):
+    rows = [{**rec("p0", "r0"), "text": None}, {**rec("p1", "r1"), "text": None}]
+    monkeypatch.setenv("DONATION_HMAC_KEY", KEY.decode())
+    monkeypatch.setenv("DONATION_DATABASE_URL", "postgresql+psycopg://synthetic")
+    monkeypatch.setattr("build_version.read_snapshot", lambda url, as_of: rows)
+    registry = tmp_path / "reg.csv"
+    args = ["--from-db", "--out", str(tmp_path / "v.jsonl"), "--registry", str(registry)]
+    assert main([*args, "--as-of", "2026-01-01T00:00:00+00:00"]) == 0
+    row = next(csv.DictReader(registry.open()))
+    assert (row["consented_profiles"], row["output_records"]) == ("2", "2")
+    assert row["as_of"] == "2026-01-01T00:00:00+00:00"

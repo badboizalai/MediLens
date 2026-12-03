@@ -8,7 +8,7 @@ Tools: [`ml/donation/build_version.py`](../ml/donation/build_version.py) (build)
 | Role | Responsibility |
 | --- | --- |
 | Data Curator (DC) | Runs the build and the QA check, does the manual sample review, writes the Dataset Card. |
-| Data Engineer | Owns the extraction job that produces the input JSON lines (out of scope here). |
+| Data Engineer | Owns the `donation.records` definer and the operator login that may call it. |
 | DPO (human) | Signs off each version before anyone uses it; owns the HMAC key and the retention period. |
 | Security Engineer | Reviews changes to these tools and to the redaction rules. |
 
@@ -16,9 +16,8 @@ Cadence: at most once a month, and only when a new version is needed (for exampl
 
 ## Steps for one version
 1. **Snapshot time.** Set `as_of` = build time (UTC).
-2. **Consented profiles.** Call `ConsentService.donation_consented_profile_ids(as_of)` (internal, never over HTTP). It returns profiles whose owner had an active `data_donation` consent at `as_of`, without deleted or minor profiles. Write one id per line.
-3. **Extract.** Export the confirmed records of those profiles as JSON lines (interface below). Store the file only in the restricted donation prefix and delete it after the build.
-4. **Build.** `DONATION_HMAC_KEY=… python ml/donation/build_version.py --records records.jsonl --consented ids.txt --as-of <as_of> --out donation-vN.jsonl`. This step:
+2. **Read one snapshot.** The build reads `donation.records(as_of)` itself (migration `0016_donation_definer`, see "Database access"). That one call returns the confirmed records of profiles whose owner had an active `data_donation` consent at `as_of`, without deleted or minor profiles and without records created after `as_of`. Consent and records therefore come from the same database snapshot, and no intermediate file is written. The consented set is the profiles present in that result.
+3. **Build.** `DONATION_HMAC_KEY=… DONATION_DATABASE_URL=… python ml/donation/build_version.py --from-db --as-of <as_of> --out donation-vN.jsonl`. The file inputs `--records` and `--consented` are kept for synthetic data and tests only: nothing ties two files to one snapshot (security review V15-04). This step:
    - drops every record whose profile is not in the consented list;
    - keeps only the allowed fields (`region_code`, `code`, `code_system`, `laterality`, `kind`, `value`, `unit`), and only when the value is a number or a single coded token (no spaces, at most 64 characters) that matches none of the QA scan patterns. Any other value (for example a free-text `value` such as "Nguyen Van Test, 0900000000") is **dropped**, not redacted (security review V15-02);
    - replaces `profile_id` and `record_id` with HMAC-SHA256 pseudonyms (`pid`, `rid`);
@@ -27,10 +26,12 @@ Cadence: at most once a month, and only when a new version is needed (for exampl
    - removes every other field (name, phone, address, ID numbers and so on);
    - applies the small-cell rule;
    - appends a manifest row to the registry.
-5. **QA.** `python ml/donation/sample_check.py --in donation-vN.jsonl --seed <int> --names names.txt --sample-out sample.jsonl`. The automated scan covers every record. The DC reviews the sample by hand. Record the seed and the result in `qa_sample_check`.
-6. **Sign-off.** The DPO and the DC sign. Write the names and date in `signoff`, and write the Dataset Card (`.claude/skills/medilens-data-curator/assets/dataset-card-template.md`). Nobody uses a version that is not signed off.
+4. **QA.** `python ml/donation/sample_check.py --in donation-vN.jsonl --seed <int> --names names.txt --sample-out sample.jsonl`. The automated scan covers every record. The DC reviews the sample by hand. Record the seed and the result in `qa_sample_check`.
+5. **Sign-off.** The DPO and the DC sign. Write the names and date in `signoff`, and write the Dataset Card (`.claude/skills/medilens-data-curator/assets/dataset-card-template.md`). Nobody uses a version that is not signed off.
 
 ## Input interface (JSON lines)
+`donation.records` returns `profile_id`, `record_id`, `kind` (`condition`, `body_finding`, `observation`), `code`, `code_system` (`ICD-10` or `LOINC`), `region_code`, `laterality`, `value`, `unit` and `record_date` (already truncated to 1 January of its year). It returns no names, free text or other identifiers. The file mode accepts the shape below.
+
 Each line holds one confirmed record. Required: `profile_id`, `record_id`. Optional: `text`, ISO dates in keys ending in `_date` or named `date_of_birth`, and the allowed structured fields. **Every other key counts as a direct identifier.** It is dropped and its value is scrubbed from `text`, so the extraction may include `full_name`, `phone` and similar fields on purpose to improve scrubbing. Page images are out of scope. They need masking (see `deidentification-qa.md`) before they can be added.
 
 ## De-identification rules
@@ -45,10 +46,15 @@ Each line holds one confirmed record. Required: `profile_id`, `record_id`. Optio
 - **On failure.** Fix the rule, rebuild from scratch and draw a new sample. Never hand-edit an output file.
 
 ## Withdrawal
-Every version is **rebuilt from scratch** with `as_of` = build time, and only currently consented profiles are included. A profile whose consent was withdrawn before `as_of` is therefore **absent from the next version and from every later one** (tested in `ml/donation/tests/test_donation.py::test_withdrawn_profile_in_v1_absent_from_v2`). Earlier versions are not edited, because their pseudonyms cannot be traced back. They are retired at the end of the retention period the DPO sets (consent §6). On retirement, delete the output files and the version key, and mark the registry row `signoff` as `retired <date>`.
+Every version is **rebuilt from scratch** with `as_of` = build time, and only currently consented profiles are included. A profile whose consent was withdrawn before `as_of` is therefore **absent from the next version and from every later one** (tested in `ml/donation/tests/test_donation.py::test_withdrawn_profile_in_v1_absent_from_v2` and, for the database read, `apps/api/tests/db/test_donation_definer.py`). Earlier versions are not edited, because their pseudonyms cannot be traced back. They are retired at the end of the retention period the DPO sets (consent §6). On retirement, delete the output files and the version key, and mark the registry row `signoff` as `retired <date>`.
 
 ## Database access (RLS)
-The extraction reads across profiles. It must use a **dedicated read-only role** or a `SECURITY DEFINER` function limited to the donation query, following the analytics definer pattern (migration `0012_analytics_definer`). **Never use a BYPASSRLS login.** Access is logged.
+The extraction reads across profiles, so it goes only through `donation.records(as_of timestamptz)` (ADR-0006, migration `0016_donation_definer`):
+- The function is `SECURITY DEFINER`, with `search_path = pg_catalog, pg_temp`, and is owned by the `NOLOGIN` role `donation_definer`. That role holds column-level `SELECT` on only the columns the query needs, plus a read policy on the three clinical tables.
+- `EXECUTE` is granted only to `donation_reader` (`NOLOGIN`, `NOBYPASSRLS`). The API roles (`app_rw`, `app_ro`) and `analytics_job` cannot call it. `donation_reader` has no table privilege, so it cannot read the base tables directly.
+- At deploy, the owner creates one operator login (no superuser, no `BYPASSRLS`) and runs `GRANT donation_reader TO <login>`. Its credentials go in `DONATION_DATABASE_URL`, from the secret store.
+- **Never use a BYPASSRLS login.** `build_version.py --from-db` calls the R7-F1 guard (`medilens.core.db.assert_rls_enforced`) and refuses to run if the login is a superuser or has `BYPASSRLS`, unless `ENV=local`. An unset `ENV` counts as non-local.
+- The build logs counts only (the manifest), never record content or ids. An audit event per extraction is not written yet. Until it is, the registry row (`as_of`, `input_sha256`) is the record of each read.
 
 ## Registry
 `data/catalog/donation-registry.csv` has one row per version: `version_id` (`donation@vN`), `as_of`, `input_sha256`, the counts (`input_records`, `consented_profiles`, `output_records`, `output_profiles`, `excluded_records`, `suppressed_cells`), `k`, `qa_sample_check` and `signoff`. It holds **no record content, raw ids or pseudonyms**. Rows contain only aggregate counts, so they can be committed through a PR after sign-off. Output files never go into git.

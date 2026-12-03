@@ -17,6 +17,8 @@ default = "stub"
 
 [allowlist]
 models = ["claude-haiku-5-5", "claude-sonnet-5-5"]
+# Providers the AppConfig `ai_fallback_provider` flag may switch to; any other flag value is ignored.
+providers = ["anthropic", "bedrock"]
 
 [prices_usd_per_1k]
 "claude-haiku-5-5" = { input = 0.001, output = 0.005 }

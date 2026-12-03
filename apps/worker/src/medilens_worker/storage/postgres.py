@@ -1,11 +1,33 @@
 """Postgres-backed status + idempotency (schema `worker`, migration 0003)."""
 
+import os
 from collections.abc import Iterator, MutableMapping
 
 from sqlalchemy import Engine, create_engine, text
 
 from medilens_worker.pipeline.idempotency import LEASE_SECONDS
 from medilens_worker.pipeline.state import DocStatus, guard_transition
+
+
+def assert_rls_enforced(url: str) -> None:
+    """Refuse a superuser/BYPASSRLS login outside ENV=local (mirrors the API guard, BUG-17)."""
+    if os.environ.get("ENV") == "local":  # unset ENV counts as non-local
+        return
+    engine = create_engine(url)
+    try:
+        with engine.connect() as c:
+            bypasses = c.execute(
+                text(
+                    "SELECT bool_or(rolsuper OR rolbypassrls) FROM pg_roles "
+                    "WHERE rolname IN (current_user, session_user)"
+                )
+            ).scalar()
+    finally:
+        engine.dispose()
+    if bypasses:
+        raise RuntimeError(
+            "DB login role is a superuser or has BYPASSRLS; refusing to start outside ENV=local"
+        )
 
 
 class _Reasons(MutableMapping):

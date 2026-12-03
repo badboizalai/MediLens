@@ -51,6 +51,7 @@ def dsn(migrated_url: str):
     yield d
     with psycopg.connect(d, autocommit=True) as c:
         c.execute("DROP SCHEMA IF EXISTS analytics CASCADE")
+        c.execute("DELETE FROM identity.viewer_opens")
         c.execute("DELETE FROM clinical.documents")
         c.execute("DELETE FROM identity.consents")
         c.execute("DELETE FROM identity.patient_profiles")
@@ -85,6 +86,23 @@ def test_activation_consent_and_suppression(dsn: str) -> None:
             ).fetchone()[0]
             == 0
         )
+
+
+def test_viewer_opened_loaded_with_consent_only(dsn: str) -> None:
+    with psycopg.connect(dsn, autocommit=True) as c:
+        for consent, confirmed in ((True, 1), (True, 0), (False, 1)):
+            pid = _profile(c, consent, 1, confirmed)
+            c.execute(
+                "INSERT INTO identity.viewer_opens (profile_id, opened_on, opened_at) "
+                "VALUES (%s, %s, %s)",
+                (pid, (W0 + timedelta(days=3)).date(), W0 + timedelta(days=3)),
+            )
+    assert run.main(["--dsn", dsn]) == 0
+    with psycopg.connect(dsn) as c:
+        assert c.execute(
+            "SELECT doc_confirmed FROM analytics.product_events WHERE event = 'viewer.opened' "
+            "ORDER BY 1"
+        ).fetchall() == [(False,), (True,)]
 
 
 def test_numerator_below_five_is_suppressed(dsn: str) -> None:

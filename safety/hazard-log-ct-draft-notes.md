@@ -4,7 +4,7 @@
 
 - Scale: `CRMP.md` sections 2 to 4. Columns match `hazard-log.csv`.
 - Kept in a separate file on purpose: `hazard-log.csv` is not edited (its row count is pinned in a skill test, and HZ-025..027 plus CS-050..053 are reserved by open PR #235). Rows move into `hazard-log.csv` after the CSO decides.
-- New ids: HZ-028..HZ-037. New controls: CS-054..CS-071. Reused: CS-002, CS-006, CS-017, CS-020, CS-025, CS-030, CS-031, CS-033, CS-035. CS-021 (illustration watermark) and CS-022 (placement error under 15 mm) come from the skill hazard catalog and were not used in the log before.
+- New ids: HZ-028..HZ-037. New controls: CS-054..CS-072. Reused: CS-002, CS-006, CS-017, CS-025, CS-031, CS-033, CS-035. CS-020, CS-021 (illustration watermark) and CS-022 (placement error under 15 mm) come from the skill hazard catalog and were not used in the log before.
 - Verify: `python3 .claude/skills/medilens-clinical-safety-officer/scripts/hazard_risk_check.py safety/hazard-log-ct-draft.csv --strict` gives 10 rows: 9 acceptable, 1 ALARP, 0 unacceptable, PASS. Residuals assume the planned controls are in place. Nothing for CT is on main yet, so today every row stays at its initial risk.
 
 ## Rows to tasks

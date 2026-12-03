@@ -16,7 +16,7 @@ ignore = ["S101", "E501", "N818", "UP038"]  # assert in tests; line length handl
 "**/tests/**" = ["S"]
 
 [tool.pytest.ini_options]
-testpaths = ["apps", "tests"]
+testpaths = ["apps", "tests", "ml/donation/tests"]
 addopts = "-q --import-mode=importlib"
 
 [dependency-groups]

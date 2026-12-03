@@ -80,8 +80,7 @@ def test_main_exit_codes(tmp_path):
     assert c.main([str(empty), str(cat)]) == 0
 
 
-def test_non_pair_tables_constant_is_ignored(tmp_path):
-    (tmp_path / "0002_y.py").write_text(
-        '_TABLES = ("a", "b")\n_X = {"k": "v"}\n_TABLES = ("a", "b", "c")\n'
-    )
-    assert c.migration_columns(tmp_path) == set()
+def test_non_table_tables_constant_is_ignored(tmp_path):
+    # Regression: a definer migration has `_TABLES = ("a", "b")` (names, not (name, defs) pairs).
+    cols = c.migration_columns(write(tmp_path, '_TABLES = ("extraction_runs", "documents")\n'))
+    assert cols == set()

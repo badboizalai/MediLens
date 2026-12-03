@@ -4,6 +4,7 @@ from uuid import UUID
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from medilens.core.db import scope_to_profiles
 from medilens.modules.patient.domain.models import Anatomy
 
 
@@ -53,4 +54,18 @@ class SqlPatientRepository:
                 "VALUES (:a, :act, 'profile', :r)"
             ),
             {"a": actor_id, "act": action, "r": profile_id},
+        )
+
+    def record_viewer_open(self, profile_id: UUID) -> None:
+        """One row per profile per UTC day (PK); the first open of the day wins."""
+        scope_to_profiles(self._s, [profile_id])  # clinical.documents is under RLS
+        self._s.execute(
+            text(
+                "INSERT INTO identity.viewer_opens (profile_id, opened_on, doc_confirmed) "
+                "SELECT :p, (now() AT TIME ZONE 'UTC')::date, EXISTS ("
+                "SELECT 1 FROM clinical.documents WHERE profile_id = :p "
+                "AND status = 'confirmed' AND deleted_at IS NULL) "
+                "ON CONFLICT DO NOTHING"
+            ),
+            {"p": profile_id},
         )

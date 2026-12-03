@@ -115,3 +115,17 @@ def test_migration_0014_down_and_up(env: Env, alembic_cfg: Config) -> None:
         assert c.execute(text("SELECT organ_status FROM identity.patient_profiles")).first() == (
             [],
         )
+
+
+def test_viewer_open_recorded_once_per_day(env: Env) -> None:
+    env.client.get(url(env.alice_profile))
+    env.client.get(url(env.alice_profile))
+    assert env.query("SELECT profile_id, doc_confirmed FROM identity.viewer_opens") == [
+        (env.alice_profile, False)
+    ]
+
+
+def test_viewer_open_not_recorded_for_foreign_or_anonymous(env: Env) -> None:
+    assert env.client.get(url(env.bob_profile)).status_code == 404
+    assert env.anon.get(url(env.alice_profile)).status_code == 401
+    assert env.query("SELECT 1 FROM identity.viewer_opens") == []

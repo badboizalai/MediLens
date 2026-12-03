@@ -87,8 +87,11 @@ def get_anatomy(
     profile_id: UUID,
     user: Annotated[Principal, Depends(get_current_user)],
     service: Annotated[PatientService, Depends(get_service)],
+    session: Annotated[Session, Depends(get_session)],
 ) -> Anatomy:
-    return Anatomy.model_validate(service.get_anatomy(user.sub, profile_id))
+    anatomy = service.get_anatomy(user.sub, profile_id)
+    session.commit()  # persists the viewer.opened row
+    return Anatomy.model_validate(anatomy)
 
 
 @router.put("/profiles/{profile_id}/anatomy", response_model=Anatomy, responses=_PROBLEMS)

@@ -12,6 +12,7 @@ class PatientService:
     def get_anatomy(self, subject: str, profile_id: UUID) -> Anatomy:
         if self._repo.owned_profile(subject, profile_id) is None:
             raise ProfileNotFound
+        self._repo.record_viewer_open(profile_id)  # the viewer's read = viewer.opened
         return self._repo.get_anatomy(profile_id)
 
     def set_anatomy(self, subject: str, profile_id: UUID, anatomy: Anatomy) -> Anatomy:

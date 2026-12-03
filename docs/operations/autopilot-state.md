@@ -611,6 +611,10 @@ RUN7: COMPLETE
 | S22-T217 | Mesh performance + quality tests | qa | sonnet | tests/ct-mesh/ | T215 | todo | | | |
 | S22-T218 | G1-D round-2 kit | data-curator | opus | data/G1-D-r2.md | — | ready-to-merge | docs/S22-T218-g1d-round2-kit | #259 | 2 |
 | S22-T219 | Distillation plan | ai-ml | sonnet | docs/ai/distill-plan.md | — | ready-to-merge | docs/S22-T219-distillation-plan | #261 | 2 |
+| R8-F3 | V15-01: drop hidden text (PDF render mode 3/7 → OCR, DOCX w:vanish) from imports | ai-ml+security | opus | apps/worker importers | #253 | ready-to-merge | fix/R8-F3-hidden-text-imports | #263 | 1 |
+| R8-F4 | V15-02/03: donation de-id of KEEP strings + dates; free text off by default | data-eng+security | opus | ml/donation | #253 | merged | fix/R8-F4-donation-deid | #260 | 1 |
+| R8-F5 | V15-04: donation read definer + consent snapshot | backend+security | opus | apps/api migration, ml/donation | #253 | in-progress | fix/R8-F5-donation-definer | | |
+| R8-F6 | #260 residuals: one-word names, YYYYMMDD, 13-digit in KEEP; mandatory --names + name recall | data-eng+data-curator | opus | ml/donation | #260 | todo | | | |
 | PM-RPT8 | Sprint reports 20–22 | product | haiku | docs/project/reports/ | end | todo | | | |
 
 ## Run 8 batches

@@ -1,0 +1,3323 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`special-anatomy set > 'absent-congenital-kidney-l' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>Left kidney: absent from birth (per your record)</li>
+</ul>
+<h3 class="mt-2 text-sm font-semibold">Special anatomy key</h3>
+<ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+<li>
+<span aria-hidden="true">◌</span> Dotted outline: not present (per record)</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'absent-congenital-spleen' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>Spleen: absent from birth (per your record)</li>
+</ul>
+<h3 class="mt-2 text-sm font-semibold">Special anatomy key</h3>
+<ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+<li>
+<span aria-hidden="true">◌</span> Dotted outline: not present (per record)</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" data-region="spleen" data-state="absent_congenital" tabindex="0" role="img" aria-label="Spleen: absent from birth (per your record)" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 2 2; opacity: 0.6;" class="outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ml-color-brand-primary)]">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'baseline-no-profile' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'combo-female-lung-pacemaker-situs' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">Illustration for group: adult female</p>
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">The model is scaled from a template, so it is not your exact body. Organ sizes are illustrative.</p>
+<p role="note" class="mt-1 rounded-md p-2 ring-1 ring-[var(--ml-color-brand-border)]">Your anatomy differs from the model. The illustration may not match; see the 2D diagram and the list.</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>Right lung: removed (per your record)</li>
+<li>Heart: pacemaker / ICD (per your record)</li>
+<li>heart_lv: stent (per your record), approximate location</li>
+<li>mirrored organ layout (per your record)</li>
+</ul>
+<h3 class="mt-2 text-sm font-semibold">Special anatomy key</h3>
+<ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+<li>
+<span aria-hidden="true">◌</span> Dotted outline: not present (per record)</li>
+<li>
+<span aria-hidden="true">◆</span> pacemaker / ICD (per your record)</li>
+<li>
+<span aria-hidden="true">◆</span> stent (per your record)</li>
+<li>
+<span aria-hidden="true">≈</span> Approximate location: shown at the nearest organ</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" data-region="lung_r" data-state="resected" tabindex="0" role="img" aria-label="Right lung: removed (per your record)" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 2 2; opacity: 0.6;" class="outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ml-color-brand-primary)]">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'combo-male-transplant-resected-partial' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">Illustration for group: adult male</p>
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">The model is scaled from a template, so it is not your exact body. Organ sizes are illustrative.</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>Right kidney: transplanted (per your record)</li>
+<li>Left kidney: removed (per your record)</li>
+<li>Left lung: partly removed (per your record)</li>
+<li>Liver: implanted device (per your record)</li>
+</ul>
+<h3 class="mt-2 text-sm font-semibold">Special anatomy key</h3>
+<ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+<li>
+<span aria-hidden="true">◌</span> Dotted outline: not present (per record)</li>
+<li>
+<span aria-hidden="true">⇄</span> Transplanted organ</li>
+<li>
+<span aria-hidden="true">◐</span> Partly removed (long-dash outline)</li>
+<li>
+<span aria-hidden="true">◆</span> implanted device (per your record)</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" data-region="lung_l" data-state="partial" tabindex="0" role="img" aria-label="Left lung: partly removed (per your record)" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 10 2 2 2; opacity: 1;" class="outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ml-color-brand-primary)]">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'conflicting-sources' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>Left lung: removed (per your record)</li>
+</ul>
+<h3 class="mt-2 text-sm font-semibold">Special anatomy key</h3>
+<ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+<li>
+<span aria-hidden="true">◌</span> Dotted outline: not present (per record)</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" data-region="lung_l" data-state="resected" tabindex="0" role="img" aria-label="Left lung: removed (per your record)" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 2 2; opacity: 0.6;" class="outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ml-color-brand-primary)]">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<ul class="list-disc pl-5 text-sm">
+<li>Left lung: Mild</li>
+</ul>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'device-dental-implant' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>jaw_lower: dental implant (per your record), site not placed on the body</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'device-icd-ventricle' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>heart_rv: pacemaker / ICD (per your record), approximate location</li>
+</ul>
+<h3 class="mt-2 text-sm font-semibold">Special anatomy key</h3>
+<ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+<li>
+<span aria-hidden="true">◆</span> pacemaker / ICD (per your record)</li>
+<li>
+<span aria-hidden="true">≈</span> Approximate location: shown at the nearest organ</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'device-implant-and-other' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>Left kidney: implanted device (per your record)</li>
+<li>Liver: implanted device (per your record)</li>
+</ul>
+<h3 class="mt-2 text-sm font-semibold">Special anatomy key</h3>
+<ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+<li>
+<span aria-hidden="true">◆</span> implanted device (per your record)</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'device-joint-list-only' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>Spine: joint replacement (per your record), site not placed on the body</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'device-pacemaker' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>Heart: pacemaker / ICD (per your record)</li>
+</ul>
+<h3 class="mt-2 text-sm font-semibold">Special anatomy key</h3>
+<ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+<li>
+<span aria-hidden="true">◆</span> pacemaker / ICD (per your record)</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'device-stent-coronary-list-only' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>cor_lad: stent (per your record), site not placed on the body</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'device-stent-heart-chamber' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>heart_lv: stent (per your record), approximate location</li>
+</ul>
+<h3 class="mt-2 text-sm font-semibold">Special anatomy key</h3>
+<ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+<li>
+<span aria-hidden="true">◆</span> stent (per your record)</li>
+<li>
+<span aria-hidden="true">≈</span> Approximate location: shown at the nearest organ</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'finding-on-resected-organ' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>Left kidney: removed (per your record, 2018)</li>
+</ul>
+<h3 class="mt-2 text-sm font-semibold">Special anatomy key</h3>
+<ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+<li>
+<span aria-hidden="true">◌</span> Dotted outline: not present (per record)</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" data-region="liver" data-severity="mild" tabindex="0" role="img" aria-label="Liver: Mild" style="fill: var(--ml-color-severity-mild); fill-opacity: 0.75; stroke: currentColor; stroke-width: 2;" class="outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ml-color-brand-primary)]">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<ul class="list-disc pl-5 text-sm">
+<li>Left kidney: Moderate</li>
+<li>Liver: Mild</li>
+</ul>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'partial-colon-and-present' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>Colon: partly removed (per your record)</li>
+</ul>
+<h3 class="mt-2 text-sm font-semibold">Special anatomy key</h3>
+<ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+<li>
+<span aria-hidden="true">◐</span> Partly removed (long-dash outline)</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" data-region="colon" data-state="partial" tabindex="0" role="img" aria-label="Colon: partly removed (per your record)" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 10 2 2 2; opacity: 1;" class="outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ml-color-brand-primary)]">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'partial-lung-l' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>Left lung: partly removed (per your record, 2022)</li>
+</ul>
+<h3 class="mt-2 text-sm font-semibold">Special anatomy key</h3>
+<ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+<li>
+<span aria-hidden="true">◐</span> Partly removed (long-dash outline)</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" data-region="lung_l" data-state="partial" tabindex="0" role="img" aria-label="Left lung: partly removed (per your record, 2022)" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 10 2 2 2; opacity: 1;" class="outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ml-color-brand-primary)]">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'resected-kidney-l' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>Left kidney: removed (per your record, 2019)</li>
+</ul>
+<h3 class="mt-2 text-sm font-semibold">Special anatomy key</h3>
+<ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+<li>
+<span aria-hidden="true">◌</span> Dotted outline: not present (per record)</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'resected-lung-r' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>Right lung: removed (per your record)</li>
+</ul>
+<h3 class="mt-2 text-sm font-semibold">Special anatomy key</h3>
+<ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+<li>
+<span aria-hidden="true">◌</span> Dotted outline: not present (per record)</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" data-region="lung_r" data-state="resected" tabindex="0" role="img" aria-label="Right lung: removed (per your record)" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 2 2; opacity: 0.6;" class="outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ml-color-brand-primary)]">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'resected-organs-multiple' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>Spleen: removed (per your record)</li>
+<li>Stomach: removed (per your record)</li>
+<li>Urinary bladder: removed (per your record)</li>
+</ul>
+<h3 class="mt-2 text-sm font-semibold">Special anatomy key</h3>
+<ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+<li>
+<span aria-hidden="true">◌</span> Dotted outline: not present (per record)</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" data-region="stomach" data-state="resected" tabindex="0" role="img" aria-label="Stomach: removed (per your record)" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 2 2; opacity: 0.6;" class="outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ml-color-brand-primary)]">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" data-region="spleen" data-state="resected" tabindex="0" role="img" aria-label="Spleen: removed (per your record)" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 2 2; opacity: 0.6;" class="outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ml-color-brand-primary)]">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" data-region="bladder" data-state="resected" tabindex="0" role="img" aria-label="Urinary bladder: removed (per your record)" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 2 2; opacity: 0.6;" class="outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ml-color-brand-primary)]">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'sex-missing-falls-back' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'template-adult-female' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">Illustration for group: adult female</p>
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">The model is scaled from a template, so it is not your exact body. Organ sizes are illustrative.</p>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'template-adult-male' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">Illustration for group: adult male</p>
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">The model is scaled from a template, so it is not your exact body. Organ sizes are illustrative.</p>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'template-child-clamped' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">Illustration for group: child</p>
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">The model is scaled from a template, so it is not your exact body. Organ sizes are illustrative.</p>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'transplanted-kidney-r' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>Right kidney: transplanted (per your record, 2015)</li>
+</ul>
+<h3 class="mt-2 text-sm font-semibold">Special anatomy key</h3>
+<ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+<li>
+<span aria-hidden="true">⇄</span> Transplanted organ</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'transplanted-liver' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>Liver: transplanted (per your record)</li>
+</ul>
+<h3 class="mt-2 text-sm font-semibold">Special anatomy key</h3>
+<ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+<li>
+<span aria-hidden="true">⇄</span> Transplanted organ</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" data-region="liver" data-state="transplanted" tabindex="0" role="img" aria-label="Liver: transplanted (per your record)" style="fill: none; stroke: currentColor; stroke-width: 2; opacity: 1;" class="outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ml-color-brand-primary)]">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'variant-dextrocardia' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<p role="note" class="mt-1 rounded-md p-2 ring-1 ring-[var(--ml-color-brand-border)]">Your anatomy differs from the model. The illustration may not match; see the 2D diagram and the list.</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>heart on the right side (per your record)</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'variant-horseshoe-kidney' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<p role="note" class="mt-1 rounded-md p-2 ring-1 ring-[var(--ml-color-brand-border)]">Your anatomy differs from the model. The illustration may not match; see the 2D diagram and the list.</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>horseshoe-shaped kidney (per your record)</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'variant-other-with-note' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<p role="note" class="mt-1 rounded-md p-2 ring-1 ring-[var(--ml-color-brand-border)]">Your anatomy differs from the model. The illustration may not match; see the 2D diagram and the list.</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>other anatomical variant (per your record)</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'variant-single-kidney-with-ghost' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<p role="note" class="mt-1 rounded-md p-2 ring-1 ring-[var(--ml-color-brand-border)]">Your anatomy differs from the model. The illustration may not match; see the 2D diagram and the list.</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>Right kidney: absent from birth (per your record)</li>
+<li>one kidney (per your record)</li>
+</ul>
+<h3 class="mt-2 text-sm font-semibold">Special anatomy key</h3>
+<ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+<li>
+<span aria-hidden="true">◌</span> Dotted outline: not present (per record)</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;
+
+exports[`special-anatomy set > 'variant-situs-inversus' > 2D markup snapshot 1`] = `
+"<section aria-labelledby="special-title" class="my-2 text-sm" data-testid="special-anatomy">
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">No profile details yet, using a general model</p>
+<p role="note" class="mt-1 rounded-md p-2 ring-1 ring-[var(--ml-color-brand-border)]">Your anatomy differs from the model. The illustration may not match; see the 2D diagram and the list.</p>
+<h3 id="special-title" class="mt-2 text-sm font-semibold">Special anatomy (per your record)</h3>
+<ul class="m-0 list-disc pl-5">
+<li>mirrored organ layout (per your record)</li>
+</ul>
+</section>
+<figure class="relative m-0 max-w-xs">
+<svg viewBox="0 0 200 460" role="group" aria-label="Front view of the body" class="h-auto w-full text-[var(--ml-color-brand-textMuted)]">
+<g fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M88,68 L112,68 L138,74 L144,100 L132,200 L138,252 L62,252 L68,200 L56,100 L62,74Z">
+</path>
+<path d="M148,76 L158,80 L168,160 L176,232 L166,236 L156,170 L144,110Z">
+</path>
+<path d="M52,76 L42,80 L32,160 L24,232 L34,236 L44,170 L56,110Z">
+</path>
+<path d="M102,248 L138,250 L134,340 L130,448 L108,448 L106,340Z">
+</path>
+<path d="M98,248 L62,250 L66,340 L70,448 L92,448 L94,340Z">
+</path>
+<path d="M78,32 a22,24 0 1,0 44,0 a22,24 0 1,0 -44,0Z">
+</path>
+</g>
+<g stroke="currentColor" stroke-width="0.75">
+<ellipse cx="100" cy="32" rx="20" ry="22" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M58,90 L68,90 L70,165 L62,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M142,90 L132,90 L130,165 L138,165Z" fill="none" aria-hidden="true">
+</path>
+<path d="M66,208 L134,208 L128,252 L72,252Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="84" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="330" rx="6" ry="62" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="28" rx="14" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="66" rx="8" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="108" rx="16" ry="24" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="106" cy="126" rx="10" ry="12" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="78" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="122" cy="150" rx="10" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="172" rx="20" ry="11" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="170" rx="12" ry="10" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="136" cy="164" rx="5" ry="9" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="185" rx="20" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<path d="M74,194 h52 v38 h-52Z M84,204 v22 h32 v-22Z" fill="none" aria-hidden="true">
+</path>
+<ellipse cx="100" cy="230" rx="9" ry="6" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="243" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="88" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="112" cy="214" rx="4" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="90" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="60" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="82" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="118" cy="76" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="62" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="138" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="100" rx="4" ry="4" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="91" cy="106" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="110" cy="104" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="100" cy="199" rx="3" ry="3" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="80" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="120" cy="222" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="84" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+<ellipse cx="116" cy="250" rx="3.5" ry="3.5" fill="none" aria-hidden="true">
+</ellipse>
+</g>
+</svg>
+<figcaption>
+<h3 class="mt-3 text-base font-semibold">Regions with findings</h3>
+<p class="text-sm">No regions with findings on this side.</p>
+<p class="mt-2 text-xs text-[var(--ml-color-brand-textMuted)]">Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.</p>
+</figcaption>
+</figure>"
+`;

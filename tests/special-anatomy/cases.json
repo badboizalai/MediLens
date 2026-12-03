@@ -1,0 +1,1187 @@
+{
+ "_comment": "Synthetic only (profile Nguyen Van Test). Expected values are per docs/ux/special-anatomy-spec.md, pending CSO review (plan 27.6).",
+ "cases": [
+  {
+   "id": "baseline-no-profile",
+   "note": "no profile data, no anatomy",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [],
+    "devices": [],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [],
+    "legend": [],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "template-adult-male",
+   "note": "male adult, height 157.5 (0.9 of 175)",
+   "profileName": "Nguyen Van Test",
+   "profile": {
+    "sex": "male",
+    "ageYears": 45,
+    "heightCm": 157.5,
+    "weightKg": 70
+   },
+   "anatomy": {
+    "organ_status": [],
+    "devices": [],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "male",
+    "scale": {
+     "height": 0.9,
+     "width": 1
+    },
+    "ghost": [],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [],
+    "legend": [],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "template-adult-female",
+   "note": "female adult, weight 72 (1.2 of 60)",
+   "profileName": "Nguyen Van Test",
+   "profile": {
+    "sex": "female",
+    "ageYears": 38,
+    "heightCm": 162,
+    "weightKg": 72
+   },
+   "anatomy": {
+    "organ_status": [],
+    "devices": [],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "female",
+    "scale": {
+     "height": 1,
+     "width": 1.2
+    },
+    "ghost": [],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [],
+    "legend": [],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "template-child-clamped",
+   "note": "child 9y, tiny values clamp to 0.6",
+   "profileName": "Nguyen Van Test",
+   "profile": {
+    "sex": "female",
+    "ageYears": 9,
+    "heightCm": 20,
+    "weightKg": 3
+   },
+   "anatomy": {
+    "organ_status": [],
+    "devices": [],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "child",
+    "scale": {
+     "height": 0.6,
+     "width": 0.6
+    },
+    "ghost": [],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [],
+    "legend": [],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "sex-missing-falls-back",
+   "note": "age without sex stays default",
+   "profileName": "Nguyen Van Test",
+   "profile": {
+    "ageYears": 50
+   },
+   "anatomy": {
+    "organ_status": [],
+    "devices": [],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [],
+    "legend": [],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "resected-kidney-l",
+   "note": "left kidney removed",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [
+     {
+      "region_code": "kidney_l",
+      "status": "resected",
+      "source": "record",
+      "since_year": 2019
+     }
+    ],
+    "devices": [],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [
+     "kidney_l"
+    ],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [],
+    "legend": [
+     "ghost"
+    ],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "resected-lung-r",
+   "note": "right lung removed",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [
+     {
+      "region_code": "lung_r",
+      "status": "resected",
+      "source": "record"
+     }
+    ],
+    "devices": [],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [
+     "lung_r"
+    ],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [],
+    "legend": [
+     "ghost"
+    ],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "resected-organs-multiple",
+   "note": "spleen, stomach and bladder resected",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [
+     {
+      "region_code": "spleen",
+      "status": "resected",
+      "source": "record"
+     },
+     {
+      "region_code": "stomach",
+      "status": "resected",
+      "source": "record"
+     },
+     {
+      "region_code": "bladder",
+      "status": "resected",
+      "source": "record"
+     }
+    ],
+    "devices": [],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [
+     "spleen",
+     "stomach",
+     "bladder"
+    ],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [],
+    "legend": [
+     "ghost"
+    ],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "transplanted-kidney-r",
+   "note": "transplanted kidney stays drawn",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [
+     {
+      "region_code": "kidney_r",
+      "status": "transplanted",
+      "source": "record",
+      "since_year": 2015
+     }
+    ],
+    "devices": [],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [],
+    "legend": [
+     "transplanted"
+    ],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "transplanted-liver",
+   "note": "transplanted liver",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [
+     {
+      "region_code": "liver",
+      "status": "transplanted",
+      "source": "record"
+     }
+    ],
+    "devices": [],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [],
+    "legend": [
+     "transplanted"
+    ],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "absent-congenital-kidney-l",
+   "note": "absent from birth",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [
+     {
+      "region_code": "kidney_l",
+      "status": "absent_congenital",
+      "source": "record"
+     }
+    ],
+    "devices": [],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [
+     "kidney_l"
+    ],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [],
+    "legend": [
+     "ghost"
+    ],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "absent-congenital-spleen",
+   "note": "asplenia from birth",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [
+     {
+      "region_code": "spleen",
+      "status": "absent_congenital",
+      "source": "record"
+     }
+    ],
+    "devices": [],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [
+     "spleen"
+    ],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [],
+    "legend": [
+     "ghost"
+    ],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "partial-lung-l",
+   "note": "partial lung resection stays drawn",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [
+     {
+      "region_code": "lung_l",
+      "status": "partial",
+      "source": "record",
+      "since_year": 2022
+     }
+    ],
+    "devices": [],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [],
+    "legend": [
+     "partial"
+    ],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "partial-colon-and-present",
+   "note": "present rows are ignored",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [
+     {
+      "region_code": "colon",
+      "status": "partial",
+      "source": "record"
+     },
+     {
+      "region_code": "liver",
+      "status": "present",
+      "source": "record"
+     }
+    ],
+    "devices": [],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [],
+    "legend": [
+     "partial"
+    ],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "device-pacemaker",
+   "note": "pacemaker at heart",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [],
+    "devices": [
+     {
+      "kind": "pacemaker",
+      "region_code": "heart",
+      "source": "record"
+     }
+    ],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [],
+    "glyphs": [
+     {
+      "kind": "pacemaker_icd",
+      "region_code": "heart",
+      "anchor": "heart",
+      "approximate": false
+     }
+    ],
+    "listOnly": [],
+    "variants": [],
+    "legend": [
+     "device.pacemaker_icd"
+    ],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "device-icd-ventricle",
+   "note": "ICD named at right ventricle: approximate on heart",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [],
+    "devices": [
+     {
+      "kind": "icd",
+      "region_code": "heart_rv",
+      "source": "record"
+     }
+    ],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [],
+    "glyphs": [
+     {
+      "kind": "pacemaker_icd",
+      "region_code": "heart_rv",
+      "anchor": "heart",
+      "approximate": true
+     }
+    ],
+    "listOnly": [],
+    "variants": [],
+    "legend": [
+     "device.pacemaker_icd",
+     "approximate"
+    ],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "device-stent-heart-chamber",
+   "note": "stent at left ventricle",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [],
+    "devices": [
+     {
+      "kind": "stent",
+      "region_code": "heart_lv",
+      "source": "record"
+     }
+    ],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [],
+    "glyphs": [
+     {
+      "kind": "stent",
+      "region_code": "heart_lv",
+      "anchor": "heart",
+      "approximate": true
+     }
+    ],
+    "listOnly": [],
+    "variants": [],
+    "legend": [
+     "device.stent",
+     "approximate"
+    ],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "device-stent-coronary-list-only",
+   "note": "no organ mesh above coronary arteries: list only",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [],
+    "devices": [
+     {
+      "kind": "stent",
+      "region_code": "cor_lad",
+      "source": "record"
+     }
+    ],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [],
+    "glyphs": [],
+    "listOnly": [
+     {
+      "kind": "stent",
+      "region_code": "cor_lad"
+     }
+    ],
+    "variants": [],
+    "legend": [],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "device-joint-list-only",
+   "note": "joint replacement with no placeable region",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [],
+    "devices": [
+     {
+      "kind": "joint_replacement",
+      "region_code": "bone_spine",
+      "source": "record"
+     }
+    ],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [],
+    "glyphs": [],
+    "listOnly": [
+     {
+      "kind": "joint_replacement",
+      "region_code": "bone_spine"
+     }
+    ],
+    "variants": [],
+    "legend": [],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "device-dental-implant",
+   "note": "dental implant in lower jaw: list only",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [],
+    "devices": [
+     {
+      "kind": "dental_implant",
+      "region_code": "jaw_lower",
+      "source": "record"
+     }
+    ],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [],
+    "glyphs": [],
+    "listOnly": [
+     {
+      "kind": "dental_implant",
+      "region_code": "jaw_lower"
+     }
+    ],
+    "variants": [],
+    "legend": [],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "device-implant-and-other",
+   "note": "generic implant and other share one glyph kind",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [],
+    "devices": [
+     {
+      "kind": "implant",
+      "region_code": "kidney_l",
+      "source": "record"
+     },
+     {
+      "kind": "other",
+      "region_code": "liver",
+      "source": "patient_reported"
+     }
+    ],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [],
+    "glyphs": [
+     {
+      "kind": "other_implant",
+      "region_code": "kidney_l",
+      "anchor": "kidney_l",
+      "approximate": false
+     },
+     {
+      "kind": "other_implant",
+      "region_code": "liver",
+      "anchor": "liver",
+      "approximate": false
+     }
+    ],
+    "listOnly": [],
+    "variants": [],
+    "legend": [
+     "device.other_implant"
+    ],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "variant-situs-inversus",
+   "note": "mirrored layout: banner, 2D default",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [],
+    "devices": [],
+    "variants": [
+     {
+      "code": "situs_inversus",
+      "source": "record"
+     }
+    ]
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [
+     "situs_inversus"
+    ],
+    "legend": [],
+    "prefer2d": true,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "variant-dextrocardia",
+   "note": "dextrocardia prefers 2D",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [],
+    "devices": [],
+    "variants": [
+     {
+      "code": "dextrocardia",
+      "source": "record"
+     }
+    ]
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [
+     "dextrocardia"
+    ],
+    "legend": [],
+    "prefer2d": true,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "variant-single-kidney-with-ghost",
+   "note": "congenital single kidney with stated missing side",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [
+     {
+      "region_code": "kidney_r",
+      "status": "absent_congenital",
+      "source": "record"
+     }
+    ],
+    "devices": [],
+    "variants": [
+     {
+      "code": "single_kidney",
+      "source": "record"
+     }
+    ]
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [
+     "kidney_r"
+    ],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [
+     "single_kidney"
+    ],
+    "legend": [
+     "ghost"
+    ],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "variant-horseshoe-kidney",
+   "note": "horseshoe kidney: banner, no ghost",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [],
+    "devices": [],
+    "variants": [
+     {
+      "code": "horseshoe_kidney",
+      "source": "record"
+     }
+    ]
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [
+     "horseshoe_kidney"
+    ],
+    "legend": [],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "variant-other-with-note",
+   "note": "other variant, list/banner only",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [],
+    "devices": [],
+    "variants": [
+     {
+      "code": "other",
+      "source": "record",
+      "note": "synthetic note"
+     }
+    ]
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [
+     "other"
+    ],
+    "legend": [],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "combo-female-lung-pacemaker-situs",
+   "note": "resected lung + pacemaker + stent + situs inversus",
+   "profileName": "Nguyen Van Test",
+   "profile": {
+    "sex": "female",
+    "ageYears": 38,
+    "heightCm": 162
+   },
+   "anatomy": {
+    "organ_status": [
+     {
+      "region_code": "lung_r",
+      "status": "resected",
+      "source": "record"
+     }
+    ],
+    "devices": [
+     {
+      "kind": "pacemaker",
+      "region_code": "heart",
+      "source": "record"
+     },
+     {
+      "kind": "stent",
+      "region_code": "heart_lv",
+      "source": "record"
+     }
+    ],
+    "variants": [
+     {
+      "code": "situs_inversus",
+      "source": "record"
+     }
+    ]
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "female",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [
+     "lung_r"
+    ],
+    "glyphs": [
+     {
+      "kind": "pacemaker_icd",
+      "region_code": "heart",
+      "anchor": "heart",
+      "approximate": false
+     },
+     {
+      "kind": "stent",
+      "region_code": "heart_lv",
+      "anchor": "heart",
+      "approximate": true
+     }
+    ],
+    "listOnly": [],
+    "variants": [
+     "situs_inversus"
+    ],
+    "legend": [
+     "ghost",
+     "device.pacemaker_icd",
+     "device.stent",
+     "approximate"
+    ],
+    "prefer2d": true,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "combo-male-transplant-resected-partial",
+   "note": "transplant + resection + partial + glyph",
+   "profileName": "Nguyen Van Test",
+   "profile": {
+    "sex": "male",
+    "ageYears": 45
+   },
+   "anatomy": {
+    "organ_status": [
+     {
+      "region_code": "kidney_r",
+      "status": "transplanted",
+      "source": "record"
+     },
+     {
+      "region_code": "kidney_l",
+      "status": "resected",
+      "source": "record"
+     },
+     {
+      "region_code": "lung_l",
+      "status": "partial",
+      "source": "record"
+     }
+    ],
+    "devices": [
+     {
+      "kind": "implant",
+      "region_code": "liver",
+      "source": "record"
+     }
+    ],
+    "variants": []
+   },
+   "findings": [],
+   "expected": {
+    "templateId": "male",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [
+     "kidney_l"
+    ],
+    "glyphs": [
+     {
+      "kind": "other_implant",
+      "region_code": "liver",
+      "anchor": "liver",
+      "approximate": false
+     }
+    ],
+    "listOnly": [],
+    "variants": [],
+    "legend": [
+     "ghost",
+     "transplanted",
+     "partial",
+     "device.other_implant"
+    ],
+    "prefer2d": false,
+    "checkFindings": []
+   }
+  },
+  {
+   "id": "finding-on-resected-organ",
+   "note": "finding drawn on a resected organ must be listed for re-check",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [
+     {
+      "region_code": "kidney_l",
+      "status": "resected",
+      "source": "record",
+      "since_year": 2018
+     }
+    ],
+    "devices": [],
+    "variants": []
+   },
+   "findings": [
+    {
+     "region_code": "kidney_l",
+     "severity": "moderate"
+    },
+    {
+     "region_code": "liver",
+     "severity": "mild"
+    }
+   ],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [
+     "kidney_l"
+    ],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [],
+    "legend": [
+     "ghost"
+    ],
+    "prefer2d": false,
+    "checkFindings": [
+     "kidney_l"
+    ]
+   }
+  },
+  {
+   "id": "conflicting-sources",
+   "note": "record says resected, patient-reported says present for the same organ",
+   "profileName": "Nguyen Van Test",
+   "profile": {},
+   "anatomy": {
+    "organ_status": [
+     {
+      "region_code": "lung_l",
+      "status": "resected",
+      "source": "record"
+     },
+     {
+      "region_code": "lung_l",
+      "status": "present",
+      "source": "patient_reported"
+     }
+    ],
+    "devices": [],
+    "variants": []
+   },
+   "findings": [
+    {
+     "region_code": "lung_l",
+     "severity": "mild"
+    }
+   ],
+   "expected": {
+    "templateId": "default",
+    "scale": {
+     "height": 1,
+     "width": 1
+    },
+    "ghost": [
+     "lung_l"
+    ],
+    "glyphs": [],
+    "listOnly": [],
+    "variants": [],
+    "legend": [
+     "ghost"
+    ],
+    "prefer2d": false,
+    "checkFindings": [
+     "lung_l"
+    ]
+   }
+  }
+ ]
+}

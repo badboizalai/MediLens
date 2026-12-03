@@ -30,7 +30,7 @@ Burn rate = observed error ratio / allowed error ratio (budget). Multi-window: b
 | Page (SEV2) | 6x | 6 h / 30 min | 5% in 6 h | page on-call |
 | Ticket (SEV3) | 1x | 3 d / 6 h | on track to exhaust | ticket, next business day |
 
-Implemented now: threshold alarms in the module (fast signal for staging). Burn-rate alarms on the two ALB SLOs (api-availability, api-latency) are added with the production environment, when real traffic makes the ratios meaningful; the thresholds above are the policy they must implement.
+Implemented: threshold alarms in the module, plus multi-window burn-rate alarms for api-availability (1h/5m at 14.4x and 6h/30m at 6x, composite pages; `enable_burn_rate_alarms`, prod only; runbook `docs/runbooks/slo-burn-rate.md`). The 1x 3d/6h ticket tier and api-latency burn-rate are not implemented yet.
 
 ## Error budget policy
 

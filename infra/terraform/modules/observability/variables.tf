@@ -28,3 +28,13 @@ variable "rds_free_storage_threshold_bytes" {
   type    = number
   default = 5368709120 # 5 GiB
 }
+variable "green_target_group_arn" {
+  type        = string
+  default     = null
+  description = "ARN of the green target group (blue/green). Null skips the green unhealthy-targets alarm."
+}
+variable "enable_burn_rate_alarms" {
+  type        = bool
+  default     = false
+  description = "Multi-window SLO burn-rate alarms on the ALB; enable where real traffic makes the ratios meaningful (prod)."
+}

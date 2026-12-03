@@ -55,6 +55,10 @@ def _resolve(codes: dict[str, str], side: str | None) -> tuple[str | None, float
     if "code" in codes:  # side-independent region (a stated side is ignored)
         return codes["code"], 0.9
     if side in ("left", "right"):
+        if (
+            len(codes) == 1
+        ):  # concept exists on the other side only (e.g. middle lobe): never cross sides
+            return None, 0.0
         parent = _parent(codes["right" if "right" in codes else "left"])
         return (parent, 0.5) if parent else (None, 0.0)  # side stated, no code: stay at the parent
     parent = _parent(next(iter(codes.values())))

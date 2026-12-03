@@ -5,6 +5,7 @@ disabled flag means "no fallback". Off unless AI_GATEWAY_APPCONFIG_URL is set.
 """
 
 import json
+import logging
 import os
 import time
 import urllib.request
@@ -15,6 +16,7 @@ CACHE_S = (
     45.0  # within the 30-60 s window; a flip reaches the gateway within this plus the agent poll
 )
 TIMEOUT_S = 0.5
+log = logging.getLogger(__name__)
 
 
 class FallbackSwitch:
@@ -44,5 +46,6 @@ class FallbackSwitch:
                 flag = json.load(r)[FLAG]
             name = flag["provider"]
             return name if flag["enabled"] is True and isinstance(name, str) else None
-        except Exception:
+        except Exception as e:  # fail-safe, but visible; class only (no URL/payload)
+            log.warning("appconfig_fallback_fetch_failed error_class=%s", type(e).__name__)
             return None

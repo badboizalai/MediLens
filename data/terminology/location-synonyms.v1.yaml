@@ -27,6 +27,7 @@
 - {terms: [tĩnh mạch chủ trên, superior vena cava], code: vena_cava_superior}
 - {terms: [tĩnh mạch chủ dưới, inferior vena cava], code: vena_cava_inferior}
 - {terms: [thùy trên phổi, upper lobe], right: lung_r_upper, left: lung_l_upper}
+- {terms: [thùy giữa phổi, middle lobe], right: lung_r_middle}
 - {terms: [thùy dưới phổi, lower lobe], right: lung_r_lower, left: lung_l_lower}
 - {terms: [phổi, lung], right: lung_r, left: lung_l}
 - {terms: [gan, liver, hepatic], code: liver}

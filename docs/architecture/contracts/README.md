@@ -4,7 +4,7 @@ JSON Schema (draft 2020-12, `additionalProperties: false`) for the messages betw
 
 | Schema | Carries | Producer to consumer |
 | --- | --- | --- |
-| `job-message.schema.json` | `jobs` queue: `{type, documentId, attempt?}`; `storageKey`, `mime` only on `document.validate` (BUG-05a) | API outbox relay / worker runner to worker |
+| `job-message.schema.json` | `jobs` queue: `{schemaVersion?, type, documentId, attempt?}` (`schemaVersion` optional, absent = 1; mime additions need a bump); `storageKey`, `mime` only on `document.validate` (BUG-05a) | API outbox relay / worker runner to worker |
 | `document-status-changed.schema.json` | `api-events`: `document.status_changed` | worker to API |
 | `extraction-completed.schema.json` | `api-events`: `extraction.completed` (ids only) | worker to API |
 | `extraction-result.schema.json` | S3 object `extractions/{documentId}/{runId}.json` (PHI) | worker writes, API reads |

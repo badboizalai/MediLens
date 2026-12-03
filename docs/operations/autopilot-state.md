@@ -485,7 +485,7 @@ RUN6: COMPLETE
 | ID | Task | Owner | Model | Paths | Depends | Status | Branch | PR | Rounds |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | R7-F1 | BYPASSRLS guard for knowledge ingest, api-events consumer, worker DB clients | backend+security | opus | apps/api knowledge + events consumer entrypoints, apps/worker storage/postgres.py | — | changes-requested | fix/R7-F1-bypassrls-guards | #202 | 2 |
-| R7-F2 | Audit: UNIQUE seq index (0013) + daily head anchor in S3 Object Lock + guard on integrity job | backend+security | opus | apps/api audit module, migration 0013, infra/terraform/modules/storage (audit-anchor bucket), docs/runbooks/audit-integrity.md | — | in-progress | | | |
+| R7-F2 | Audit: UNIQUE seq index (0013) + daily head anchor in S3 Object Lock + guard on integrity job | backend+security | opus | apps/api audit module, migration 0013, infra/terraform/modules/storage (audit-anchor bucket), docs/runbooks/audit-integrity.md | — | **merged** | feat/R7-F2-audit-anchor-object-lock | #205 | 1 |
 | R7-F3 | a11y route /settings/privacy + per-page titles | frontend | sonnet | apps/web | — | **merged** | fix/R7-F3-a11y-privacy-titles | #194 | 1 |
 | R7-F4 | HZ-019 control text (consent-required 403 implemented) + CSC row | clinical-safety | opus | safety/hazard-log.csv, safety/CSC.md, safety/hazard-log-v1-notes.md | — | **merged** | docs/R7-F4-hz019-controls | #193 | 1 |
 | R7-F5 | Prod burn-rate alarms + green-TG unhealthy alarm (Terraform, no apply) | sre | sonnet | infra/terraform/modules/observability, infra/terraform/envs/prod/observability*.tf, docs/runbooks/ | — | **merged** | feat/R7-F5-prod-burn-rate-alarms | #195 | 1 |
@@ -494,26 +494,26 @@ RUN6: COMPLETE
 | S15-T141 | Beta plan, success criteria, participant consent (VI/EN) | product+regulatory | sonnet | docs/beta/, regulatory/legal/beta-participant-consent*.md | — | **merged** | docs/S15-T141-beta-plan | #198 | 1 |
 | S15-T142 | AppConfig feature flags, prod config, budget with 80% alert (Terraform, no apply) | cloud-devops | sonnet | infra/terraform/modules/appconfig, modules/budget, envs/prod/{appconfig,budget}.tf | — | **merged** | feat/S15-T142-appconfig-budget | #199 | 1 |
 | S15-T143 | Beta onboarding, feedback channel, safety-feedback triage template | support | sonnet | docs/support/beta-onboarding.md, docs/support/safety-feedback-triage.md | — | **merged** | docs/S15-T143-beta-onboarding | #197 | 1 |
-| S15-T144 | On-call schedule template + end-to-end alert test script (dry-run default) | sre | sonnet | docs/operations/oncall.md, tools/sre/ | — | ready-to-merge | feat/S15-T144-oncall-alert-test | #201 | 1 |
-| S15-T149 | Product dashboard SQL: activation, North Star, retention on metrics mart | data-eng | sonnet | data/marts/sql/03_product_dashboard.sql, data/marts tests, docs/data/dashboards/ | — | ready-to-merge | feat/S15-T149-product-dashboard | #203 | 1 |
+| S15-T144 | On-call schedule template + end-to-end alert test script (dry-run default) | sre | sonnet | docs/operations/oncall.md, tools/sre/ | — | **merged** | feat/S15-T144-oncall-alert-test | #201 | 1 |
+| S15-T149 | Product dashboard SQL: activation, North Star, retention on metrics mart | data-eng | sonnet | data/marts/sql/03_product_dashboard.sql, data/marts tests, docs/data/dashboards/ | — | **merged** | feat/S15-T149-product-dashboard | #203 | 1 |
 | S16-T151 | Launch checklist + small comms plan | product | haiku | docs/launch/ | — | in-progress | | | |
 | S16-T152 | Prod smoke-test script + final regression record (local) | qa | sonnet | tests/smoke/, docs/qa/final-regression.md | — | in-progress | | | |
 | S16-T153 | Release notes v1.0 + landing-page copy (claims_lint pass) | technical-writer | haiku | docs/release-notes/v1.0*.md, docs/product/landing-copy*.md | — | in-progress | | | |
 | S16-T154 | Go/No-Go minutes template (undecided) | qc-release | haiku | docs/gates/go-no-go-v1.md | — | in-progress | | | |
-| S16-T155 | Canary rollout plan + 48 h watch runbook + hypercare daily triage runbook | sre+support | sonnet | docs/runbooks/canary-release-v1.md, docs/runbooks/launch-watch-48h.md, docs/support/hypercare-triage.md | — | ready-to-merge | docs/S16-T155-launch-ops-runbooks | #204 | 1 |
+| S16-T155 | Canary rollout plan + 48 h watch runbook + hypercare daily triage runbook | sre+support | sonnet | docs/runbooks/canary-release-v1.md, docs/runbooks/launch-watch-48h.md, docs/support/hypercare-triage.md | — | **merged** | docs/S16-T155-launch-ops-runbooks | #204 | 1 |
 | S16-T160 | G4 evidence pack (NOT READY) | qc-release | opus | docs/gates/G4.md | S15/S16 kits | todo | | | |
-| S17-T161 | RICE backlog v1.5 (rice_score.py) | product | haiku | docs/product/v1.5-backlog.md | — | todo | | | |
+| S17-T161 | RICE backlog v1.5 (rice_score.py) | product | haiku | docs/product/v1.5-backlog.md | — | in-progress | | | |
 | S17-T162 | Text-layer PDF importer, skips OCR (BR-045) | backend+ai | opus | apps/worker/src/medilens_worker/importers/{__init__,pdf_text}.py, worker tests, worker pyproject/uv.lock | — | **merged** | feat/S17-T162-pdf-text-import | #200 | 1 |
 | S17-T163 | DOCX importer; reject macros, OLE/ActiveX, external rels, zip bombs | backend+security | opus | apps/worker/src/medilens_worker/importers/{__init__,docx}.py, worker tests | — | **merged** | feat/S17-T163-docx-import | #196 | 1 |
-| S17-T164 | FHIR R4 Bundle importer (Condition/Observation/Procedure, no LLM) | clinical-informaticist | opus | apps/worker/src/medilens_worker/importers/{__init__,fhir}.py, worker tests | — | in-progress | | | |
+| S17-T164 | FHIR R4 Bundle importer (Condition/Observation/Procedure, no LLM) | clinical-informaticist | opus | apps/worker/src/medilens_worker/importers/{__init__,fhir}.py, worker tests | — | **merged** | feat/S17-T164-fhir-import | #206 | 1 |
 | S17-T165 | Wire importers into intake/pipeline + API content types + malicious-file tests | backend+qa | opus | apps/worker pipeline/intake, apps/api document upload validation, tests/import | T162–T164 | todo | | | |
 | S17-T166 | Source-conflict merge record > image_derived > patient_reported + warning (BR-044) | backend+ai | opus | apps/api clinical module | — | in-progress | | | |
 | S17-T167 | AI cost dashboard: USD/doc, cache hit, escalation rate, daily budget alarm | mlops | sonnet | data/marts/sql/04_ai_cost.sql, infra/terraform/modules/observability/ai_cost*.tf, docs/mlops/ | R7-F5 | todo | | | |
 | S17-T169 | Error-budget review run (error_budget.py) | sre | haiku | docs/operations/error-budget-review-1.md | — | todo | | | |
-| S18-T171 | Spec: sex/age templates, organ_status, device glyphs (§27.1) | ux-ui | sonnet | docs/ux/special-anatomy-spec.md | — | todo | | | |
-| S18-T172 | Male/female/child templates, hideable meshes, stylised implant/stent/pacemaker glyphs | 3d-artist | sonnet | packages/anatomy-assets/{templates,glb,ATTRIBUTION.md}, tools/anatomy | T171 | todo | | | |
+| S18-T171 | Spec: sex/age templates, organ_status, device glyphs (§27.1) | ux-ui | sonnet | docs/ux/special-anatomy-spec.md | — | ready-to-merge | docs/S18-T171-special-anatomy-spec | #207 | 1 |
+| S18-T172 | Male/female/child templates, hideable meshes, stylised implant/stent/pacemaker glyphs | 3d-artist | sonnet | packages/anatomy-assets/{templates,glb,ATTRIBUTION.md}, tools/anatomy | T171 | in-progress | | | |
 | S18-T173 | Viewer: height/weight scaling, hide resected organs, hierarchical region tree | frontend | sonnet | apps/web/src/features/viewer | T172, T174 | todo | | | |
-| S18-T174 | organ_status, devices, variants fields (migration 0014 + API) | backend | sonnet | apps/api patient module, migration 0014 | R7-F2 (0013) | todo | | | |
+| S18-T174 | organ_status, devices, variants fields (migration 0014 + API) | backend | sonnet | apps/api patient module, migration 0014 | R7-F2 (0013) | in-progress | | | |
 | S18-T175 | Data-donation opt-in consent + withdrawal (text + consent purpose) | regulatory+backend | opus | regulatory/legal/donation-consent*.md, apps/api identity consent purposes | — | todo | | | |
 | S18-T176 | Donation pipeline: de-id, random-sample check, dataset registry, withdrawal → excluded next version | data-curator | opus | data/donation-pipeline.md, ml/donation/, data/catalog | T175 | todo | | | |
 | S18-T177 | Special-anatomy test set (30 synthetic) + visual regression | qa | sonnet | tests/special-anatomy/, apps/web e2e | T173 | todo | | | |
@@ -528,8 +528,10 @@ RUN6: COMPLETE
 - **Batch 2** (~09:00): S15-T141, S15-T142, S15-T143 (sonnet), S17-T164 (opus).
 - **Batch 3** (~09:20, 4 GB free): S15-T144, S15-T149, S16-T155 (sonnet), S16-T151+T154 (haiku, one PR).
 - **Batch 4** (~09:50, 5 GB free): S16-T153 (haiku), R7-F1 round 2 (sonnet, Makefile ENV=local), S16-T152 (sonnet), S17-T166 (opus).
+- **Batch 5** (~10:30): S18-T171 (sonnet), S18-T174 (sonnet, migration 0014 after #205), S18-T172 (sonnet), S17-T161 (haiku).
 
 ## Run 7 decisions
 - Reviews are run by Opus reviewer agents (one per PR, B4 checklist, posted as gh reviews) to keep orchestrator context lean; Opus orchestrator merges.
 - #199: apps do not read AppConfig yet (reader + IAM follow-up); budget alerts go to email until the alarms topic CMK allows budgets.amazonaws.com. #195: expose green TG ARN as alb output later; add ELB 5xx to burn rate with latency tier. #200: T165 decides pdf_malformed → OCR fallback; extraction runs under job timeout. #197: CSO confirms S1/S2 definitions for safety reports.
 - #202 round 1 CHANGES REQUESTED: new guards treat unset ENV as non-local (fail-closed, kept) but make worker-dev ran without ENV against the superuser docker login → set ENV=local in dev targets. #203: analytics.product_events has no loader yet (new follow-up R7-F8). #204: canary is CodeDeploy 10%/5 min → 100% (5/25/100 not implemented).
+- #205: UNIQUE(seq) impossible on the partitioned table → audit.audit_seq side table claimed by a SECURITY DEFINER trigger; owner confirms COMPLIANCE retention (400 days, irreversible), grants job S3/KMS and schedules it. #206 conditions for T165: route Unit by content (not fixed cardiology), keep user Review for imports, interpretation/dates dropped. #207: backend enums from T174 win over the spec. Governance CI failed once on a setup-uv post-step cache error (flake) → rerun.

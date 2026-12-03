@@ -79,3 +79,14 @@ def test_gateway_ignores_fallback_outside_allowlist_or_when_off(agent):
     agent["body"]["ai_fallback_provider"]["enabled"] = False
     assert run(FallbackSwitch(agent["url"])) == "primary"
     assert run(FallbackSwitch("")) == "primary"
+
+
+def test_failing_agent_logs_once_per_cache_window_and_stays_none(caplog):
+    now = [0.0]
+    sw = FallbackSwitch("http://127.0.0.1:1/secret-path", clock=lambda: now[0])
+    with caplog.at_level("WARNING", logger="medilens_ai_gateway.fallback"):
+        assert sw.provider() is None
+        assert sw.provider() is None
+    assert len(caplog.records) == 1
+    assert "secret-path" not in caplog.text
+    assert "appconfig_fallback_fetch_failed" in caplog.text

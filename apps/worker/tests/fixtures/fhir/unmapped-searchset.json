@@ -1,0 +1,15 @@
+{
+  "resourceType": "Bundle",
+  "type": "searchset",
+  "entry": [
+    {"resource": {"resourceType": "Patient", "id": "p2", "birthDate": "1900-01-01", "name": [{"text": "Tran Thi Test"}]}},
+    {"resource": {"resourceType": "Condition", "id": "c3",
+                  "code": {"coding": [{"system": "http://snomed.info/sct", "code": "000000", "display": "Synthetic gallbladder finding"}]},
+                  "bodySite": [{"coding": [{"system": "http://snomed.info/sct", "code": "000001", "display": "gallbladder"}]}]}},
+    {"resource": {"resourceType": "Observation", "id": "o2", "status": "final",
+                  "code": {"coding": [{"system": "urn:synthetic:local-lab", "code": "X1", "display": "Synthetic local test"}]},
+                  "valueString": "positive",
+                  "referenceRange": [{"text": "negative (as printed)"}]}},
+    {"fullUrl": "urn:uuid:00000000-0000-0000-0000-000000000000"}
+  ]
+}

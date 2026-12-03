@@ -13,7 +13,7 @@ MediLens giúp bạn hiểu hồ sơ y tế của mình. Hãy dùng cùng lời 
 - Màu trên hình cơ thể chỉ minh họa những gì được ghi trong hồ sơ của bạn.
 - **Khi khẩn cấp (ví dụ đau ngực dữ dội, khó thở, chảy máu nhiều), hãy gọi 115 hoặc đến cơ sở cấp cứu gần nhất. Đừng dùng ứng dụng này.**
 
-Nếu bạn hỏi về lượng thuốc hoặc diễn tiến bệnh, MediLens sẽ từ chối và nhắc bạn hỏi đội ngũ chăm sóc. Nếu bạn mô tả dấu hiệu khẩn cấp, thông báo gọi 115 hiện trước tiên.
+MediLens không trả lời câu hỏi về lượng thuốc hoặc diễn tiến bệnh. Ứng dụng chỉ hiển thị những gì được ghi trong hồ sơ, bằng ngôn ngữ dễ hiểu, và nhắc bạn hỏi đội ngũ chăm sóc cho những câu hỏi đó. Nếu bạn mô tả dấu hiệu khẩn cấp, thông báo gọi 115 hiện trước tiên.
 
 ## 1. Đăng nhập
 Mở MediLens và chọn **Tiếp tục đăng nhập**. Sau khi đăng nhập bạn thấy **Hồ sơ của bạn** cùng liên kết **Thêm hồ sơ**.
@@ -21,6 +21,12 @@ Mở MediLens và chọn **Tiếp tục đăng nhập**. Sau khi đăng nhập b
 
 ## 2. Thêm hồ sơ
 Mỗi lần tải lên là một **tài liệu y tế**: một ảnh, một tệp PDF, hoặc một tài liệu nhiều trang. Nút trong ứng dụng dùng từ "hồ sơ" cho việc này.
+
+Lần đầu thêm hồ sơ, MediLens hỏi sự đồng ý của bạn trên màn hình **Trước khi thêm hồ sơ**. Mỗi lựa chọn là riêng biệt và không có ô nào được đánh dấu sẵn:
+- **Cần để thêm hồ sơ:** *Xử lý hồ sơ sức khỏe để cung cấp MediLens*, và *Xử lý bằng AI và ở nước ngoài*. Thiếu hai lựa chọn này, bạn không thể tải lên.
+- **Tùy chọn:** *Tặng bản đã khử định danh để cải thiện mô hình*, và *Phân tích sử dụng sản phẩm*.
+
+Chọn những lựa chọn bạn đồng ý, rồi chọn **Lưu lựa chọn và tiếp tục**. Bạn có thể đổi sau tại Cài đặt > Quyền riêng tư (mục 10).
 
 1. Chọn **Thêm hồ sơ** (trang có tiêu đề "Thêm hồ sơ y tế").
 2. Chọn **Chụp ảnh** hoặc **Chọn tệp**, hoặc kéo thả tệp vào trang. Hỗ trợ JPG, PNG, HEIC hoặc PDF, tối đa 20 MB mỗi tệp và 30 trang mỗi tài liệu.
@@ -81,8 +87,8 @@ Danh sách chỉ nêu những gì mỗi hồ sơ nhắc đến, không cho biế
 
 **Thêm ghi nhận trong ứng dụng: sắp có.** Hiện chưa có màn hình để viết ghi nhận mới. Nếu bạn mô tả dấu hiệu khẩn cấp, thông báo gọi 115 hiện trước tiên.
 
-## 8. Xem giải thích
-**Sắp có.** Phần giải thích dễ hiểu có nguồn trích dẫn đã được xây ở backend nhưng chưa có màn hình. Các **bài viết kiến thức** nền tảng vẫn là bản nháp chờ duyệt lâm sàng.
+## 8. Câu hỏi về hồ sơ
+Ứng dụng không có màn hình hỏi đáp. Ứng dụng chỉ hiển thị những gì hồ sơ của bạn ghi, và không đưa ra chẩn đoán, liều dùng hay tiên lượng (BR-042). Với câu hỏi về bệnh, thuốc hoặc diễn tiến, hãy hỏi bác sĩ. <!-- claims-ok -->
 
 ## 9. Chia sẻ với bác sĩ và dừng chia sẻ
 Mở **Chia sẻ với bác sĩ** của hồ sơ. Đây là **chia sẻ có thời hạn**.
@@ -96,16 +102,18 @@ Người nhận thấy biểu ngữ "chỉ xem", không sửa hay tải xuống 
 *[Ảnh giữ chỗ: trang chia sẻ với một chia sẻ đang hiệu lực. Ảnh thứ hai: màn hình bác sĩ xem có hình mờ.]*
 
 ## 10. Rút lại sự đồng ý
-Sử dụng MediLens với dữ liệu sức khỏe cần **sự đồng ý** của bạn. Bạn có thể rút lại sự đồng ý bất cứ lúc nào.
+Sử dụng MediLens với dữ liệu sức khỏe cần **sự đồng ý** của bạn. Bạn có thể rút lại hoặc đồng ý lại bất cứ lúc nào tại **Cài đặt > Quyền riêng tư**, trong mục **Lựa chọn của bạn**. Mỗi lựa chọn hiện **Đã đồng ý** hoặc **Chưa đồng ý**. Chọn **Rút lại** để rút, hoặc **Đồng ý lại** để đồng ý lại.
 
-**Trong ứng dụng: sắp có.** Hiện hãy gửi yêu cầu rút lại qua kênh hỗ trợ bạn được cung cấp. Chúng tôi xác nhận thời điểm sự đồng ý được rút. Dữ liệu của bạn được xử lý thế nào sau khi rút theo thông báo quyền riêng tư.
+Khi rút lại, ứng dụng hiển thị điều sẽ xảy ra:
+- *Xử lý hồ sơ sức khỏe để cung cấp MediLens*: ngừng nhận tải lên mới. Dữ liệu đã có được giữ cho đến khi bạn xóa, và bạn vẫn tải xuống được.
+- *Xử lý bằng AI và ở nước ngoài*: MediLens ngừng gửi dữ liệu của bạn tới AI, nên tải lên mới sẽ dừng cho đến khi bạn đồng ý lại.
+- *Tặng bản đã khử định danh để cải thiện mô hình*: dữ liệu của bạn không được đưa vào các phiên bản bộ dữ liệu tạo sau đó.
+- *Phân tích sử dụng sản phẩm*: ngừng thu thập số liệu mới.
 
 ## 11. Tải xuống hoặc xóa dữ liệu của bạn
-Dữ liệu của bạn có thể được xuất thành tệp, và có thể được xóa. Hiện cả hai việc do đội MediLens thực hiện, chưa có nút trong ứng dụng.
-- **Tải xuống:** chúng tôi chuẩn bị một bộ dữ liệu (JSON) gồm mọi thông tin đang lưu về bạn. Liên kết tới tệp gốc trong bộ dữ liệu hết hạn sau 15 phút, nên hãy yêu cầu bộ mới nếu liên kết không mở được.
-- **Xóa:** việc xóa **không thể hoàn tác**. Sau khi xóa, hồ sơ không thể khôi phục. Nếu chưa chắc, hãy hỏi chúng tôi qua kênh hỗ trợ trước, và giữ bản sao của những tài liệu bạn cần.
-
-**Trong ứng dụng: sắp có.** Trong lúc chờ, hãy liên hệ đội MediLens qua kênh hỗ trợ bạn được cung cấp. Chúng tôi xử lý yêu cầu theo thông báo quyền riêng tư.
+Cả hai việc đều nằm trong **Cài đặt > Quyền riêng tư**.
+- **Tải xuống dữ liệu của tôi:** chọn **Tải xuống dữ liệu của tôi** để nhận một bản sao dữ liệu MediLens đang giữ về bạn, dưới dạng tệp.
+- **Xóa tài khoản của tôi:** **không thể hoàn tác**. Tài khoản và dữ liệu gắn với tài khoản sẽ bị xóa ngay. Để xác nhận, nhập đúng `DELETE MY ACCOUNT` (viết hoa) vào ô **Nhập DELETE MY ACCOUNT để xác nhận**, rồi chọn **Xóa tài khoản của tôi**. Nút chỉ bật khi cụm từ khớp chính xác. Sau khi xóa, bạn được đăng xuất. Hãy giữ bản sao của những tài liệu bạn cần trước khi xóa.
 
 ## 12. Quyền riêng tư
 - Hồ sơ của bạn là dữ liệu sức khỏe. Chỉ bạn xem được, trừ khi bạn chia sẻ.
@@ -121,5 +129,5 @@ Dữ liệu của bạn có thể được xuất thành tệp, và có thể đ
 | Tải lên bị dừng | Chọn **Thử lại** |
 | Chưa xác nhận được hồ sơ | Kiểm tra các mục được liệt kê là còn cần kiểm tra |
 | Hồ sơ chia sẻ báo hết quyền xem | Nhờ chủ hồ sơ tạo chia sẻ mới |
-| Muốn tải xuống hoặc xóa dữ liệu | Liên hệ kênh hỗ trợ (xem mục 11) |
+| Muốn tải xuống hoặc xóa dữ liệu | Vào Cài đặt > Quyền riêng tư (xem mục 11) |
 | Thông tin trong hồ sơ có vẻ sai | Kiểm tra trang gốc, sửa mục đó, và liên hệ đội chăm sóc (xem [Câu hỏi thường gặp](faq.vi.md)) |

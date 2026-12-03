@@ -28,13 +28,13 @@ Chỉ bạn, trừ khi bạn chia sẻ. Khi chia sẻ, bác sĩ chỉ được x
 Hồ sơ của bạn là dữ liệu sức khỏe và được xử lý theo đúng yêu cầu đó. Thông tin cá nhân được loại bỏ trước khi văn bản được gửi tới dịch vụ AI. Hãy che tên người khác trong ảnh trước khi tải lên.
 
 ### 8. Làm sao tải xuống dữ liệu của tôi?
-Liên hệ kênh hỗ trợ bạn được cung cấp. Chúng tôi chuẩn bị một bộ dữ liệu gồm mọi thông tin đang lưu về bạn. Liên kết tới tệp gốc trong bộ dữ liệu hết hạn sau 15 phút. Nút tải xuống trong ứng dụng **sắp có**.
+Vào **Cài đặt > Quyền riêng tư** và chọn **Tải xuống dữ liệu của tôi**. Bạn nhận được một bản sao dữ liệu MediLens đang giữ về bạn, dưới dạng tệp.
 
 ### 9. Làm sao xóa dữ liệu của tôi?
-Liên hệ kênh hỗ trợ bạn được cung cấp và yêu cầu xóa. **Việc xóa không thể hoàn tác**: sau khi xóa, hồ sơ không thể khôi phục, nên hãy giữ bản sao của những gì bạn cần trước. Nút xóa trong ứng dụng **sắp có**.
+Vào **Cài đặt > Quyền riêng tư**, chọn **Xóa tài khoản của tôi**, rồi nhập `DELETE MY ACCOUNT` để xác nhận. **Việc xóa không thể hoàn tác**: tài khoản và dữ liệu gắn với tài khoản bị xóa ngay, nên hãy giữ bản sao những gì bạn cần trước.
 
 ### 10. Làm sao rút lại sự đồng ý?
-Gửi yêu cầu rút lại qua kênh hỗ trợ. Nút trong ứng dụng **sắp có**. Dữ liệu của bạn được xử lý thế nào sau khi rút theo thông báo quyền riêng tư.
+Vào **Cài đặt > Quyền riêng tư**, tìm sự đồng ý trong mục **Lựa chọn của bạn** và chọn **Rút lại**. Để đồng ý lại, chọn **Đồng ý lại**.
 
 ## Hồ sơ và cách đọc
 

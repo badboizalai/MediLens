@@ -13,7 +13,7 @@ MediLens helps you understand your own medical records. Use it alongside your do
 - Colours on the body map only show what is written in your record. They are an illustration.
 - **In an emergency (for example severe chest pain, trouble breathing, heavy bleeding), call 115 or go to the nearest emergency department. Do not use this app.**
 
-If you ask MediLens about medicine amounts or outlook, it declines and points you to your care team. If you describe emergency signs, it shows the 115 message first.
+MediLens does not answer questions about medicine amounts or outlook. It only shows what your record says, in plain language, and points you to your care team for those questions. If you describe emergency signs, it shows the 115 message first.
 
 ## 1. Sign in
 Open MediLens and choose **Continue to sign in**. After signing in you see **Your records** with an **Add a record** link.
@@ -21,6 +21,12 @@ Open MediLens and choose **Continue to sign in**. After signing in you see **You
 
 ## 2. Add a record
 A record is one **medical document** (glossary: *Tài liệu y tế*): one photo, one PDF, or one multi-page document. Button labels in the app use the word "record".
+
+The first time you add a record, MediLens asks for your consent on the screen **Before you add a record**. Each choice is separate and nothing is ticked for you:
+- **Required to add records:** *Process my health records to provide MediLens*, and *AI processing and processing outside Vietnam*. Without these two you cannot upload.
+- **Optional:** *Donate de-identified copies to improve models*, and *Product analytics*.
+
+Tick the choices you agree to, then choose **Save my choices and continue**. You can change them later in Settings > Privacy (section 10).
 
 1. Choose **Add a record** (the page is titled "Add a medical record").
 2. Choose **Take photo** or **Choose file**, or drop a file on the page. Accepted: JPG, PNG, HEIC or PDF, up to 20 MB per file and 30 pages per document.
@@ -81,8 +87,8 @@ Your own description of a symptom or finding is called a **patient-reported** no
 
 **Adding a note in the app: coming soon.** There is no screen to write a new note yet. If you describe emergency signs, the 115 message comes first.
 
-## 8. Ask for an explanation
-**Coming soon.** Plain-language explanations with sources are built in the backend, but there is no screen for them yet. The **knowledge articles** (glossary: *Bài viết kiến thức*) behind them are drafts waiting for clinical review.
+## 8. Questions about your record
+The app has no question-and-answer screen. It shows what your record says, and it does not give a diagnosis, dosing or prognosis (BR-042). For questions about a condition, a medicine or how it will go, ask your doctor. <!-- claims-ok -->
 
 ## 9. Share with a clinician, and stop sharing
 Open **Share with a clinician** for the profile. This is **time-limited sharing** (glossary: *Chia sẻ có thời hạn*).
@@ -96,16 +102,18 @@ The recipient sees a "view only" banner, cannot edit or download, and sees a wat
 *[Screenshot placeholder: sharing page with one active share. Second placeholder: the clinician view with watermark.]*
 
 ## 10. Withdraw consent
-Using MediLens for health data needs your **consent** (glossary: *Sự đồng ý*). You can withdraw a consent at any time.
+Using MediLens for health data needs your **consent** (glossary: *Sự đồng ý*). You can withdraw or agree again at any time in **Settings > Privacy**, under **Your choices**. Each consent shows **Agreed** or **Not agreed**. Choose **Withdraw** to withdraw it, or **Agree again** to give it again.
 
-**In the app: coming soon.** Today, send a withdrawal request through the support channel you were given. We confirm the date the consent was withdrawn. What happens to your data after withdrawal follows the privacy notice.
+When you withdraw, the app shows what happens:
+- *Process my health records to provide MediLens*: new uploads stop. Your existing data is kept until you delete it. You can still download it.
+- *AI processing and processing outside Vietnam*: MediLens stops sending your data to AI, so new uploads stop until you agree again.
+- *Donate de-identified copies to improve models*: your data is not used in dataset versions created after that.
+- *Product analytics*: no new metrics are collected.
 
 ## 11. Download or delete your data
-Your data can be exported as a file, and deleted. Both are available to the MediLens team today, not yet as buttons in the app.
-- **Download:** we prepare a data bundle (JSON) with everything held about you. Links to original files in it expire after 15 minutes, so request a new bundle if a link stops working.
-- **Delete:** deletion is **irreversible**. Once it is done, your records cannot be recovered. Ask us through the support channel first if you are unsure, and keep your own copy of any document you need.
-
-**In the app: coming soon.** Until then, ask the MediLens team through the support channel you were given. We handle your request as the privacy notice describes.
+Both actions are in **Settings > Privacy**.
+- **Download my data:** choose **Download my data** to get a copy of the data MediLens holds about you, as a file.
+- **Delete my account:** this **cannot be undone**. Your account and the data linked to it are deleted now. To confirm, type `DELETE MY ACCOUNT` in capitals in the box labelled **Type DELETE MY ACCOUNT to confirm**, then choose **Delete my account**. The button stays disabled until the phrase matches exactly. After deletion you are signed out. Keep your own copy of any document you need before you delete.
 
 ## 12. Privacy
 - Your records are health data. Only you can see them, unless you share.
@@ -121,5 +129,5 @@ Your data can be exported as a file, and deleted. Both are available to the Medi
 | Upload stops | Choose **Retry** |
 | Cannot confirm the document | Check the items listed as still needing your check |
 | Shared record says access ended | Ask the owner for a new share |
-| Want to download or delete your data | Contact the support channel (see section 11) |
+| Want to download or delete your data | Go to Settings > Privacy (see section 11) |
 | Something in the record looks wrong | Check the original page, correct the field, and contact your care team (see the [FAQ](faq.en.md)) |

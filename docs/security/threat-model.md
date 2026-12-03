@@ -156,6 +156,33 @@ Trust boundaries: TB1/TB2 (every request authenticated, no anonymous links per B
 | S-10 | Admin | E, R | Admin reads shared PHI silently (seed T07) | 2 | 5 | 10 | SEC-AZ-05 break-glass, SEC-LG-01 | Low | security-engineer |
 | S-11 | Notifications | I | Email leaks PHI or reveals a share to a wrong address | 2 | 3 | 6 | Emails carry no PHI, only a sign-in link; SEC-DP-06 | Low | backend-engineer |
 
+## 5a. v1.5 additions: digital import (BR-045) and data donation (2026-12-03)
+Source: review `reviews/2026-12-v1.5-import-donation.md` (S20-T196), which has the file:line evidence. Digital files use the DFD 1 upload path. After `document.validate`, the worker parses text-layer PDF, DOCX or FHIR in-process (`apps/worker/src/medilens_worker/intake/digital.py`) and skips OCR. Donation is an offline operator pipeline (`ml/donation/`): consented profile ids + confirmed records -> de-identified JSONL + registry row. It has no HTTP surface. New trust boundary TB7: the donation output leaves the PHI zone as a de-identified dataset.
+
+### 5a.1 Threats: digital import
+| ID | Element | STRIDE / LLM | Threat | L | I | Score | Controls | Residual | Owner |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| I-01 | DOCX parser | D | Zip bomb, entry flood, size lie in the central directory | 3 | 3 | 9 | Entry, total and ratio caps, CRC stop at the declared size, 20 MB input (`importers/docx.py`) | Low | ai-ml-engineer |
+| I-02 | DOCX parser | I, E | XXE / billion laughs via DTD | 3 | 4 | 12 | Rejected at `<!DOCTYPE` before entities (`docx.py` `_NoDtdBuilder`), test | Low | ai-ml-engineer |
+| I-03 | DOCX package | E, I | Macro, OLE/ActiveX, external template/frame fetch, zip slip | 3 | 4 | 12 | Reject vbaProject, macro content types, embeddings, non-hyperlink external rels, unsafe names; text read only, nothing rendered | Low | ai-ml-engineer |
+| I-04 | PDF text layer | D, E | Oversized, many-page, encrypted or active-content PDF; costly layout | 3 | 3 | 9 | Intake byte checks + pypdf pass (size, 50 pages, encryption, action-name graph walk), all errors map to `pdf_malformed`; no per-job CPU bound (V15-06, S6-T58-F4b) | Low | ai-ml-engineer |
+| I-05 | FHIR parser | D, T | Deep, huge or schema-violating JSON; NaN constants | 3 | 3 | 9 | 5 MB, 1000 entries, depth 32, R4 subset schema, `Patient` ignored (`importers/fhir.py`) | Low | clinical-informaticist |
+| I-06 | Upload type | S, T | Declared type differs from the content (DOCX/FHIR spoofing, polyglot) | 3 | 3 | 9 | API allowlist + signed Content-Type + head sniff on complete; worker full sniff == job `mime`; importer chosen from the checked `mime` (V15-13 accepted) | Low | backend-engineer |
+| I-07 | Digital text to LLM | T / LLM01 | Hidden text (render mode 3, white text, `w:vanish`) injects instructions; rasterisation (A-01) no longer applies | 4 | 3 | 12 | Gateway redaction + delimiting, schema validation, user review; **gap V15-01** | Medium until V15-01 closed | ai-ml-engineer |
+| I-08 | Import logs | I | Record content in error reasons or logs | 2 | 4 | 8 | Fixed reason codes, FHIR counts only, runner logs class names only | Low | backend-engineer |
+| I-09 | Import endpoints | E | IDOR on digital uploads | 2 | 5 | 10 | No new endpoint; the upload owner scope plus explicit check besides RLS (U-01) | Low | backend-engineer |
+| I-10 | Original download (DSR) | I, T | User JSON/DOCX rendered inline from S3 | 2 | 2 | 4 | Owner-only presign; **V15-05** add attachment disposition | Low | backend-engineer |
+
+### 5a.2 Threats: data donation
+| ID | Element | STRIDE | Threat | L | I | Score | Controls | Residual | Owner |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D-01 | Consent check | E, I | Profile included after withdrawal, or without consent, or a minor | 2 | 5 | 10 | Withdraw closes every active row; as-of window query excludes deleted users/profiles and minors; rebuild from scratch; **gap V15-04** (consent list not bound to the records' snapshot), **V15-08** (terms version) | Medium until V15-04 closed | data-engineer |
+| D-02 | Extraction role | E, R | Cross-profile read via a superuser/BYPASSRLS login, unaudited | 2 | 5 | 10 | Policy in `data/donation-pipeline.md`, `assert_rls_enforced` on DB entrypoints; **gap V15-04** (no donation definer yet) | Medium until V15-04 closed | backend-engineer |
+| D-03 | De-identification | I | Name, date or ID survives in free text or `KEEP` fields | 3 | 5 | 15 | Allowlist of keys, HMAC ids, dates -> year, rule-based `redact()`, record-identifier scrub, residual-PHI scan, manual sample review, sign-off; **gaps V15-02, V15-03** | Medium until V15-02/03 closed | data-curator |
+| D-04 | Released dataset | I | Re-identification by linkage (rare combos, cross-version link via one HMAC key) | 2 | 4 | 8 | Small-cell `k` on `code`, key in the secret store; **V15-09, V15-10** | Low | data-curator |
+| D-05 | Pipeline output | I | Output or pseudonyms committed or logged | 2 | 4 | 8 | Registry holds counts only; outputs never in git; tools print counts or index + label only | Low | data-engineer |
+| D-06 | Consent records | R | Dispute over which terms a user agreed to | 2 | 3 | 6 | Insert-only consent history + audit events; **V15-08** server-side terms version | Low | regulatory-privacy-officer |
+
 ## 6. New requirements and open items
 | ID | Item | Type | Owner | Target | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -168,9 +195,13 @@ Trust boundaries: TB1/TB2 (every request authenticated, no anonymous links per B
 | O-07 | Run LLM-01..12 suite; record results in release sign-off | Test | qa-engineer | each release | Open | - |
 | O-08 | Level A to B boundary hardening (A-06); until then synthetic data only | Constraint | solution-architect | G3-P | Open | - |
 | O-09 | Extend model to DICOM intake, analytics export, CI supply chain, auth | Scope | security-engineer | model v2 | Open | - |
+| O-10 | Drop invisible text from text-layer PDF and DOCX before extraction; LLM-01 hidden-text cases (I-07, V15-01) | Fix | ai-ml-engineer | before real data | Open | `reviews/2026-12-v1.5-import-donation.md` |
+| O-11 | Close donation de-id gaps: type-check/redact `KEEP` values, ISO and VI-word dates, mandatory name list (D-03, V15-02/03) | Fix | data-engineer | before first real donation version | Open | `reviews/2026-12-v1.5-import-donation.md` |
+| O-12 | Donation definer + single-snapshot export with audit; no BYPASSRLS (D-01/D-02, V15-04) | Fix | backend-engineer | before first real donation version | Open | `reviews/2026-12-v1.5-import-donation.md` |
 
 ## 7. Residual risk summary
 No threat is rated High after controls. Medium residuals: U-05 (scanner evasion), A-01 (injection), A-02 (redaction miss), A-03 (vendor, pending), A-06 (level A only), A-10 (clinical misleading output), S-01 (session theft), S-05 and S-08 (viewed data cannot be unseen), S-06 (clinician verification). Residuals A-02, A-03, A-10 need explicit acceptance in the DPIA and the Clinical Safety Case.
+v1.5 (2026-12-03): no High. Medium residuals added: I-07 (hidden-text injection), D-01/D-02 (consent snapshot, extraction role), D-03 (de-id gaps). They are tracked as O-10..O-12.
 
 ## 8. Decision
 Proceed with conditions: real patient data is blocked until O-01..O-06 and O-08 are closed and tests for the listed SEC codes pass. Synthetic-data development may continue. All controls are Planned unless a test exists; this document does not claim they are implemented.

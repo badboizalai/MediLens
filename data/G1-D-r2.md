@@ -60,7 +60,7 @@ python3 .claude/skills/medilens-data-curator/scripts/license_register_check.py d
 python3 .claude/skills/medilens-data-curator/scripts/leakage_check.py <training_dir> ml/eval/golden-v1 --text
 python3 .claude/skills/medilens-data-curator/scripts/kappa.py ...   # human-labelled sets only
 python3 .claude/skills/medilens-data-curator/scripts/sample_size.py --strata <groups>   # coverage per group
-python3 ml/donation/sample_check.py --in <version.jsonl> --seed 42 --sample-out <sample.jsonl>   # de-identification QA
+python3 ml/donation/sample_check.py --in <version.jsonl> --seed 42 --sample-out <sample.jsonl> --names <names.txt>   # de-identification QA
 uv run pytest ml/donation
 ```
 Not run for this kit: no training set exists yet, so the leakage, kappa, coverage and de-identification rows have nothing to check.

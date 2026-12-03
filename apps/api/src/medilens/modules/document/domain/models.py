@@ -11,7 +11,12 @@ STATUS_PENDING = "uploaded-pending"
 STATUS_UPLOADED = "uploaded"
 STATUS_REJECTED = "rejected"  # BR-010/BR-016: API-only terminal status
 EVENT_DOCUMENT_UPLOADED = "DocumentUploaded"
-ALLOWED_TYPES = frozenset({"image/jpeg", "image/png", "image/heic", "application/pdf"})
+DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+FHIR_JSON = "application/fhir+json"
+# digital records (BR-045): DOCX and FHIR are parsed fail-closed by the worker importers
+ALLOWED_TYPES = frozenset(
+    {"image/jpeg", "image/png", "image/heic", "application/pdf", DOCX, FHIR_JSON}
+)
 SNIFF_BYTES = 16
 MAX_PENDING_UPLOADS = 20  # U-09: no number in the docs, so a default; tune with product
 PENDING_WINDOW_SECONDS = (
@@ -35,6 +40,10 @@ def sniff_mime(head: bytes) -> str | None:
         return "application/pdf"
     if head[4:8] == b"ftyp" and head[8:12] in _HEIC_BRANDS:
         return "image/heic"
+    if head.startswith(b"PK\x03\x04"):  # any zip: the worker checks the DOCX package
+        return DOCX
+    if head.lstrip(b" \t\r\n").startswith(b"{"):  # the worker validates the FHIR Bundle
+        return FHIR_JSON
     return None
 
 

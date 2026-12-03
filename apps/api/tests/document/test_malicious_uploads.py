@@ -7,10 +7,10 @@ controls live downstream; those cases assert the CURRENT API behaviour (accepted
 from typing import Any
 
 import pytest
-from medilens.modules.document.domain.models import MAX_BYTES
+from medilens.modules.document.domain.models import DOCX, FHIR_JSON, MAX_BYTES
 
 from .conftest import PNG, Env
-from .malicious import EICAR, JPEG_ZIP, PDF_HTML, PDF_JS
+from .malicious import DOCX_MACRO, EICAR, FHIR_DEEP, JPEG_ZIP, PDF_HTML, PDF_JS
 from .test_upload import outbox, request, upload
 
 
@@ -28,7 +28,7 @@ def assert_blocked(env: Env, key: str, r: Any, status: int, kind: str) -> None:
     assert outbox(env) == []  # never published to the worker
 
 
-@pytest.mark.parametrize("declared", ["application/pdf", "image/jpeg"])
+@pytest.mark.parametrize("declared", ["application/pdf", "image/jpeg", DOCX, FHIR_JSON])
 def test_eicar_renamed_is_rejected(env: Env, declared: str) -> None:
     # AC-02: API magic bytes stop it; GuardDuty Malware Protection is the AV layer for real hits.
     _, key, r = complete(env, EICAR, declared)
@@ -80,6 +80,8 @@ def test_rejected_document_status_is_rejected(env: Env) -> None:
         (PDF_JS, "application/pdf", "worker validate: reject /JavaScript, /OpenAction (BUG-05b)"),
         (JPEG_ZIP, "image/jpeg", "worker validate: decode + re-encode drops trailer (BUG-05b)"),
         (PDF_HTML, "application/pdf", "worker validate: strict PDF parse + PDF->image (BUG-05b)"),
+        (DOCX_MACRO, DOCX, "worker importers/docx: docx_macro (S17-T165)"),
+        (FHIR_DEEP, FHIR_JSON, "worker importers/fhir: fhir_too_deep (S17-T165)"),
     ],
 )
 def test_content_level_payloads_pass_api_and_are_left_to_worker(

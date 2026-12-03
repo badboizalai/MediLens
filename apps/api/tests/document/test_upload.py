@@ -3,7 +3,7 @@ from typing import Any
 from uuid import uuid4
 
 import pytest
-from medilens.modules.document.domain.models import MAX_BYTES, sniff_mime
+from medilens.modules.document.domain.models import DOCX, FHIR_JSON, MAX_BYTES, sniff_mime
 
 from .conftest import PDF, PNG, Env
 
@@ -94,9 +94,7 @@ def test_oversize_actual_is_413_and_object_removed(env: Env) -> None:
 
 
 def test_unsupported_declared_type(env: Env) -> None:
-    r = request(
-        env, content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-    )
+    r = request(env, content_type="application/msword")  # legacy .doc: not a digital import
     assert r.status_code == 415
     assert r.json()["type"].endswith("/unsupported-file-type")
 
@@ -110,6 +108,21 @@ def test_polyglot_html_named_pdf_is_rejected(env: Env) -> None:
     assert env.query("SELECT status FROM clinical.documents") == [("rejected",)]
     assert outbox(env) == []
     assert env.storage.objects == {}
+
+
+@pytest.mark.parametrize(
+    ("data", "mime"),
+    [(b"PK\x03\x04" + b"\x00" * 40, DOCX), (b'{"resourceType": "Bundle"}', FHIR_JSON)],
+)
+def test_digital_import_types_are_accepted(env: Env, data: bytes, mime: str) -> None:
+    doc_id = upload(env, data, mime)
+    assert env.client.post(f"/v1/documents/{doc_id}/complete").status_code == 200
+    assert outbox(env)[0][1]["mime"] == mime
+
+
+def test_fhir_declared_but_png_bytes_is_rejected(env: Env) -> None:
+    doc_id = upload(env, PNG, FHIR_JSON)
+    assert env.client.post(f"/v1/documents/{doc_id}/complete").status_code == 415
 
 
 def test_declared_type_must_match_content(env: Env) -> None:
@@ -156,7 +169,9 @@ def test_validation_error_is_problem_json(env: Env) -> None:
         (PDF, "application/pdf"),
         (b"\x00\x00\x00\x18ftypheic", "image/heic"),
         (b"\x00\x00\x00\x18ftypmp42", None),
-        (b"PK\x03\x04", None),
+        (b"PK\x03\x04", DOCX),
+        (b' \n{"resourceType"', FHIR_JSON),
+        (b"[{}]", None),
         (b"<!DOCTYPE html>", None),
     ],
 )

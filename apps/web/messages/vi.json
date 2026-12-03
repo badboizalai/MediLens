@@ -276,6 +276,7 @@
   "timeline": {
     "title": "So sánh hai lần khám",
     "bodyTitle": "Hình cơ thể",
+    "unitSelector": "Chọn chế độ xem",
     "loading": "Đang tải hồ sơ của bạn...",
     "loadError": "Không thể tải hồ sơ của bạn. Vui lòng thử lại.",
     "empty": "Chưa có kết quả nào được xác nhận. Hãy tải lên và xác nhận một hồ sơ để xem tại đây.",

@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Alert } from '@/components/ui';
 import { ProfileBodyViewer } from '../viewer/ProfileBodyViewer';
+import { ORGAN_UNIT_VIEWS } from '../viewer/units/organ/OrganUnitView';
 import { BodyMap2D } from '../viewer/core/BodyMap2D';
 import { useVisits, newClient } from './api';
 import { diffRegions, pairRows, toRegions, type Visit } from './logic';
@@ -31,13 +32,23 @@ function useStates(profileId: string) {
 export function ProfileBodyScreen({ profileId }: { profileId: string }) {
   const t = useTranslations('timeline');
   const s = useStates(profileId);
+  const u = useTranslations('unitViewer');
   const date = useDate();
+  const [unit, setUnit] = useState<'body' | keyof typeof ORGAN_UNIT_VIEWS>('body');
   if (!s.visits) return s.node;
   const latest = s.visits[0]!;
+  const UnitView = unit === 'body' ? null : ORGAN_UNIT_VIEWS[unit];
   return (
     <div className="grid gap-4">
       <p>{t('latestVisit', { date: date(latest.date) })}</p>
-      <ProfileBodyViewer profileId={profileId} regions={toRegions(latest.findings)} model="body" />
+      <label className="grid max-w-xs gap-1 text-sm font-medium">
+        {t('unitSelector')}
+        <select className="rounded border p-2 font-normal" value={unit} onChange={(e) => setUnit(e.target.value as typeof unit)}>
+          <option value="body">{t('bodyTitle')}</option>
+          {(Object.keys(ORGAN_UNIT_VIEWS) as (keyof typeof ORGAN_UNIT_VIEWS)[]).map((k) => <option key={k} value={k}>{u(`${k}.title`)}</option>)}
+        </select>
+      </label>
+      {UnitView ? <UnitView findings={toRegions(latest.findings)} /> : <ProfileBodyViewer profileId={profileId} regions={toRegions(latest.findings)} model="body" />}
     </div>
   );
 }

@@ -276,6 +276,7 @@
   "timeline": {
     "title": "Compare two visits",
     "bodyTitle": "Body view",
+    "unitSelector": "Choose a view",
     "loading": "Loading your records...",
     "loadError": "We could not load your records. Please try again.",
     "empty": "No confirmed findings yet. Upload and confirm a record to see it here.",

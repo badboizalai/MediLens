@@ -5,7 +5,10 @@ Every row in `audit.audit_events` is hash-chained (migration `0011`): `seq` is a
 order, `prev_hash` is the previous row's `hash`, and
 `hash = sha256(canonical JSON of prev_hash, seq, id, at, action, resource_type, resource_id, ip, user_agent, deleted_at)`.
 A `BEFORE INSERT` trigger fills these columns for every writer, under a transaction-scoped advisory
-lock, so concurrent writers cannot fork the chain.
+lock, so concurrent writers cannot fork the chain. Every `seq` is also claimed in
+`audit.audit_seq` (primary key, migration `0013`): the table is partitioned, so this side table is
+the global unique index. A writer that reads a stale head (e.g. a `REPEATABLE READ` transaction)
+fails with a unique/serialisation error instead of forking the chain; retry it in `READ COMMITTED`.
 
 `actor_id` is deliberately **not** hashed: `identity.erase_user` must pseudonymise it for erasure
 requests (Law 91/2025). Only `dsr_definer` may update it; `app_rw`/`app_ro` cannot update or delete
@@ -13,12 +16,22 @@ audit rows at all.
 
 ## Daily job
 ```
-DATABASE_URL=<read-only URL, app_ro is enough> \
+ENV=<staging|prod> DATABASE_URL=<read-only URL, app_ro is enough> \
+  MEDILENS_AUDIT_ANCHOR_BUCKET=<storage module output bucket_names["audit"]> \
   uv run --directory apps/api python -m medilens.modules.audit.infra.integrity
 ```
-- Exit `0`, prints `audit chain OK: events=N head_seq=S head_hash=H`. Keep this line (log
-  retention): it is the anchor for the next run.
-- Exit `1`, prints `audit chain BROKEN at seq=S reason=R`. **This is the alarm.**
+1. Refuses to start (exception) outside `ENV=local` when the DB login is a superuser or has
+   `BYPASSRLS`, or when `MEDILENS_AUDIT_ANCHOR_BUCKET` is unset. Use `app_ro`.
+2. Verifies the whole chain, then compares the newest anchor in the bucket with the chain: the
+   row at the anchored `seq` must still exist with the anchored hash.
+3. Only if both pass, writes today's anchor `audit-anchors/YYYY-MM-DD.json`
+   (`{date, seq, head_hash}`, UTC day) with `If-None-Match: *`; a second run the same day keeps
+   the first anchor. The bucket is S3 Object Lock, COMPLIANCE mode (`infra/terraform/modules/storage`,
+   default 400 days): nobody, root included, can change or delete an anchor before it expires.
+
+- Exit `0`, prints `audit chain OK: events=N head_seq=S head_hash=H anchor=written|kept|off`.
+- Exit `1`, prints `audit chain BROKEN at seq=S reason=R` or
+  `audit chain BROKEN: anchor D seq=S does not match the chain`. **This is the alarm.**
 Output holds only sequence numbers, reasons and hashes; no PHI.
 
 ## What the alarm means
@@ -27,9 +40,7 @@ Output holds only sequence numbers, reasons and hashes; no PHI.
 | `hash_mismatch` | Row `S` was changed after it was written (a hashed field was edited). |
 | `prev_hash_mismatch` | The row before `S` was deleted, or edited and re-hashed. |
 | `seq_gap` | Rows were removed and the rest re-chained without renumbering. |
-
-Also treat it as an alarm when `head_seq` or `head_hash` today is lower than, or differs at the
-same seq from, yesterday's anchor: the chain cannot see a truncated tail by itself.
+| anchor does not match | The tail was truncated below the anchored seq, or rows up to it were rewritten and the whole chain re-hashed. Compare with older anchors to bound the time window. |
 
 ## What to do
 1. Treat as a suspected security incident (SEV2): page security-engineer, open an incident ticket.
@@ -41,7 +52,8 @@ same seq from, yesterday's anchor: the chain cannot see a truncated tail by itse
 5. Close only after the root cause is known; record it in the post-mortem.
 
 ## Limits
-- Anyone able to rewrite every row after `S` and recompute hashes can only be caught by the anchor
-  comparison above (later: export the daily head to S3 Object Lock).
+- Rows written after the last anchor are only protected by the chain itself until the next
+  daily anchor; a tamper of that window that re-hashes the tail is not detectable.
+- Only the newest anchor is compared each run; older anchors stay in the bucket for forensics.
 - The job scans the whole table; switch to verifying from the last anchor when it gets slow.
 - All audit writers are serialised until commit; keep audit inserts at the end of transactions.

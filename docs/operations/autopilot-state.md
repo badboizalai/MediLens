@@ -474,3 +474,55 @@ Owner actions (in order):
 6. Remove finished worktrees under .claude/worktrees (bulk removal denied to the agent).
 Small follow-ups (AI-doable next run): guard other DB clients (audit integrity job, knowledge ingest, api-events consumer) against BYPASSRLS; add /settings/privacy to the a11y Playwright routes; per-page titles; HZ-019 text; prod burn-rate alarms and green-TG health alarm; anchor daily audit head in S3 Object Lock; UNIQUE audit seq index; DR runbook deletion-protection step; support macros M4/M5 → Settings › Privacy.
 RUN6: COMPLETE
+
+# Run 7 — Run 6 follow-ups + S15–S19 AI-doable kits/code (owner: "Lên lịch tiếp tục làm task cho toàn bộ hôm nay... tự approve và continue.", 2026-12-03 08:20)
+- Started: 2026-12-03 08:20 +07 · main @ e912ba3 · AI merge under RULES A3 after CI python+web green (never RULES.md / .claude/settings* / .github/workflows → `needs-owner`).
+- Model rule: opus = orchestration, every review (B4), security/privacy/safety-critical (parsers, RLS guards, Object Lock, donation de-id, conflict merge, CSO kits, gate packs); sonnet = normal implementation; haiku = mechanical text.
+- Workers ≤ 8, heavy ≤ 4; free -g at start: 6 GB available.
+- Human-only (not attempted): real beta (D141 recruiting, D145 week-1 feedback, D146 beta bug fixes, D148 CSO review of beta reports), D150/D170 demo recordings, D154 Go/No-Go meeting, D155 real canary release, D156 real 48 h watch, D157/D168/D179 real hypercare tickets, D158 post-launch bugs, D159 real week-1 metrics, D178 CSO sign-off, G4/G5-H sign-off, D147 prompt v3 eval (needs Bedrock + real corrections), terraform apply.
+
+## Run 7 backlog
+| ID | Task | Owner | Model | Paths | Depends | Status | Branch | PR | Rounds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R7-F1 | BYPASSRLS guard for knowledge ingest, api-events consumer, worker DB clients | backend+security | opus | apps/api knowledge + events consumer entrypoints, apps/worker storage/postgres.py | — | todo | | | |
+| R7-F2 | Audit: UNIQUE seq index (0013) + daily head anchor in S3 Object Lock + guard on integrity job | backend+security | opus | apps/api audit module, migration 0013, infra/terraform/modules/storage (audit-anchor bucket), docs/runbooks/audit-integrity.md | — | todo | | | |
+| R7-F3 | a11y route /settings/privacy + per-page titles | frontend | sonnet | apps/web | — | todo | | | |
+| R7-F4 | HZ-019 control text (consent-required 403 implemented) + CSC row | clinical-safety | opus | safety/hazard-log.csv, safety/CSC.md, safety/hazard-log-v1-notes.md | — | todo | | | |
+| R7-F5 | Prod burn-rate alarms + green-TG unhealthy alarm (Terraform, no apply) | sre | sonnet | infra/terraform/modules/observability, infra/terraform/envs/prod/observability*.tf, docs/runbooks/ | — | todo | | | |
+| R7-F6 | DR runbook deletion-protection step + macros M4/M5 → Settings › Privacy | sre+support | haiku | docs/runbooks/dr-drill.md, tools/dr/, docs/support/macros.md | — | todo | | | |
+| R7-F7 | Release gate re-run with coverage + i18n evidence (RG-04/RG-21) | qc-release | sonnet | docs/qa/readiness-v1.md, docs/qa/release-gate-*.json | — | todo | | | |
+| S15-T141 | Beta plan, success criteria, participant consent (VI/EN) | product+regulatory | sonnet | docs/beta/, regulatory/legal/beta-participant-consent*.md | — | todo | | | |
+| S15-T142 | AppConfig feature flags, prod config, budget with 80% alert (Terraform, no apply) | cloud-devops | sonnet | infra/terraform/modules/appconfig, modules/budget, envs/prod/{appconfig,budget}.tf | — | todo | | | |
+| S15-T143 | Beta onboarding, feedback channel, safety-feedback triage template | support | sonnet | docs/support/beta-onboarding.md, docs/support/safety-feedback-triage.md | — | todo | | | |
+| S15-T144 | On-call schedule template + end-to-end alert test script (dry-run default) | sre | sonnet | docs/operations/oncall.md, tools/sre/ | — | todo | | | |
+| S15-T149 | Product dashboard SQL: activation, North Star, retention on metrics mart | data-eng | sonnet | data/marts/sql/03_product_dashboard.sql, data/marts tests, docs/data/dashboards/ | — | todo | | | |
+| S16-T151 | Launch checklist + small comms plan | product | haiku | docs/launch/ | — | todo | | | |
+| S16-T152 | Prod smoke-test script + final regression record (local) | qa | sonnet | tests/smoke/, docs/qa/final-regression.md | — | todo | | | |
+| S16-T153 | Release notes v1.0 + landing-page copy (claims_lint pass) | technical-writer | haiku | docs/release-notes/v1.0*.md, docs/product/landing-copy*.md | — | todo | | | |
+| S16-T154 | Go/No-Go minutes template (undecided) | qc-release | haiku | docs/gates/go-no-go-v1.md | — | todo | | | |
+| S16-T155 | Canary rollout plan + 48 h watch runbook + hypercare daily triage runbook | sre+support | sonnet | docs/runbooks/canary-release-v1.md, docs/runbooks/launch-watch-48h.md, docs/support/hypercare-triage.md | — | todo | | | |
+| S16-T160 | G4 evidence pack (NOT READY) | qc-release | opus | docs/gates/G4.md | S15/S16 kits | todo | | | |
+| S17-T161 | RICE backlog v1.5 (rice_score.py) | product | haiku | docs/product/v1.5-backlog.md | — | todo | | | |
+| S17-T162 | Text-layer PDF importer, skips OCR (BR-045) | backend+ai | opus | apps/worker/src/medilens_worker/importers/{__init__,pdf_text}.py, worker tests, worker pyproject/uv.lock | — | todo | | | |
+| S17-T163 | DOCX importer; reject macros, OLE/ActiveX, external rels, zip bombs | backend+security | opus | apps/worker/src/medilens_worker/importers/{__init__,docx}.py, worker tests | — | todo | | | |
+| S17-T164 | FHIR R4 Bundle importer (Condition/Observation/Procedure, no LLM) | clinical-informaticist | opus | apps/worker/src/medilens_worker/importers/{__init__,fhir}.py, worker tests | — | todo | | | |
+| S17-T165 | Wire importers into intake/pipeline + API content types + malicious-file tests | backend+qa | opus | apps/worker pipeline/intake, apps/api document upload validation, tests/import | T162–T164 | todo | | | |
+| S17-T166 | Source-conflict merge record > image_derived > patient_reported + warning (BR-044) | backend+ai | opus | apps/api clinical module | — | todo | | | |
+| S17-T167 | AI cost dashboard: USD/doc, cache hit, escalation rate, daily budget alarm | mlops | sonnet | data/marts/sql/04_ai_cost.sql, infra/terraform/modules/observability/ai_cost*.tf, docs/mlops/ | R7-F5 | todo | | | |
+| S17-T169 | Error-budget review run (error_budget.py) | sre | haiku | docs/operations/error-budget-review-1.md | — | todo | | | |
+| S18-T171 | Spec: sex/age templates, organ_status, device glyphs (§27.1) | ux-ui | sonnet | docs/ux/special-anatomy-spec.md | — | todo | | | |
+| S18-T172 | Male/female/child templates, hideable meshes, stylised implant/stent/pacemaker glyphs | 3d-artist | sonnet | packages/anatomy-assets/{templates,glb,ATTRIBUTION.md}, tools/anatomy | T171 | todo | | | |
+| S18-T173 | Viewer: height/weight scaling, hide resected organs, hierarchical region tree | frontend | sonnet | apps/web/src/features/viewer | T172, T174 | todo | | | |
+| S18-T174 | organ_status, devices, variants fields (migration 0014 + API) | backend | sonnet | apps/api patient module, migration 0014 | R7-F2 (0013) | todo | | | |
+| S18-T175 | Data-donation opt-in consent + withdrawal (text + consent purpose) | regulatory+backend | opus | regulatory/legal/donation-consent*.md, apps/api identity consent purposes | — | todo | | | |
+| S18-T176 | Donation pipeline: de-id, random-sample check, dataset registry, withdrawal → excluded next version | data-curator | opus | data/donation-pipeline.md, ml/donation/, data/catalog | T175 | todo | | | |
+| S18-T177 | Special-anatomy test set (30 synthetic) + visual regression | qa | sonnet | tests/special-anatomy/, apps/web e2e | T173 | todo | | | |
+| S18-T178 | CSO review kit for each anatomy deviation display | clinical-safety | opus | safety/reviews/special-anatomy-kit.md, safety/hazard-log.csv | T171, T173 | todo | | | |
+| S18-T180 | G5-H evidence pack (NOT READY) | qc-release | opus | docs/gates/G5-H.md | S18 | todo | | | |
+| PM-RPT7 | Sprint reports 15–19 + risk register refresh | product | haiku | docs/project/reports/, docs/project/risk-register.md | end | todo | | | |
+| S19-* | Respiratory + Kidney-Urology Units (PB-02), cascade | various | sonnet | units, assets, terminology | if time | todo | | | |
+
+## Run 7 batches
+
+## Run 7 decisions
+- Reviews are run by Opus reviewer agents (one per PR, B4 checklist, posted as gh reviews) to keep orchestrator context lean; Opus orchestrator merges.

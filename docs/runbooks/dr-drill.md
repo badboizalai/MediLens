@@ -137,9 +137,16 @@ B=<phi-or-assets-bucket> K=<synthetic/test/object-key>
 The source was never touched, so rollback = stop using the restored instance.
 1. If cutover was done: set the endpoint secret back to `$SRC`, force a new ECS deployment, confirm alarms are green.
 2. After the security observer approves, remove the drill instance (the only delete in this runbook,
-   targeting `$DST` only; check the identifier is not `$SRC` first): disable deletion protection on `$DST`
-   (`aws rds modify-db-instance --db-instance-identifier $DST --no-deletion-protection`), then
-   `aws rds delete-db-instance --db-instance-identifier $DST --skip-final-snapshot`.
+   targeting `$DST` only; check the identifier is not `$SRC` first). The drill instance was created with
+   `--deletion-protection`, so the order is fixed: disable deletion protection first, confirm it is off,
+   then delete.
+   ```
+   aws rds modify-db-instance --db-instance-identifier $DST --no-deletion-protection --apply-immediately
+   aws rds describe-db-instances --db-instance-identifier $DST --query 'DBInstances[0].DeletionProtection' --output text   # expect False
+   aws rds delete-db-instance --db-instance-identifier $DST --skip-final-snapshot
+   ```
+   Do not run `delete-db-instance` while the describe still returns `True`: RDS rejects the delete.
+   Record the modify and delete CloudTrail event ids in the evidence list.
 3. Remove any scratch objects under the synthetic test key.
 
 ## Evidence to collect (attach to `docs/operations/dr-drill-N.md`)

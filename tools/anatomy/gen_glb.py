@@ -10,7 +10,9 @@ import math
 import struct
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[2] / "packages/anatomy-assets/glb"
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "packages/anatomy-assets/glb"
+TEMPLATES = ROOT / "packages/anatomy-assets/templates"
 
 
 def ellipsoid(c, r, seg):
@@ -199,9 +201,55 @@ HEART = {  # patient's right = -X
     "vena_cava_inferior": tb([(-0.35, 0.05, 0.1), (-0.35, -0.6, 0.0)], 0.07),
 }
 
+
+def scaled(fn, k):
+    def f(s):
+        v, t = fn(s)
+        return [(x * k[0], y * k[1], z * k[2]) for x, y, z in v], t
+
+    return f
+
+
+# per-template (x, y, z) scale of the same BODY shapes; child is smaller and rounder
+TEMPLATE_SCALE = {"male": (1, 1, 1), "female": (0.93, 0.94, 0.97), "child": (0.75, 0.55, 0.85)}
+
+# stylised glyphs, one per device_type (special-anatomy spec); origin-centred, ~5 cm
+DEVICES = {
+    "aux_device_pacemaker_icd": lambda s: merge(
+        [
+            ellipsoid((0, 0, 0), (0.03, 0.02, 0.008), s),
+            tube([(0.03, 0, 0), (0.06, -0.03, 0)], 0.003, 3),
+        ]
+    ),
+    "aux_device_stent": tb([(0, -0.03, 0), (0, 0.03, 0)], 0.01),
+    "aux_device_joint_replacement": lambda s: merge(
+        [
+            ellipsoid((0, 0.02, 0), (0.015, 0.015, 0.015), s),
+            tube([(0, 0.01, 0), (0, -0.04, 0)], 0.007, 3),
+        ]
+    ),
+    "aux_device_dental_implant": lambda s: merge(
+        [
+            ellipsoid((0, 0.02, 0), (0.008, 0.005, 0.008), s),
+            tube([(0, 0.015, 0), (0, -0.02, 0)], 0.005, 3),
+        ]
+    ),
+    "aux_device_plate_screw": lambda s: merge(
+        [
+            ellipsoid((0, 0, 0), (0.04, 0.006, 0.01), s),
+            tube([(-0.02, 0, 0), (-0.02, -0.03, 0)], 0.004, 3),
+        ]
+    ),
+    "aux_device_other_implant": ell((0, 0, 0), (0.02, 0.02, 0.02)),
+}
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for fname, shapes in (("body.glb", BODY), ("heart.glb", HEART)):
+    jobs = [(OUT / "body.glb", BODY), (OUT / "heart.glb", HEART), (OUT / "devices.glb", DEVICES)]
+    for tid, k in TEMPLATE_SCALE.items():
+        (TEMPLATES / tid).mkdir(parents=True, exist_ok=True)
+        jobs.append((TEMPLATES / tid / "body.glb", {n: scaled(f, k) for n, f in BODY.items()}))
+    for path, shapes in jobs:
         data = build(shapes)
-        (OUT / fname).write_bytes(data)
-        print(fname, len(data), "bytes")
+        path.write_bytes(data)
+        print(path.relative_to(ROOT), len(data), "bytes")

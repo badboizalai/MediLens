@@ -36,6 +36,11 @@ def names_in(gltf: dict) -> set[str]:
     return names
 
 
+def base_name(name: str) -> str:
+    """Strip `__lod1` and `__variant_<code>` so the base region_code can be matched."""
+    return name.split("__variant_")[0].removesuffix("__lod1").split("__variant_")[0]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("glb")
@@ -43,14 +48,14 @@ def main() -> int:
     ap.add_argument("--max-mb", type=float, default=5.0)
     ap.add_argument(
         "--allow-extra",
-        default="root,scene,armature,camera,light,skin_,muscle_,skeleton_,lymph_,vessel_",
+        default="aux_,root,scene,armature,camera,light,skin_,muscle_,skeleton_,lymph_,vessel_",
     )
     a = ap.parse_args()
 
     gltf = read_glb_json(a.glb)
     cfg = json.load(open(a.config, encoding="utf-8"))
     expected = {r.get("mesh_id") or r["region_code"] for r in cfg.get("regions", [])}
-    present = names_in(gltf)
+    present = {base_name(n) for n in names_in(gltf)}
     allowed_prefixes = tuple(p.strip().lower() for p in a.allow_extra.split(",") if p.strip())
 
     missing = sorted(expected - present)

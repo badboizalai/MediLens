@@ -462,5 +462,15 @@
       "deleteButton": "Delete my account",
       "deleting": "Deleting..."
     }
+  },
+  "ctViewer": {
+    "title": "CT slices (illustration)",
+    "disclaimer": "Illustration only — not a medical image reading.",
+    "loading": "Loading slices...",
+    "error": "The slices could not be loaded.",
+    "empty": "There are no slices to show.",
+    "slider": "Slice",
+    "sliceOf": "Slice {n} of {total}",
+    "canvasLabel": "Illustration, slice {n} of {total}. Use the up and down arrow keys to change slice."
   }
 }

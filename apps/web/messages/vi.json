@@ -462,5 +462,15 @@
       "deleteButton": "Xóa tài khoản của tôi",
       "deleting": "Đang xóa..."
     }
+  },
+  "ctViewer": {
+    "title": "Lát cắt CT (minh họa)",
+    "disclaimer": "Chỉ để minh họa — không phải kết quả đọc ảnh y khoa.",
+    "loading": "Đang tải các lát cắt...",
+    "error": "Không thể tải các lát cắt.",
+    "empty": "Không có lát cắt nào để hiển thị.",
+    "slider": "Lát cắt",
+    "sliceOf": "Lát {n} / {total}",
+    "canvasLabel": "Hình minh họa, lát {n} / {total}. Dùng phím mũi tên lên xuống để đổi lát cắt."
   }
 }

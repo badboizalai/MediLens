@@ -5,11 +5,13 @@ from io import BytesIO
 import pytest
 from medilens_worker.imaging.deid import (
     BASIC_PROFILE,
+    SAFE_KEEP,
     DeidRejected,
     Reason,
     StubOcr,
     check_burned_in,
     deidentify,
+    remap_uid,
 )
 from pydicom.datadict import keyword_dict
 from pydicom.dataset import Dataset, FileMetaDataset
@@ -177,3 +179,168 @@ def test_ocr_text_found_rejected():
             return "text_found"
 
     assert check_burned_in(study(1)[0], FoundText()) == ("reject", Reason.OCR_TEXT_FOUND)
+
+
+# Rows of PS3.15 Table E.1-1 missed by round 1 (PR #266 review); must stay listed.
+REVIEW_E11_ROWS = (
+    "ConsultingPhysicianName",
+    "PatientTelecomInformation",
+    "PatientInstitutionResidence",
+    "ClinicalTrialSponsorName",
+    "ClinicalTrialSubjectID",
+    "ScheduledProcedureStepDescription",
+    "PatientBirthDateInAlternativeCalendar",
+    "DateOfSecondaryCapture",
+    "DateOfLastCalibration",
+    "FrameAcquisitionDateTime",
+    "StartAcquisitionDateTime",
+    "RadiopharmaceuticalStartDateTime",
+    "ScheduledProcedureStepStartDate",
+    "DateTime",
+    "SourceFrameOfReferenceUID",
+    "StationAETitle",
+    "AcquisitionProtocolName",
+)
+FAKE_ID, FAKE_AE = "ZZFAKEID99", "ZZFAKEAE"
+
+
+def test_review_rows_of_table_e11_are_listed():
+    assert [kw for kw in REVIEW_E11_ROWS if kw not in BASIC_PROFILE] == []
+
+
+def attack_slice() -> tuple[Dataset, list[str]]:
+    """Reviewer's attack dataset: identifiers spread over listed, unlisted, nested and meta tags."""
+    ds = make_slice(generate_uid(), generate_uid(), generate_uid())
+    ds.file_meta.SourceApplicationEntityTitle = FAKE_AE
+    ds.PatientAge, ds.PatientWeight = "099Y", "70"
+    ds.AcquisitionDateTime = BIRTH + "101010"
+    ds.RequestAttributesSequence = Sequence([Dataset()])
+    ds.RequestAttributesSequence[0].ScheduledProcedureStepDescription = NAME
+    ds.ContentSequence = Sequence([Dataset()])
+    ds.ContentSequence[0].TextValue = NAME
+    ri = ds.ReferencedImageSequence[0]
+    ri.PatientName = NAME
+    ri.private_block(0x0011, "ZZVENDOR", create=True).add_new(0x01, "LO", NAME)
+    src_for = generate_uid()
+    for kw, value in {
+        "ConsultingPhysicianName": NAME,
+        "PatientTelecomInformation": NAME,
+        "PatientBirthDateInAlternativeCalendar": BIRTH,
+        "DateOfSecondaryCapture": BIRTH,
+        "FrameAcquisitionDateTime": BIRTH + "101010",
+        "DateOfLastCalibration": BIRTH,
+        "ScheduledProcedureStepStartDate": BIRTH,
+        "ScheduledProcedureStepDescription": NAME,
+        "PerformedProcedureStepID": FAKE_ID,
+        "StationAETitle": FAKE_AE,
+        "ClinicalTrialSponsorName": NAME,
+        "ClinicalTrialSubjectID": FAKE_ID,
+        "PatientInstitutionResidence": NAME,
+        "SourceFrameOfReferenceUID": src_for,
+        "StartAcquisitionDateTime": BIRTH + "101010",
+        "RadiopharmaceuticalStartDateTime": BIRTH + "101010",
+        "AcquisitionProtocolName": NAME,
+        "DateTime": BIRTH + "101010",
+        "ProcedureStepLabel": NAME,
+    }.items():
+        setattr(ds, kw, value)
+    uids = [
+        ds.StudyInstanceUID,
+        ds.SeriesInstanceUID,
+        ds.SOPInstanceUID,
+        ds.FrameOfReferenceUID,
+        ri.ReferencedSOPInstanceUID,
+        src_for,
+    ]
+    return ds, uids
+
+
+def test_attack_dataset_leaks_nothing_when_serialized():
+    src, uids = attack_slice()
+    out = deidentify(src, SALT, strict=False, env=ON)
+    raw = serialize(out)
+    for needle in (NAME, "Nguyen", BIRTH, "FAKE-001", FAKE_ID, FAKE_AE, *uids):
+        assert needle.encode() not in raw, needle
+    assert "SourceApplicationEntityTitle" not in out.file_meta
+    assert out.SourceFrameOfReferenceUID == remap_uid(uids[-1], SALT)
+
+
+def test_fail_closed_removes_unlisted_pn_da_tm_and_free_text():
+    ds = make_slice(generate_uid(), generate_uid())
+    ds.EvaluatorName, ds.ScheduledStudyStartDate = NAME, BIRTH  # PN, DA
+    ds.ScheduledStudyStartTime, ds.ProcedureStepLabel = "101010", NAME  # TM, LO
+    ds.DecayCorrectionDateTime = BIRTH + "101010"  # DT
+    ds.add_new(0x00400F10, "SH", NAME)  # public tag unknown to the dictionary
+    out = deidentify(ds, SALT, strict=False, env=ON)
+    for kw in (
+        "EvaluatorName",
+        "ScheduledStudyStartDate",
+        "ScheduledStudyStartTime",
+        "ProcedureStepLabel",
+        "DecayCorrectionDateTime",
+    ):
+        assert kw not in BASIC_PROFILE and kw not in SAFE_KEEP, kw  # really unlisted
+        assert kw not in out, kw
+    assert 0x00400F10 not in out  # public tag unknown to the dictionary
+
+
+def test_group_0010_keeps_only_zeroed_profile_attributes():
+    ds = make_slice(generate_uid(), generate_uid())
+    ds.PatientSpeciesDescription, ds.PatientAge, ds.PatientWeight = NAME, "099Y", "70"
+    out = deidentify(ds, SALT, strict=False, env=ON)
+    group10 = {e.keyword: e.value for e in out if e.tag.group == 0x0010}
+    assert set(group10) == {"PatientName", "PatientID", "PatientBirthDate", "PatientSex"}
+    assert not any(group10.values())
+
+
+def test_unlisted_uids_remapped_but_class_and_dicom_uids_kept():
+    ds = make_slice(generate_uid(), generate_uid(), generate_uid())
+    src = generate_uid()
+    ds.SOPInstanceUIDOfConcatenationSource = src  # UI, not in the table
+    out = deidentify(ds, SALT, strict=False, env=ON)
+    assert out.SOPInstanceUIDOfConcatenationSource == remap_uid(src, SALT)
+    assert out.SOPClassUID == CTImageStorage
+    assert out.ReferencedImageSequence[0].ReferencedSOPClassUID == CTImageStorage
+    assert out.DeidentificationMethodCodeSequence[0].CodeValue == "113100"
+
+
+def test_image_geometry_and_safe_attributes_kept():
+    ds = make_slice(generate_uid(), generate_uid())
+    ds.Rows = ds.Columns = 2
+    ds.PixelSpacing, ds.SliceThickness = [0.5, 0.5], "1.0"
+    ds.ImagePositionPatient, ds.ImageOrientationPatient = [0, 0, 0], [1, 0, 0, 0, 1, 0]
+    ds.BitsAllocated, ds.BitsStored, ds.HighBit, ds.PixelRepresentation = 16, 12, 11, 0
+    ds.PhotometricInterpretation, ds.SamplesPerPixel = "MONOCHROME2", 1
+    ds.RescaleSlope, ds.RescaleIntercept, ds.RescaleType = "1", "-1024", "HU"
+    ds.WindowCenter, ds.WindowWidth, ds.KVP, ds.BodyPartExamined = "40", "400", "120", "CHEST"
+    ds.Manufacturer, ds.ConvolutionKernel = "SyntheticVendor", "B30f"
+    ds.PixelData = b"\0" * 8
+    out = deidentify(ds, SALT, strict=False, env=ON)
+    for kw in (
+        "Modality",
+        "ImageType",
+        "Rows",
+        "PixelSpacing",
+        "SliceThickness",
+        "ImagePositionPatient",
+        "ImageOrientationPatient",
+        "BitsStored",
+        "PhotometricInterpretation",
+        "RescaleIntercept",
+        "RescaleType",
+        "WindowCenter",
+        "KVP",
+        "BodyPartExamined",
+        "Manufacturer",
+        "ConvolutionKernel",
+        "PixelData",
+    ):
+        assert out[kw].value == ds[kw].value, kw
+
+
+def test_media_storage_uid_remapped_without_sop_instance_uid():
+    ds = make_slice(generate_uid(), generate_uid())
+    original = ds.file_meta.MediaStorageSOPInstanceUID
+    del ds.SOPInstanceUID
+    out = deidentify(ds, SALT, strict=False, env=ON)
+    assert out.file_meta.MediaStorageSOPInstanceUID == remap_uid(original, SALT)

@@ -1,5 +1,8 @@
 """DICOM de-identification: PS3.15 Annex E Basic Application Level Confidentiality Profile.
 
+Fail closed: attributes the table does not list are removed (PN/DA/DT/TM/text VRs, group 0010)
+or remapped (UI) unless allow-listed in SAFE_KEEP.
+
 Options NOT used: Retain Safe Private, Retain UIDs, Retain Longitudinal Dates, Clean Pixel Data.
 Never log or put tag values into exceptions; only stable reason codes leave this module.
 """
@@ -14,6 +17,7 @@ from collections.abc import Mapping
 from enum import Enum
 from typing import Literal, Protocol
 
+from pydicom.dataelem import DataElement
 from pydicom.dataset import Dataset
 from pydicom.multival import MultiValue
 from pydicom.sequence import Sequence
@@ -28,6 +32,7 @@ BASIC_PROFILE: dict[str, str] = {
     "AcquisitionDate": "D",
     "AcquisitionDateTime": "D",
     "AcquisitionDeviceProcessingDescription": "D",
+    "AcquisitionProtocolName": "X",
     "AcquisitionTime": "D",
     "ActualHumanPerformersSequence": "X",
     "AdditionalPatientHistory": "X",
@@ -42,9 +47,18 @@ BASIC_PROFILE: dict[str, str] = {
     "AuthorObserverSequence": "X",
     "BranchOfService": "X",
     "CassetteID": "X",
+    "ClinicalTrialProtocolID": "D",
+    "ClinicalTrialProtocolName": "Z",
+    "ClinicalTrialSiteID": "D",
+    "ClinicalTrialSiteName": "Z",
+    "ClinicalTrialSponsorName": "D",
+    "ClinicalTrialSubjectID": "D",
+    "ClinicalTrialSubjectReadingID": "D",
     "CommentsOnThePerformedProcedureStep": "X",
     "ConcatenationUID": "U",
     "ConfidentialityConstraintOnPatientDataDescription": "X",
+    "ConsultingPhysicianIdentificationSequence": "X",
+    "ConsultingPhysicianName": "X",
     "ContentCreatorIdentificationCodeSequence": "X",
     "ContentCreatorName": "Z",
     "ContentDate": "D",
@@ -60,21 +74,28 @@ BASIC_PROFILE: dict[str, str] = {
     "CurveTime": "X",
     "CustodialOrganizationSequence": "X",
     "DataSetTrailingPadding": "X",
+    "Date": "X",
+    "DateOfLastCalibration": "X",
+    "DateOfSecondaryCapture": "X",
+    "DateTime": "X",
     "DerivationDescription": "X",
     "DetectorID": "X",
     "DeviceSerialNumber": "D",
     "DeviceUID": "U",
-    "DigitalSignatureUID": "X",
     "DigitalSignaturesSequence": "X",
+    "DigitalSignatureUID": "X",
     "DimensionOrganizationUID": "U",
     "DischargeDiagnosisDescription": "X",
     "DistributionAddress": "X",
     "DistributionName": "X",
     "DoseReferenceUID": "U",
+    "EndAcquisitionDateTime": "X",
     "EthnicGroup": "X",
+    "ExpectedCompletionDateTime": "X",
     "FailedSOPInstanceUIDList": "Z",
     "FiducialUID": "U",
     "FillerOrderNumberImagingServiceRequest": "Z",
+    "FrameAcquisitionDateTime": "X",
     "FrameComments": "X",
     "FrameOfReferenceUID": "U",
     "GantryID": "X",
@@ -87,13 +108,14 @@ BASIC_PROFILE: dict[str, str] = {
     "ImagePresentationComments": "X",
     "ImagingServiceRequestComments": "X",
     "Impressions": "X",
+    "InstanceCoercionDateTime": "X",
     "InstanceCreationDate": "D",
     "InstanceCreationTime": "D",
     "InstanceCreatorUID": "U",
     "InstitutionAddress": "X",
+    "InstitutionalDepartmentName": "X",
     "InstitutionCodeSequence": "Z",
     "InstitutionName": "D",
-    "InstitutionalDepartmentName": "X",
     "InsurancePlanIdentification": "X",
     "IntendedRecipientsOfResultsIdentificationSequence": "X",
     "InterpretationApproverSequence": "X",
@@ -104,6 +126,7 @@ BASIC_PROFILE: dict[str, str] = {
     "InterpretationText": "X",
     "InterpretationTranscriber": "X",
     "IrradiationEventUID": "U",
+    "IssuerOfAccessionNumberSequence": "X",
     "IssuerOfAdmissionID": "X",
     "IssuerOfPatientID": "X",
     "IssuerOfServiceEpisodeID": "X",
@@ -135,11 +158,15 @@ BASIC_PROFILE: dict[str, str] = {
     "ParticipantSequence": "X",
     "PatientAddress": "X",
     "PatientAge": "X",
+    "PatientAlternativeCalendar": "X",
     "PatientBirthDate": "Z",
+    "PatientBirthDateInAlternativeCalendar": "X",
     "PatientBirthName": "X",
     "PatientBirthTime": "X",
     "PatientComments": "X",
+    "PatientDeathDateInAlternativeCalendar": "X",
     "PatientID": "Z",
+    "PatientInstitutionResidence": "X",
     "PatientInsurancePlanCodeSequence": "X",
     "PatientMotherBirthName": "X",
     "PatientName": "Z",
@@ -149,6 +176,7 @@ BASIC_PROFILE: dict[str, str] = {
     "PatientSexNeutered": "Z",
     "PatientSize": "X",
     "PatientState": "X",
+    "PatientTelecomInformation": "X",
     "PatientTelephoneNumbers": "X",
     "PatientTransportArrangements": "X",
     "PatientWeight": "X",
@@ -166,6 +194,7 @@ BASIC_PROFILE: dict[str, str] = {
     "PerformingPhysicianIdentificationSequence": "X",
     "PerformingPhysicianName": "X",
     "PersonAddress": "X",
+    "PersonIdentificationCodeSequence": "D",
     "PersonName": "D",
     "PersonTelephoneNumbers": "X",
     "PhysicianApprovingInterpretation": "X",
@@ -173,10 +202,14 @@ BASIC_PROFILE: dict[str, str] = {
     "PhysiciansOfRecordIdentificationSequence": "X",
     "PhysiciansReadingStudyIdentificationSequence": "X",
     "PlacerOrderNumberImagingServiceRequest": "Z",
-    "PreMedication": "X",
     "PregnancyStatus": "X",
+    "PreMedication": "X",
     "PresentationDisplayCollectionUID": "U",
     "ProtocolName": "D",
+    "RadiopharmaceuticalStartDateTime": "X",
+    "RadiopharmaceuticalStartTime": "X",
+    "RadiopharmaceuticalStopDateTime": "X",
+    "RadiopharmaceuticalStopTime": "X",
     "ReasonForStudy": "X",
     "ReasonForTheImagingServiceRequest": "X",
     "ReferencedDigitalSignatureSequence": "X",
@@ -212,6 +245,17 @@ BASIC_PROFILE: dict[str, str] = {
     "ScheduledPatientInstitutionResidence": "X",
     "ScheduledPerformingPhysicianIdentificationSequence": "X",
     "ScheduledPerformingPhysicianName": "X",
+    "ScheduledProcedureStepDescription": "X",
+    "ScheduledProcedureStepEndDate": "X",
+    "ScheduledProcedureStepEndTime": "X",
+    "ScheduledProcedureStepID": "X",
+    "ScheduledProcedureStepLocation": "X",
+    "ScheduledProcedureStepStartDate": "X",
+    "ScheduledProcedureStepStartTime": "X",
+    "ScheduledStationAETitle": "X",
+    "ScheduledStationGeographicLocationCodeSequence": "X",
+    "ScheduledStationName": "X",
+    "ScheduledStationNameCodeSequence": "X",
     "SeriesDate": "D",
     "SeriesDescription": "X",
     "SeriesInstanceUID": "U",
@@ -219,8 +263,11 @@ BASIC_PROFILE: dict[str, str] = {
     "ServiceEpisodeDescription": "X",
     "ServiceEpisodeID": "X",
     "SOPInstanceUID": "U",
+    "SourceFrameOfReferenceUID": "U",
     "SpecialNeeds": "X",
     "SpecimenUID": "U",
+    "StartAcquisitionDateTime": "X",
+    "StationAETitle": "X",
     "StationName": "D",
     "StorageMediaFileSetUID": "U",
     "StudyComments": "X",
@@ -236,6 +283,9 @@ BASIC_PROFILE: dict[str, str] = {
     "TemplateExtensionOrganizationUID": "U",
     "TextComments": "X",
     "TextString": "X",
+    "Time": "X",
+    "TimeOfLastCalibration": "X",
+    "TimeOfSecondaryCapture": "X",
     "TimezoneOffsetFromUTC": "X",
     "TopicAuthor": "X",
     "TopicKeywords": "X",
@@ -248,6 +298,40 @@ BASIC_PROFILE: dict[str, str] = {
     "VerifyingOrganization": "X",
     "VisitComments": "X",
 }
+
+# Fail closed for anything the table does not list: these VRs can carry names, dates or free text.
+_IDENTIFYING_VRS = {"PN", "DA", "DT", "TM", "AE", "SH", "LO", "LT", "ST", "UT", "UC", "UR", "UN"}
+# Unlisted attributes with an identifying VR that are kept because the viewer/pipeline needs them.
+SAFE_KEEP = frozenset(
+    {
+        "CodeMeaning",
+        "CodeValue",
+        "CodingSchemeDesignator",
+        "CodingSchemeVersion",
+        "ConvolutionKernel",
+        "FilterType",
+        "Manufacturer",
+        "ManufacturerModelName",
+        "RescaleType",
+        "SoftwareVersions",
+        "SpecificCharacterSet",
+        "WindowCenterWidthExplanation",
+    }
+)
+_PROFILE_PATIENT_GROUP = 0x0010  # only its Z rows survive (zero length)
+_DICOM_UID_ROOT = (
+    "1.2.840.10008."  # SOP classes, transfer syntaxes, DICOM coding UIDs: not identifying
+)
+_META_DROP = (
+    "SourceApplicationEntityTitle",
+    "SendingApplicationEntityTitle",
+    "ReceivingApplicationEntityTitle",
+    "SourcePresentationAddress",
+    "SendingPresentationAddress",
+    "ReceivingPresentationAddress",
+    "PrivateInformationCreatorUID",
+    "PrivateInformation",
+)
 
 _DUMMY = {
     "DA": "20000101",
@@ -336,8 +420,14 @@ def deidentify(
 
     out = copy.deepcopy(ds)
     _apply(out, salt)
-    if getattr(out, "file_meta", None) is not None and "SOPInstanceUID" in out:
-        out.file_meta.MediaStorageSOPInstanceUID = out.SOPInstanceUID
+    meta = getattr(out, "file_meta", None)
+    if meta is not None:
+        for kw in _META_DROP:
+            meta.pop(kw, None)
+        if "SOPInstanceUID" in out:
+            meta.MediaStorageSOPInstanceUID = out.SOPInstanceUID
+        elif meta.get("MediaStorageSOPInstanceUID"):
+            meta.MediaStorageSOPInstanceUID = remap_uid(str(meta.MediaStorageSOPInstanceUID), salt)
     out.PatientIdentityRemoved = "YES"
     out.DeidentificationMethod = "PS3.15 Basic Application Level Confidentiality Profile"
     code = Dataset()
@@ -352,7 +442,7 @@ def _apply(ds: Dataset, salt: bytes) -> None:
         if elem.tag.is_private or elem.tag.group & 0xFF00 in (0x5000, 0x6000):  # curves, overlays
             del ds[elem.tag]
             continue
-        action = BASIC_PROFILE.get(elem.keyword, "K")
+        action = BASIC_PROFILE.get(elem.keyword) or _default_action(elem)
         if action == "X":
             del ds[elem.tag]
         elif action == "Z":
@@ -361,8 +451,21 @@ def _apply(ds: Dataset, salt: bytes) -> None:
             elem.value = Sequence() if elem.VR == "SQ" else _DUMMY.get(elem.VR, "ANONYMIZED")
         elif action == "U" and elem.value:
             vals = elem.value if isinstance(elem.value, MultiValue) else [elem.value]
-            new = [remap_uid(str(v), salt) for v in vals]
+            new = [
+                v if str(v).startswith(_DICOM_UID_ROOT) else remap_uid(str(v), salt) for v in vals
+            ]
             elem.value = new if len(new) > 1 else new[0]
         elif elem.VR == "SQ":  # K: keep, but clean nested items (U* references etc.)
             for item in elem.value:
                 _apply(item, salt)
+
+
+def _default_action(elem: DataElement) -> str:
+    """Fail closed for attributes Table E.1-1 does not list (incl. future editions)."""
+    if elem.tag.group == _PROFILE_PATIENT_GROUP:
+        return "X"
+    if elem.VR == "UI":
+        return "U"
+    if elem.VR in _IDENTIFYING_VRS and elem.keyword not in SAFE_KEEP:
+        return "X"
+    return "K"

@@ -51,7 +51,7 @@ Counts: PASS 0, UNVERIFIED 7 (S1 x2, S4 TCIA, TotalSegmentator data, weights, MS
 3. Provider terms read and recorded as register rows (S5); distillation allowed only if both the provider row and C3 allow it.
 4. REG ruling on share-alike for weights and meshes (finding 4).
 5. Per-collection register rows and verified licences for any public CT set chosen for training; `license_register_check.py` passes with no `unclear` on the chosen rows.
-6. For the actual training set: Dataset Card, checksum manifest and an immutable (frozen, never edited) dataset version; de-identification sample checked (`ml/donation/sample_check.py` exits 0 and a human reviews the seeded sample); enough coverage per group (`sample_size.py` per stratum, counts recorded in the Dataset Card); kappa >= 0.8 for any human labels; `leakage_check.py` against both goldens.
+6. For the actual training set: Dataset Card, checksum manifest and an immutable (frozen, never edited) dataset version; de-identification sample checked (`ml/donation/sample_check.py` exits 0 and a human reviews the seeded sample); enough coverage per group (`sample_size.py` per stratum, counts recorded in the Dataset Card); kappa >= 0.8 for any human labels; `leakage_check.py` against every `ml/eval/golden-*` set.
 7. Human sign-off in section 6.
 
 ## 5. Re-run commands

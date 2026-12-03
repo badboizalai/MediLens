@@ -486,26 +486,26 @@ RUN6: COMPLETE
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | R7-F1 | BYPASSRLS guard for knowledge ingest, api-events consumer, worker DB clients | backend+security | opus | apps/api knowledge + events consumer entrypoints, apps/worker storage/postgres.py | — | in-progress | | | |
 | R7-F2 | Audit: UNIQUE seq index (0013) + daily head anchor in S3 Object Lock + guard on integrity job | backend+security | opus | apps/api audit module, migration 0013, infra/terraform/modules/storage (audit-anchor bucket), docs/runbooks/audit-integrity.md | — | in-progress | | | |
-| R7-F3 | a11y route /settings/privacy + per-page titles | frontend | sonnet | apps/web | — | in-progress | | | |
-| R7-F4 | HZ-019 control text (consent-required 403 implemented) + CSC row | clinical-safety | opus | safety/hazard-log.csv, safety/CSC.md, safety/hazard-log-v1-notes.md | — | in-progress | | | |
-| R7-F5 | Prod burn-rate alarms + green-TG unhealthy alarm (Terraform, no apply) | sre | sonnet | infra/terraform/modules/observability, infra/terraform/envs/prod/observability*.tf, docs/runbooks/ | — | in-progress | | | |
+| R7-F3 | a11y route /settings/privacy + per-page titles | frontend | sonnet | apps/web | — | **merged** | fix/R7-F3-a11y-privacy-titles | #194 | 1 |
+| R7-F4 | HZ-019 control text (consent-required 403 implemented) + CSC row | clinical-safety | opus | safety/hazard-log.csv, safety/CSC.md, safety/hazard-log-v1-notes.md | — | **merged** | docs/R7-F4-hz019-controls | #193 | 1 |
+| R7-F5 | Prod burn-rate alarms + green-TG unhealthy alarm (Terraform, no apply) | sre | sonnet | infra/terraform/modules/observability, infra/terraform/envs/prod/observability*.tf, docs/runbooks/ | — | **merged** | feat/R7-F5-prod-burn-rate-alarms | #195 | 1 |
 | R7-F6 | DR runbook deletion-protection step + macros M4/M5 → Settings › Privacy | sre+support | haiku | docs/runbooks/dr-drill.md, tools/dr/, docs/support/macros.md | — | in-progress | | | |
 | R7-F7 | Release gate re-run with coverage + i18n evidence (RG-04/RG-21) | qc-release | sonnet | docs/qa/readiness-v1.md, docs/qa/release-gate-*.json | — | todo | | | |
-| S15-T141 | Beta plan, success criteria, participant consent (VI/EN) | product+regulatory | sonnet | docs/beta/, regulatory/legal/beta-participant-consent*.md | — | todo | | | |
-| S15-T142 | AppConfig feature flags, prod config, budget with 80% alert (Terraform, no apply) | cloud-devops | sonnet | infra/terraform/modules/appconfig, modules/budget, envs/prod/{appconfig,budget}.tf | — | todo | | | |
-| S15-T143 | Beta onboarding, feedback channel, safety-feedback triage template | support | sonnet | docs/support/beta-onboarding.md, docs/support/safety-feedback-triage.md | — | todo | | | |
-| S15-T144 | On-call schedule template + end-to-end alert test script (dry-run default) | sre | sonnet | docs/operations/oncall.md, tools/sre/ | — | todo | | | |
-| S15-T149 | Product dashboard SQL: activation, North Star, retention on metrics mart | data-eng | sonnet | data/marts/sql/03_product_dashboard.sql, data/marts tests, docs/data/dashboards/ | — | todo | | | |
-| S16-T151 | Launch checklist + small comms plan | product | haiku | docs/launch/ | — | todo | | | |
+| S15-T141 | Beta plan, success criteria, participant consent (VI/EN) | product+regulatory | sonnet | docs/beta/, regulatory/legal/beta-participant-consent*.md | — | ready-to-merge | docs/S15-T141-beta-plan | #198 | 1 |
+| S15-T142 | AppConfig feature flags, prod config, budget with 80% alert (Terraform, no apply) | cloud-devops | sonnet | infra/terraform/modules/appconfig, modules/budget, envs/prod/{appconfig,budget}.tf | — | ready-to-merge | feat/S15-T142-appconfig-budget | #199 | 1 |
+| S15-T143 | Beta onboarding, feedback channel, safety-feedback triage template | support | sonnet | docs/support/beta-onboarding.md, docs/support/safety-feedback-triage.md | — | **merged** | docs/S15-T143-beta-onboarding | #197 | 1 |
+| S15-T144 | On-call schedule template + end-to-end alert test script (dry-run default) | sre | sonnet | docs/operations/oncall.md, tools/sre/ | — | in-progress | | | |
+| S15-T149 | Product dashboard SQL: activation, North Star, retention on metrics mart | data-eng | sonnet | data/marts/sql/03_product_dashboard.sql, data/marts tests, docs/data/dashboards/ | — | in-progress | | | |
+| S16-T151 | Launch checklist + small comms plan | product | haiku | docs/launch/ | — | in-progress | | | |
 | S16-T152 | Prod smoke-test script + final regression record (local) | qa | sonnet | tests/smoke/, docs/qa/final-regression.md | — | todo | | | |
 | S16-T153 | Release notes v1.0 + landing-page copy (claims_lint pass) | technical-writer | haiku | docs/release-notes/v1.0*.md, docs/product/landing-copy*.md | — | todo | | | |
-| S16-T154 | Go/No-Go minutes template (undecided) | qc-release | haiku | docs/gates/go-no-go-v1.md | — | todo | | | |
-| S16-T155 | Canary rollout plan + 48 h watch runbook + hypercare daily triage runbook | sre+support | sonnet | docs/runbooks/canary-release-v1.md, docs/runbooks/launch-watch-48h.md, docs/support/hypercare-triage.md | — | todo | | | |
+| S16-T154 | Go/No-Go minutes template (undecided) | qc-release | haiku | docs/gates/go-no-go-v1.md | — | in-progress | | | |
+| S16-T155 | Canary rollout plan + 48 h watch runbook + hypercare daily triage runbook | sre+support | sonnet | docs/runbooks/canary-release-v1.md, docs/runbooks/launch-watch-48h.md, docs/support/hypercare-triage.md | — | in-progress | | | |
 | S16-T160 | G4 evidence pack (NOT READY) | qc-release | opus | docs/gates/G4.md | S15/S16 kits | todo | | | |
 | S17-T161 | RICE backlog v1.5 (rice_score.py) | product | haiku | docs/product/v1.5-backlog.md | — | todo | | | |
-| S17-T162 | Text-layer PDF importer, skips OCR (BR-045) | backend+ai | opus | apps/worker/src/medilens_worker/importers/{__init__,pdf_text}.py, worker tests, worker pyproject/uv.lock | — | in-progress | | | |
-| S17-T163 | DOCX importer; reject macros, OLE/ActiveX, external rels, zip bombs | backend+security | opus | apps/worker/src/medilens_worker/importers/{__init__,docx}.py, worker tests | — | in-progress | | | |
-| S17-T164 | FHIR R4 Bundle importer (Condition/Observation/Procedure, no LLM) | clinical-informaticist | opus | apps/worker/src/medilens_worker/importers/{__init__,fhir}.py, worker tests | — | todo | | | |
+| S17-T162 | Text-layer PDF importer, skips OCR (BR-045) | backend+ai | opus | apps/worker/src/medilens_worker/importers/{__init__,pdf_text}.py, worker tests, worker pyproject/uv.lock | — | ready-to-merge | feat/S17-T162-pdf-text-import | #200 | 1 |
+| S17-T163 | DOCX importer; reject macros, OLE/ActiveX, external rels, zip bombs | backend+security | opus | apps/worker/src/medilens_worker/importers/{__init__,docx}.py, worker tests | — | **merged** | feat/S17-T163-docx-import | #196 | 1 |
+| S17-T164 | FHIR R4 Bundle importer (Condition/Observation/Procedure, no LLM) | clinical-informaticist | opus | apps/worker/src/medilens_worker/importers/{__init__,fhir}.py, worker tests | — | in-progress | | | |
 | S17-T165 | Wire importers into intake/pipeline + API content types + malicious-file tests | backend+qa | opus | apps/worker pipeline/intake, apps/api document upload validation, tests/import | T162–T164 | todo | | | |
 | S17-T166 | Source-conflict merge record > image_derived > patient_reported + warning (BR-044) | backend+ai | opus | apps/api clinical module | — | todo | | | |
 | S17-T167 | AI cost dashboard: USD/doc, cache hit, escalation rate, daily budget alarm | mlops | sonnet | data/marts/sql/04_ai_cost.sql, infra/terraform/modules/observability/ai_cost*.tf, docs/mlops/ | R7-F5 | todo | | | |
@@ -524,6 +524,9 @@ RUN6: COMPLETE
 
 ## Run 7 batches
 - **Batch 1** (08:35, 6 GB free): R7-F1 (opus), R7-F2 (opus), R7-F3 (sonnet), R7-F4 (opus), R7-F5 (sonnet), R7-F6 (haiku), S17-T162 (opus), S17-T163 (opus).
+- **Batch 2** (~09:00): S15-T141, S15-T142, S15-T143 (sonnet), S17-T164 (opus).
+- **Batch 3** (~09:20, 4 GB free): S15-T144, S15-T149, S16-T155 (sonnet), S16-T151+T154 (haiku, one PR).
 
 ## Run 7 decisions
 - Reviews are run by Opus reviewer agents (one per PR, B4 checklist, posted as gh reviews) to keep orchestrator context lean; Opus orchestrator merges.
+- #199: apps do not read AppConfig yet (reader + IAM follow-up); budget alerts go to email until the alarms topic CMK allows budgets.amazonaws.com. #195: expose green TG ARN as alb output later; add ELB 5xx to burn rate with latency tier. #200: T165 decides pdf_malformed → OCR fallback; extraction runs under job timeout. #197: CSO confirms S1/S2 definitions for safety reports.

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """QA for a donation dataset version (S18-T176): seeded sample for manual review + residual-PHI scan.
 
-The scan uses its own patterns (not the redactor's), so it is an independent second check.
+The scan uses its own patterns, not the AI-gateway redactor's, so it is a second check on the redactor.
+build_version.py imports PATTERNS and DATE_PATTERNS from here, so builder and scan never drift apart.
 It reports record index and label only, never the matched text. Exit 1 on any hit.
 
 Usage: sample_check.py --in v.jsonl --seed 42 [--n 20] [--names names.txt] [--sample-out s.jsonl]
@@ -15,11 +16,20 @@ import re
 import sys
 from pathlib import Path
 
-_PATTERNS = [
+# Group 1 of each date pattern is the year: the builder keeps it, the scan flags the whole date.
+DATE_PATTERNS = [
+    re.compile(r"(?<!\d)(\d{4})[/.-]\d{1,2}[/.-]\d{1,2}(?!\d)"),  # 2024-03-12, 2024/03/12
+    re.compile(r"(?<!\d)\d{1,2}[/.-]\d{1,2}[/.-](\d{4}|\d{2})(?!\d)"),  # 12/03/2024, 12.3.24
+    re.compile(
+        r"(?i)\bngày\s+\d{1,2}\s+tháng\s+\d{1,2}\s+năm\s+(\d{4})\b"
+    ),  # ngày 12 tháng 3 năm 2024
+]
+PHONE = re.compile(r"(?<!\d)(?:\+?84|0)(?:[\s.-]?\d){8,10}(?!\d)")
+PATTERNS = [
     ("EMAIL", re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")),
     ("ID", re.compile(r"(?<!\d)(?:\d{12}|\d{9})(?!\d)|\b[A-Z]{2}\d{13}\b")),
-    ("PHONE", re.compile(r"(?<!\d)(?:\+?84|0)(?:[\s.-]?\d){8,10}(?!\d)")),
-    ("DATE", re.compile(r"(?<!\d)\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}(?!\d)")),
+    ("PHONE", PHONE),
+    *(("DATE", pat) for pat in DATE_PATTERNS),
 ]
 _SKIP = {"pid", "rid"}  # HMAC hex digests: digit runs would be false hits
 
@@ -33,7 +43,7 @@ def scan(rows: list[dict], names: list[str]) -> list[tuple[int, str]]:
     folded = [n.casefold() for n in names if n.strip()]
     for i, row in enumerate(rows):
         text = " ".join(str(v) for k, v in row.items() if k not in _SKIP and v is not None)
-        labels = {label for label, pat in _PATTERNS if pat.search(text)}
+        labels = {label for label, pat in PATTERNS if pat.search(text)}
         if any(n in text.casefold() for n in folded):
             labels.add("NAME")
         hits += [(i, label) for label in sorted(labels)]

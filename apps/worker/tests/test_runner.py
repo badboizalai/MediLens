@@ -25,7 +25,7 @@ def env():
 def test_guard_allows_and_rejects():
     assert guard_transition(DocStatus.UPLOADED, DocStatus.VALIDATED) == DocStatus.VALIDATED
     with pytest.raises(InvalidTransition):
-        guard_transition(DocStatus.UPLOADED, DocStatus.EXTRACTED)
+        guard_transition(DocStatus.UPLOADED, DocStatus.NEEDS_REVIEW)
     with pytest.raises(InvalidTransition):
         guard_transition(DocStatus.FAILED, DocStatus.VALIDATED)
 

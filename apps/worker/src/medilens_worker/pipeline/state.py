@@ -34,7 +34,10 @@ def next_status(current: DocStatus) -> DocStatus | None:
 
 
 ALLOWED: dict[DocStatus, frozenset[DocStatus]] = {
-    DocStatus.UPLOADED: frozenset({DocStatus.VALIDATED, DocStatus.FAILED}),
+    # digital imports (BR-045) skip OCR: text -> OCR_DONE, FHIR -> EXTRACTED
+    DocStatus.UPLOADED: frozenset(
+        {DocStatus.VALIDATED, DocStatus.OCR_DONE, DocStatus.EXTRACTED, DocStatus.FAILED}
+    ),
     DocStatus.NEEDS_RETAKE: frozenset({DocStatus.UPLOADED}),  # user re-uploads (API)
     DocStatus.VALIDATED: frozenset(
         {DocStatus.PREPROCESSED, DocStatus.NEEDS_RETAKE, DocStatus.FAILED}

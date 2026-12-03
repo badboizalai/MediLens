@@ -38,7 +38,7 @@ def names_in(gltf: dict) -> set[str]:
 
 def base_name(name: str) -> str:
     """Strip `__lod1` and `__variant_<code>` so the base region_code can be matched."""
-    return name.split("__variant_")[0].removesuffix("__lod1").split("__variant_")[0]
+    return name.split("__variant_")[0].removesuffix("__lod1")
 
 
 def main() -> int:

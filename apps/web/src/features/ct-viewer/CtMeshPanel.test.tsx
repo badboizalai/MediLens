@@ -1,20 +1,26 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { useEffect } from 'react';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { BoxGeometry, Group, Mesh } from 'three';
 import { axe } from 'vitest-axe';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import en from '../../../messages/en.json';
 import vi_ from '../../../messages/vi.json';
-import { KNOWN } from '../viewer/core/BodyMap2D';
 import { hideUnknown } from '../viewer/core3d/logic';
+import { KNOWN_REGIONS as KNOWN } from './regions';
 import { CtMeshPanel, type CtMeshSource } from './CtMeshPanel';
 
+const rotate = vi.fn();
 // WebGL is unavailable in jsdom; the mock reports one unmapped mesh like Scene3D would.
 vi.mock('../viewer/core3d/Scene3D', () => ({
-  default: function Scene({ alt }: { alt: { url: string; onUnknown: (n: string[]) => void } }) {
-    useEffect(() => alt.onUnknown(['mystery_part']), []); // eslint-disable-line react-hooks/exhaustive-deps
+  default: function Scene({ alt, cameraRef }: { alt: { url: string; onUnknown: (n: string[]) => void }; cameraRef: { current: unknown } }) {
+    useEffect(() => {
+      cameraRef.current = { rotate, zoom: vi.fn(), reset: vi.fn() };
+      if (alt.url !== '/clean.glb') alt.onUnknown(['mystery_part']);
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
     return <div data-testid="scene" data-url={alt.url} />;
   },
 }));
@@ -29,6 +35,7 @@ const view = (source?: CtMeshSource, locale: 'en' | 'vi' = 'en') =>
 
 afterEach(() => {
   cleanup();
+  rotate.mockClear();
   vi.unstubAllEnvs();
 });
 
@@ -71,6 +78,30 @@ describe('CtMeshPanel', () => {
       expect(warn).not.toHaveBeenCalled();
     });
 
+    it('clears the unmatched-parts message when switching to a clean study', async () => {
+      vi.stubEnv('NEXT_PUBLIC_CT_VIEWER_ENABLED', 'true');
+      const ui = (source: CtMeshSource) => (
+        <NextIntlClientProvider locale="en" messages={en}>
+          <CtMeshPanel source={source} />
+        </NextIntlClientProvider>
+      );
+      const { rerender } = render(ui(src));
+      expect(await screen.findByText(/could not be matched/)).toBeInTheDocument();
+      rerender(ui({ ...src, studyId: 'STUDY-B', url: '/clean.glb' }));
+      await screen.findByText('Study STUDY-B, 2026-01-02');
+      expect(screen.queryByText(/could not be matched/)).toBeNull();
+    });
+
+    it('rotates without dragging: buttons and arrow keys (WCAG 2.5.7)', async () => {
+      vi.stubEnv('NEXT_PUBLIC_CT_VIEWER_ENABLED', 'true');
+      view(src);
+      await screen.findByTestId('scene');
+      fireEvent.click(screen.getByRole('button', { name: 'Rotate left' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Rotate right' }));
+      fireEvent.keyDown(screen.getByRole('region'), { key: 'ArrowRight' });
+      expect(rotate.mock.calls).toEqual([[-1], [1], [1]]);
+    });
+
     it('has no axe violations', async () => {
       vi.stubEnv('NEXT_PUBLIC_CT_VIEWER_ENABLED', 'true');
       const { container } = view(src);
@@ -92,5 +123,22 @@ describe('hideUnknown', () => {
     expect(hideUnknown(g, KNOWN)).toEqual(['mystery_part']);
     expect(a.visible).toBe(true);
     expect(b.visible).toBe(false);
+  });
+});
+
+describe('KNOWN_REGIONS', () => {
+  const yaml = readFileSync(resolve(process.cwd(), '../../data/terminology/region-tree.v1.yaml'), 'utf8');
+  const codes = [...yaml.matchAll(/^- region_code: (\S+)/gm)].map((m) => m[1]!).filter((c) => !c.startsWith('tooth_'));
+
+  it('equals the non-tooth region_codes of the region tree, both ways', () => {
+    expect([...KNOWN].sort()).toEqual([...codes].sort());
+  });
+
+  it('keeps 3D-only regions such as lung_r_upper visible', () => {
+    const g = new Group();
+    const m = Object.assign(new Mesh(new BoxGeometry()), { name: 'lung_r_upper' });
+    g.add(m);
+    expect(hideUnknown(g, KNOWN)).toEqual([]);
+    expect(m.visible).toBe(true);
   });
 });

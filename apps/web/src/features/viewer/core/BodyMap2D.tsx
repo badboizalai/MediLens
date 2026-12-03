@@ -26,7 +26,7 @@ export type BodyMap2DProps = {
 
 // Higher wins when one region has several findings, so the map never understates what was noted.
 const RANK: Record<Kind, number> = { reported: -1, reference: 0, monitor: 1, mild: 2, moderate: 3, severe: 4, spread: 5 };
-export const KNOWN = new Set([...BODY.front.regions, ...BODY.back.regions].map((r) => r.id));
+const KNOWN = new Set([...BODY.front.regions, ...BODY.back.regions].map((r) => r.id));
 // Non-colour cue (WCAG 1.4.1): findings get a heavier outline, spread/reference a dashed one.
 const dash = (s: Kind) => (s === 'spread' ? '6 3' : s === 'reference' ? '2 2' : undefined);
 

@@ -1,7 +1,7 @@
 """DICOM de-identification: PS3.15 Annex E Basic Application Level Confidentiality Profile.
 
 Fail closed: attributes the table does not list are removed (PN/DA/DT/TM/text VRs, group 0010)
-or remapped (UI) unless allow-listed in SAFE_KEEP.
+or remapped (UI) unless allow-listed in SAFE_KEEP; tags without a dictionary keyword are removed.
 
 Options NOT used: Retain Safe Private, Retain UIDs, Retain Longitudinal Dates, Clean Pixel Data.
 Never log or put tag values into exceptions; only stable reason codes leave this module.
@@ -88,6 +88,7 @@ BASIC_PROFILE: dict[str, str] = {
     "DischargeDiagnosisDescription": "X",
     "DistributionAddress": "X",
     "DistributionName": "X",
+    "EncryptedAttributesSequence": "X",
     "DoseReferenceUID": "U",
     "EndAcquisitionDateTime": "X",
     "EthnicGroup": "X",
@@ -133,6 +134,7 @@ BASIC_PROFILE: dict[str, str] = {
     "LargePaletteColorLookupTableUID": "U",
     "LastMenstrualDate": "X",
     "MAC": "X",
+    "MACParametersSequence": "X",
     "MedicalAlerts": "X",
     "MedicalRecordLocator": "X",
     "MilitaryRank": "X",
@@ -462,7 +464,7 @@ def _apply(ds: Dataset, salt: bytes) -> None:
 
 def _default_action(elem: DataElement) -> str:
     """Fail closed for attributes Table E.1-1 does not list (incl. future editions)."""
-    if elem.tag.group == _PROFILE_PATIENT_GROUP:
+    if elem.tag.group == _PROFILE_PATIENT_GROUP or not elem.keyword:  # unknown tags: any VR
         return "X"
     if elem.VR == "UI":
         return "U"

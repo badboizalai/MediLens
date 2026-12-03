@@ -344,3 +344,29 @@ def test_media_storage_uid_remapped_without_sop_instance_uid():
     del ds.SOPInstanceUID
     out = deidentify(ds, SALT, strict=False, env=ON)
     assert out.file_meta.MediaStorageSOPInstanceUID == remap_uid(original, SALT)
+
+
+def test_unknown_even_group_binary_tag_removed():
+    ds = make_slice(generate_uid(), generate_uid())
+    ds.add_new(0x00400F12, "OB", NAME.encode())  # public, no keyword, binary VR
+    ds.add_new(0x00400F14, "US", 7)  # public, no keyword, numeric VR
+    out = deidentify(ds, SALT, strict=False, env=ON)
+    assert 0x00400F12 not in out and 0x00400F14 not in out
+    assert NAME.encode() not in serialize(out)
+
+
+def test_encrypted_mac_and_attribute_history_sequences_removed():
+    ds = make_slice(generate_uid(), generate_uid())
+    kws = (
+        "EncryptedAttributesSequence",
+        "MACParametersSequence",
+        "OriginalAttributesSequence",
+        "ModifiedAttributesSequence",
+    )
+    for kw in kws:
+        assert BASIC_PROFILE[kw] == "X", kw
+        setattr(ds, kw, Sequence([Dataset()]))
+    ds.OriginalAttributesSequence[0].ModifyingSystem = NAME
+    out = deidentify(ds, SALT, strict=False, env=ON)
+    for kw in kws:
+        assert kw not in out, kw

@@ -250,3 +250,23 @@ def test_regions_mapped_and_unmapped_flagged():
     assert flags == [{"path": "$.metastases[0].region", "reason": "region_unmapped"}]
     t = {"teeth": [{"fdi": {"value": "36"}, "condition": "caries"}]}
     assert map_regions(t, "dental") == [] and t["teeth"][0]["region"]["region_code"] == "tooth_36"
+
+
+@pytest.mark.parametrize(
+    "unit,site,code",
+    [
+        ("respiratory", "right lower lobe", "lung_r_lower"),
+        ("respiratory", "thùy dưới phổi phải", "lung_r_lower"),
+        ("kidney_urology", "left kidney", "kidney_l"),
+        ("kidney_urology", "thận trái", "kidney_l"),
+        ("kidney_urology", "???", None),
+        ("respiratory", "left middle lobe", None),
+    ],
+)
+def test_regions_respiratory_kidney(unit, site, code):
+    from medilens_worker.extraction.service import map_regions
+
+    r = {"diagnoses": [{"text": {"value": "x"}, "site": {"value": site}}]}
+    flags = map_regions(r, unit)
+    assert r["diagnoses"][0]["region"]["region_code"] == code
+    assert bool(flags) == (code is None)

@@ -6,7 +6,7 @@ from pathlib import Path
 
 PROMPT_VERSION = "extract-v2"
 V1 = "extract-v1"  # kept for comparison: no line ids, no few-shots
-UNITS = ("dental", "cardiology", "oncology")
+UNITS = ("dental", "cardiology", "oncology", "respiratory", "kidney_urology")
 
 
 def _repo_root() -> Path:

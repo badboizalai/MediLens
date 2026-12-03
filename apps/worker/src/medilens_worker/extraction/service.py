@@ -210,7 +210,7 @@ def _locations(result: dict, unit: str):
     if unit == "dental":
         for i, t in enumerate(result.get("teeth", [])):
             yield f"$.teeth[{i}]", t, t.get("fdi")
-    elif unit == "cardiology":
+    elif unit in ("cardiology", "respiratory", "kidney_urology"):
         for i, d in enumerate(result.get("diagnoses", [])):
             yield f"$.diagnoses[{i}]", d, d.get("site")
     elif unit == "oncology":

@@ -1,0 +1,22 @@
+{
+  "counts": {
+    "kidney_urology": 200,
+    "lang=en": 120,
+    "lang=vi": 280,
+    "layout=imaging_report": 134,
+    "layout=lab_result": 132,
+    "layout=outpatient_form": 134,
+    "noise=clean": 200,
+    "noise=heavy": 60,
+    "noise=light": 140,
+    "respiratory": 200
+  },
+  "docs": 400,
+  "name": "golden-v3",
+  "seed": 20261203,
+  "sha256": {
+    "docs.jsonl": "79e7befc39af11a35e023521bb70d70a89b240002e4842279d6156b930ff711e",
+    "gold.jsonl": "eeeb143200082d5d2028c8e88b2d982c79a89a332784c695ad85d1b59c5dbfff"
+  },
+  "version": "3.0.0"
+}

@@ -156,3 +156,27 @@ def test_128_cubed_smoke_time():
     glb = mask_to_glb({"organ_sphere": [vol]}, (1.0, 1.0, 1.0))
     assert time.perf_counter() - t0 < SMOKE_128_MAX_S
     assert len(glb) <= MAX_GLB_BYTES
+
+
+def test_path_input_leaks_no_filename_or_dir(tmp_path):
+    """C-51: the only way an identifier can reach mask_to_glb is a .npy path."""
+    f = tmp_path / "1.2.840.99999.7.npy"
+    np.save(f, sphere())
+    glb = mask_to_glb({"organ_sphere": [f]}, SPACING)
+    for needle in (b"1.2.840", b"99999", b".npy", str(tmp_path).encode(), b"/tmp"):
+        assert needle not in glb
+
+
+def test_decimation_respects_budget(tmp_path):
+    # Not asserted watertight: vertex clustering leaves ~2% non-manifold edges, fine for illustration.
+    budget = 500
+    glb = mask_to_glb({"organ_sphere": [sphere()]}, SPACING, max_tris=budget)
+    p = tmp_path / "m.glb"
+    p.write_bytes(glb)
+    r = subprocess.run([sys.executable, str(BUDGET_SCRIPT), str(p)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout
+    ((v, f),) = parse(glb)[1].values()
+    assert 0 < len(f) <= budget
+    t = v[f]
+    area = np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1) / 2
+    assert (area < DEGENERATE_AREA_M2).mean() <= MAX_DEGENERATE_RATIO

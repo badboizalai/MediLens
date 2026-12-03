@@ -102,3 +102,18 @@ def test_icd_path_loads_nothing_even_if_gate_opens(tmp_path):
     reg.write_text("lic_id,source_name,decision\nLIC-002,x,approved\n", encoding="utf-8")
     with pytest.raises(NotImplementedError):
         to_icd10("viêm nha chu", register=reg)
+
+
+def test_respiratory_and_kidney_labs():
+    assert to_loinc("FEV1", unit="L").code == "20150-9"
+    assert to_loinc("FVC", unit="L").code == "19868-9"
+    assert to_loinc("FEV1/FVC", unit="%").code == "19926-5"
+    assert to_loinc("SpO2 94%").code == "59408-5"
+    assert to_loinc("eGFR", unit="mL/min/{1.73_m2}").code == "62238-1"
+    assert to_loinc("Creatinine", unit="umol/L").code == "14682-9"
+    assert to_loinc("Urea", unit="mmol/L").code == "22664-7"
+    assert to_loinc("Urea", unit="mg/dL").code == "3091-6"
+    assert to_loinc("BUN", unit="mg/dL").code == "3094-0"
+    assert to_loinc("uACR", unit="mg/g").code == "9318-7"
+    assert to_loinc("albumin niệu", unit="mg/L").code == "1754-1"
+    assert to_loinc("Urea") is None  # mass vs molar: unit required

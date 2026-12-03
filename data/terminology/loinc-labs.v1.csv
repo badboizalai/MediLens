@@ -35,3 +35,10 @@ loinc_num,long_common_name,ucum_unit,aliases
 2823-3,Potassium in serum or plasma,mmol/L,potassium|k|kali
 2951-2,Sodium in serum or plasma,mmol/L,sodium|na|natri
 62238-1,Glomerular filtration rate estimated,mL/min/{1.73_m2},egfr|gfr|estimated gfr|do loc cau than uoc tinh
+3091-6,Urea in serum or plasma (mass/volume),mg/dL,urea|ure|ure mau|serum urea|blood urea
+22664-7,Urea in serum or plasma (moles/volume),mmol/L,urea|ure|ure mau|serum urea|blood urea
+9318-7,Albumin/Creatinine in urine (mass ratio),mg/g,acr|uacr|albumin creatinine ratio|urine albumin creatinine ratio|albumin creatinine nieu
+1754-1,Albumin in urine (mass/volume),mg/L,urine albumin|albumin nieu|albumin urine|microalbumin nieu
+20150-9,Forced expiratory volume in 1 second (FEV1) by spirometry,L,fev1|forced expiratory volume 1 second|the tich tho ra gang suc giay dau
+19868-9,Forced vital capacity (FVC) by spirometry,L,fvc|forced vital capacity|dung tich song gang suc
+19926-5,FEV1/FVC by spirometry (volume fraction),%,fev1 fvc|fev1 fvc ratio|tiffeneau|chi so tiffeneau|ty le fev1 fvc

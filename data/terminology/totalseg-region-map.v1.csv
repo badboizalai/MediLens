@@ -1,7 +1,8 @@
 # TotalSegmentator v2 'total' task label -> MediLens region_code. ILLUSTRATIVE MESHES ONLY (BR-042): no measurement/volume fields.
 # Label names: verify against the installed TotalSegmentator version before use. Owner: medical-imaging-engineer; reviewer: clinical-informaticist.
+# Heart chambers/myocardium/pulmonary artery are NOT in the v2 total task (single heart label); they need the separate heartchambers_highres task (non-academic licence) - later option, gated by G1-D.
 totalseg_label,region_code,laterality,status,note
-spleen,spleen,midline,mapped,
+spleen,spleen,left,mapped,
 liver,liver,midline,mapped,
 stomach,stomach,midline,mapped,
 pancreas,pancreas,midline,mapped,
@@ -19,14 +20,9 @@ colon,colon,midline,mapped,
 urinary_bladder,bladder,midline,mapped,
 prostate,prostate,midline,mapped,
 brain,brain,midline,mapped,
+heart,heart,midline,mapped,whole-heart region
 aorta,aorta,midline,mapped,
 inferior_vena_cava,vena_cava_inferior,midline,mapped,
-pulmonary_artery,pulmonary_trunk,midline,mapped,closest existing code; verify
-heart_myocardium,heart,midline,mapped,whole-heart region
-heart_atrium_left,heart_la,midline,mapped,
-heart_atrium_right,heart_ra,midline,mapped,
-heart_ventricle_left,heart_lv,midline,mapped,
-heart_ventricle_right,heart_rv,midline,mapped,
 skull,bone_skull,midline,mapped,
 femur_left,bone_femur_l,left,mapped,
 femur_right,bone_femur_r,right,mapped,

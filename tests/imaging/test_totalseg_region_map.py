@@ -37,16 +37,23 @@ def test_status_and_mapped_has_code():
             assert r["note"], r  # unmapped rows must say why
 
 
-def test_region_codes_exist_and_laterality_consistent():
+def test_region_codes_exist_and_laterality_matches_tree():
     tree = _tree()
     for r in _rows():
         code = r["region_code"]
         if not code:
             continue
         assert code in tree, r
-        if code.endswith("_l"):
-            assert r["laterality"] == "left", r
-        elif code.endswith("_r"):
-            assert r["laterality"] == "right", r
+        want = tree[code]["laterality"]
+        if want in {"midline", "bilateral"}:
+            # sided labels (hip_left) may map onto a midline/bilateral region
+            assert r["laterality"] in {want, "left", "right"}, r
         else:
-            assert r["laterality"] in {"midline", "bilateral", "left", "right"}, r
+            assert r["laterality"] == want, r
+
+
+def test_total_task_has_no_heartchambers_labels():
+    # chambers belong to the separate heartchambers_highres task (non-academic licence, G1-D)
+    labels = {r["totalseg_label"] for r in _rows()}
+    assert "heart" in labels
+    assert not {x for x in labels if x.startswith("heart_") or x == "pulmonary_artery"}

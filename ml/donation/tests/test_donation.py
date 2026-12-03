@@ -18,7 +18,7 @@ def rec(profile, record, text="Ổn định.", **extra):
         "profile_id": profile,
         "record_id": record,
         "document_date": "2025-03-14",
-        "region_code": "heart.lv",
+        "region_code": "heart_lv",
         "code": "I21.0",
         "text": text,
         **extra,
@@ -81,7 +81,7 @@ def test_identifiers_removed_and_dates_to_year():
     ]:
         assert leaked not in blob
     assert out["document_date_year"] == 2025 and out["date_of_birth_year"] == 1980
-    assert out["region_code"] == "heart.lv" and "2025" in out["text"]
+    assert out["region_code"] == "heart_lv" and "2025" in out["text"]
     assert scan([out], NAMES) == []
 
 
@@ -218,6 +218,24 @@ def test_from_db_derives_consented_from_the_same_snapshot(tmp_path, monkeypatch)
         ("code_system", "Nguyen"),
         ("region_code", "Nguyen"),
         ("value", "Test"),
+        ("value", "１９０００１０１"),  # fullwidth digits (review of #270)
+        ("value", "٢٠٢٠٠٣٠٥"),  # Arabic-Indic digits
+        ("code", "１２３４５６７-８"),
+        ("value", 123456789),  # a number goes through the string check: max 8 digits
+        ("value", 900000000),  # phone 0900000000 stored as int
+        ("value", -900000000),
+        ("value", float("nan")),
+        ("value", float("inf")),
+        ("value", "positive"),  # text answers are not kept
+        ("value", "âm tính"),
+        ("unit", "THI"),  # short all-caps name: not a known unit
+        ("unit", "TEST"),
+        ("unit", "LAN"),
+        ("unit", "Van.Test"),
+        ("unit", "TRAN/MAI"),
+        ("unit", "mau/test"),
+        ("region_code", "nguyen"),  # region-code shaped, not in the region tree
+        ("region_code", "van.test"),
     ],
 )
 def test_keep_value_outside_allow_pattern_dropped(field, value):
@@ -227,7 +245,7 @@ def test_keep_value_outside_allow_pattern_dropped(field, value):
 @pytest.mark.parametrize(
     ("field", "value"),
     [
-        ("value", 123456789),  # a numeric measurement keeps its digits
+        ("value", 12345678),
         ("value", 5.6),
         ("value", "5.6"),  # the DB snapshot hands numbers over as strings
         ("value", "<0.1"),
@@ -239,16 +257,19 @@ def test_keep_value_outside_allow_pattern_dropped(field, value):
         ("code_system", "ICD-10"),
         ("code_system", "LOINC"),
         ("code_system", "FDI"),
-        ("region_code", "lung_left_upper"),
+        ("region_code", "lung_l_upper"),
+        ("region_code", "tooth_36"),
         ("laterality", "left"),
         ("kind", "body_finding"),
         ("unit", "mmol/L"),
         ("unit", "mg/dL"),
-        ("unit", "10*9/L"),
+        ("unit", "10*3/uL"),
         ("unit", "mm[Hg]"),
+        ("unit", "mmHg"),
         ("unit", "%"),
         ("unit", "U/L"),
-        ("unit", "m2"),
+        ("unit", "/min"),
+        ("unit", "mm"),
     ],
 )
 def test_keep_value_matching_allow_pattern_kept(field, value):

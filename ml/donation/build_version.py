@@ -8,7 +8,7 @@ Input, one of:
   --records    JSON lines, one confirmed record per line, extracted at --as-of. Required keys:
                `profile_id`, `record_id`. Optional: `text` (free text, dropped unless
                --include-free-text), keys ending `_date` or `date_of_birth` (ISO dates), and the
-               structured keys in KEEP_PATTERNS (kept only if they match it). Every other
+               structured keys in KEEP (kept only if they pass _safe_keep). Every other
                key is treated as a direct identifier: dropped, and its value scrubbed from `text`.
   --consented  text file, one profile id per line = ConsentService.donation_consented_profile_ids(as_of).
                File mode is for synthetic data and tests (nothing ties the two files to one snapshot).
@@ -35,28 +35,37 @@ from sample_check import DATE_PATTERNS, PATTERNS, PHONE  # shared with the QA sc
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REGISTRY = ROOT / "data/catalog/donation-registry.csv"
+TERMINOLOGY = ROOT / "data/terminology"
 # The only values that leave the build: each KEEP field must fullmatch its pattern (R8-F6).
 # Allow, not deny: a one-word name has no regex shape, so anything off-pattern is dropped.
-# shortcut: region_code and unit check shape, not membership, so a lowercase one-word name
-# ("nguyen", or <= 4 letters as a unit) still passes; upgrade to the region tree and a UCUM list.
-_UNIT_ATOM = r"(?:[a-zA-Z]{1,4}(?:\[[a-zA-Z_]{1,6}\])?\d?|\d+(?:\*\d+)?(?:\^-?\d+)?)"
+# re.ASCII: \d must not accept fullwidth or Arabic-Indic digits that the scan cannot read.
 KEEP_PATTERNS = {
-    "region_code": re.compile(r"[a-z][a-z0-9_]{0,40}(?:\.[a-z0-9_]{1,40}){0,3}"),
+    "region_code": re.compile(r"[a-z][a-z0-9_]{0,40}(?:\.[a-z0-9_]{1,40}){0,3}", re.ASCII),
     "code": re.compile(
         r"[A-Z]\d{2}(?:\.\d{1,4})?"  # ICD-10: I21.0, E11
         r"|\d{1,7}-\d"  # LOINC: 2345-7
-        r"|[1-8][1-8]"  # FDI tooth: 11-48, 51-85
+        r"|[1-8][1-8]",  # FDI tooth: 11-48, 51-85
+        re.ASCII,
     ),
     "code_system": re.compile(
-        r"ICD-10|LOINC|FDI|http://loinc\.org|http://hl7\.org/fhir/sid/icd-10"
+        r"ICD-10|LOINC|FDI|http://loinc\.org|http://hl7\.org/fhir/sid/icd-10", re.ASCII
     ),
-    "laterality": re.compile(r"left|right|bilateral|midline|unknown"),
-    "kind": re.compile(r"condition|body_finding|observation"),
-    "value": re.compile(r"(?:[<>]=?)?-?\d{1,8}(?:\.\d{1,6})?"),
-    # UCUM-like: short atoms joined by . / ; a capitalised word ("Test") is name-shaped, not a unit.
-    "unit": re.compile(rf"%|(?![A-Z][a-z]+$){_UNIT_ATOM}(?:[./]{_UNIT_ATOM})*"),
+    "laterality": re.compile(r"left|right|bilateral|midline|unknown", re.ASCII),
+    "kind": re.compile(r"condition|body_finding|observation", re.ASCII),
+    "value": re.compile(r"(?:[<>]=?)?-?\d{1,8}(?:\.\d{1,6})?", re.ASCII),
 }
-KEEP = set(KEEP_PATTERNS)
+# Membership, not shape: a short name ("THI", "Van.Test") looks like a unit or a region code.
+REGION_CODES = set(
+    re.findall(r"(?m)^- region_code: (\S+)$", (TERMINOLOGY / "region-tree.v1.yaml").read_text())
+)
+UNITS = {
+    row["ucum_unit"]
+    for path in sorted(TERMINOLOGY.glob("loinc-*.csv"))
+    for row in csv.DictReader(path.open(encoding="utf-8"))
+    if row["ucum_unit"]
+} | {"mm", "mmHg", "bpm", "G/L", "10^9/L", "°C", "µmol/L"}  # spellings before normalisation
+ALLOWED = {"region_code": REGION_CODES, "unit": UNITS}
+KEEP = set(KEEP_PATTERNS) | set(ALLOWED)
 NUMERIC_KEEP = {"value"}  # the only KEEP field that may hold a number type
 FIELDS = [
     "version_id",
@@ -78,13 +87,15 @@ def _safe_keep(field: str, value) -> bool:
     """A KEEP value passes only if it fits its field's pattern and no PII pattern (V15-02, R8-F6)."""
     if isinstance(value, bool):
         return False
-    if isinstance(value, (int, float)):  # a measurement keeps long digits, but never a date
-        return field in NUMERIC_KEEP and not any(p.search(str(value)) for p in DATE_PATTERNS)
-    return (
-        isinstance(value, str)
-        and bool(KEEP_PATTERNS[field].fullmatch(value))
-        and not any(pat.search(value) for _, pat in PATTERNS)
-    )
+    if isinstance(value, (int, float)):  # same check as text: caps digits, drops dates, nan, inf
+        if field not in NUMERIC_KEEP:
+            return False
+        value = str(value)
+    if not isinstance(value, str) or any(pat.search(value) for _, pat in PATTERNS):
+        return False
+    if field in ALLOWED and value not in ALLOWED[field]:
+        return False
+    return field not in KEEP_PATTERNS or bool(KEEP_PATTERNS[field].fullmatch(value))
 
 
 def pseudonym(value: str, key: bytes) -> str:

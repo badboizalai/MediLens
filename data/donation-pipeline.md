@@ -19,19 +19,19 @@ Cadence: at most once a month, and only when a new version is needed (for exampl
 2. **Read one snapshot.** The build reads `donation.records(as_of)` itself (migration `0016_donation_definer`, see "Database access"). That one call returns the confirmed records of profiles whose owner had an active `data_donation` consent at `as_of`, without deleted or minor profiles and without records created after `as_of`. Consent and records therefore come from the same database snapshot, and no intermediate file is written. The consented set is the profiles present in that result.
 3. **Build.** `DONATION_HMAC_KEY=… DONATION_DATABASE_URL=… python ml/donation/build_version.py --from-db --as-of <as_of> --out donation-vN.jsonl`. The file inputs `--records` and `--consented` are kept for synthetic data and tests only: nothing ties two files to one snapshot (security review V15-04). This step:
    - drops every record whose profile is not in the consented list;
-   - keeps only the allowed fields, and only when the value fully matches that field's allow pattern (`KEEP_PATTERNS` in `build_version.py`, the one place they are defined) and none of the QA scan patterns. Any other value is **dropped**, not redacted (security review V15-02, R8-F6). Regex cannot spot a one-word name, so the rule is allow-only:
+   - keeps only the allowed fields, and only when the value is in that field's allow list or fully matches its allow pattern (`ALLOWED` and `KEEP_PATTERNS` in `build_version.py`, the one place they are defined) and matches none of the QA scan patterns. Any other value is **dropped**, not redacted (security review V15-02, R8-F6). Regex cannot spot a one-word name, so the rule is allow-only:
 
      | Field | Allowed |
      | --- | --- |
-     | `region_code` | lowercase region code shape, e.g. `heart.lv`, `lung_left_upper` |
+     | `region_code` | a code in `data/terminology/region-tree.v1.yaml`, e.g. `heart_lv`, `lung_l_upper`, `tooth_36` |
      | `code` | ICD-10 (`I21.0`), LOINC (`2345-7`) or FDI tooth (`36`) |
      | `code_system` | `ICD-10`, `LOINC`, `FDI`, `http://loinc.org`, `http://hl7.org/fhir/sid/icd-10` |
      | `laterality` | `left`, `right`, `bilateral`, `midline`, `unknown` |
      | `kind` | `condition`, `body_finding`, `observation` |
-     | `value` | a number type, or a numeric string with optional `<`, `>`, `<=`, `>=` (at most 8 integer digits) |
-     | `unit` | UCUM-like: short atoms joined by `.` or `/` (`mmol/L`, `10*9/L`, `mm[Hg]`, `%`), not a capitalised word |
+     | `value` | a number, or a numeric string with optional `<`, `>`, `<=`, `>=` (at most 8 integer digits; a number is checked as its string form) |
+     | `unit` | a `ucum_unit` from `data/terminology/loinc-*.csv` (`mmol/L`, `mm[Hg]`, `%`), or a common spelling before normalisation (`mm`, `mmHg`, `bpm`, `G/L`, `10^9/L`, `°C`, `µmol/L`) |
 
-     On top of the patterns: an 8-digit token that reads as a date (`YYYYMMDD`, 1900–2100) is dropped in every field, including a number in `value`; a run of 9 or more digits (ID card, phone without separators) is dropped unless it is a number type in `value`; a number in any field other than `value` is dropped. Examples that are dropped: `"Nguyen Van Test, 0900000000"`, `"19000101"`, `"001234567890"`, `unit: "Test"`. Known limit: `region_code` and `unit` check shape, not membership, so a lowercase one-word name can still pass them until they are checked against the region tree and a UCUM list;
+     Patterns accept ASCII digits only, so fullwidth or Arabic-Indic digits are dropped. On top of the patterns: an 8-digit token that reads as a date (`YYYYMMDD`, 1900–2100) is dropped in every field; a run of 9 or more digits (ID card, phone without separators), `nan` and `inf` are dropped, also when `value` is a number; a number in any field other than `value` is dropped. Text answers in `value` such as `"positive"` or `"âm tính"` are dropped too. Examples that are dropped: `"Nguyen Van Test, 0900000000"`, `"19000101"`, `"001234567890"`, `unit: "THI"`, `unit: "Van.Test"`, `region_code: "nguyen"`;
    - replaces `profile_id` and `record_id` with HMAC-SHA256 pseudonyms (`pid`, `rid`);
    - turns every date field into its year (`*_date` becomes `*_date_year`);
    - **drops `text` by default** (security review V15-03). Regex cannot reliably catch unlabelled personal names, so free text stays out until an NER pass exists and its recall is measured on the de-id QA set (`deidentification-qa.md`). `--include-free-text` turns it on, and it needs DPO approval for that version. When on, the build reduces dates in the text to their year (`1900-01-01`, `1900/01/01`, `01/01/1900`, `19000101`, `ngày 1 tháng 1 năm 1900`), replaces phone numbers, scrubs the values of every other field from the text, and then runs the AI-gateway redactor (`apps/ai-gateway/.../redaction.py`, the only rule-based redactor);

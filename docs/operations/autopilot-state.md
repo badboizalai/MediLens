@@ -568,3 +568,51 @@ Owner actions (in order):
 6. Remove finished worktrees under .claude/worktrees (many from Runs 5–7 remain; bulk removal is the owner's).
 Session is long → /compact before the next run.
 RUN7: COMPLETE
+
+# Run 8 — S20–S22 AI-doable work (owner: "TIẾP TỤC", 2026-12-03 18:45; same standing order as Run 7)
+- Started: 2026-12-03 18:50 +07 · main @ 34dfdc7 · AI merge under RULES A3 after CI python+web green (never RULES.md / .claude/settings* / .github/workflows → `needs-owner`).
+- Model rule: opus = orchestration, every review (B4), security/privacy/safety-critical (DICOM de-id, ZIP/DICOM intake, threat models, v1.5 security review, regulatory/CSO kits, gate packs); sonnet = normal implementation; haiku = mechanical text.
+- CT rule: everything CT sits behind a flag that is OFF by default; BR-042 (illustration only, no automated detection/measurement); synthetic DICOM generated in code only, no real dataset downloads.
+- Hazard rows for CT go to a separate draft file (hazard-log.csv row count is pinned in a skill test; HZ-025..027 reserved for #235).
+- Workers ≤ 8, heavy ≤ 4; free -g at start: 5 GB available.
+- Human-only (not attempted): D191 partner outreach, D193 annotator recruiting, D194 real pilot labelling, D199 real canary, D200/D210 gate sign-offs + retros, D212 real TotalSegmentator GPU run, D220 demo recording, terraform apply.
+
+## Run 8 backlog
+| ID | Task | Owner | Model | Paths | Depends | Status | Branch | PR | Rounds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S20-T192 | DSA template + partner ethics-approval requirements + tier-4 partnership plan (D191) — draft for DPO | regulatory+product | opus | regulatory/legal/data-sharing-agreement*.md, data/partnership-plan.md | — | todo | | | |
+| S20-T193 | Annotation guideline v1 + annotator NDA/pay template (kit) | data-curator+regulatory | opus | data/annotation-guide.md, regulatory/legal/annotator-*.md | — | todo | | | |
+| S20-T194 | Pilot-labelling kit + Cohen's kappa script on synthetic double-labelled set | data-curator | sonnet | data/annotation-pilot/, tools/annotation/, tests/annotation/ | T193 (schema) | todo | | | |
+| S20-T195 | Page-classifier learning curve 10/25/50/100% (synthetic) | ai-ml | sonnet | ml/eval/classify/, docs/ai/learning-curve.md | — | todo | | | |
+| S20-T196 | v1.5 security review (import, donation) + threat-model update | security | opus | docs/security/reviews/2026-12-v1.5-*.md, docs/security/threat-model.md | — | todo | | | |
+| S20-T197 | v1.5 regression on main | qa | sonnet | docs/qa/regression-v1.5.md | late (after S20 code) | todo | | | |
+| S20-T198 | v1.5 release notes VI/EN + digital-import user docs (claims_lint) | technical-writer | haiku | docs/release-notes/v1.5*.md, docs/user-guide/digital-import*.md | — | todo | | | |
+| S20-T199 | v1.5 canary plan | sre | sonnet | docs/runbooks/canary-release-v1.5.md | — | todo | | | |
+| S20-T200 | G5 evidence pack (NOT READY) | qc-release | opus | docs/gates/G5.md | T196–T199 | todo | | | |
+| R8-F1 | viewer.opened client event → product_events (North Star empty) | frontend+backend | sonnet | apps/web viewer, apps/api events | — | todo | | | |
+| R8-F2 | Unit selector so generic Unit viewers are reachable | frontend | sonnet | apps/web/src/features (units) | — | todo | | | |
+| S21-T201 | G0-R CT kit: RDR-002 draft + BR-042 confirmation (human signs) | regulatory | opus | regulatory/RDR-002.md | — | todo | | | |
+| S21-T202 | DICOM spike: pydicom, series reading, slice ordering, synthetic DICOM generator; flag off | imaging | sonnet | apps/worker/src/medilens_worker/imaging/, worker tests, worker pyproject/uv.lock | — | todo | | | |
+| S21-T203 | DICOM de-id PS3.15 Basic profile + burned-in text check | imaging+security | opus | apps/worker/src/medilens_worker/imaging/deid*.py, tests | T202 | todo | | | |
+| S21-T204 | ADR-0007 imaging storage: S3+Orthanc vs HealthImaging (OTIA) | solution-architect | sonnet | docs/architecture/adr/0007-*.md, adr README | — | todo | | | |
+| S21-T205 | DICOM threat model | security | opus | docs/security/threat-model-ct.md | — | todo | | | |
+| S21-T206a | CT ZIP safe extraction in worker (zip-bomb, traversal, symlink, malware-scan hook) | backend+security | opus | apps/worker/src/medilens_worker/intake/ct_zip.py, tests | — | todo | | | |
+| S21-T206b | CT series multipart upload API ≤ 1 GB, flag OFF | backend+security | opus | apps/api document module, config | T206a | todo | | | |
+| S21-T207 | CT datasets in License Register + Dataset Card (no download) | data-curator | sonnet | data/license-register.csv, dataset card | — | todo | | | |
+| S21-T208 | CT hazard rows (draft-pending-CSO) | clinical-safety | opus | safety/hazard-log-ct-draft.csv (new) | — | todo | | | |
+| S21-T209 | CT test strategy + synthetic DICOM test set | qa | sonnet | docs/qa/ct-test-strategy.md, tests/ct/ | T202 | todo | | | |
+| S21-T210 | G0-R (CT) evidence pack (NOT READY) | qc-release | opus | docs/gates/G0-R-CT.md | T201,T203,T205,T208 | todo | | | |
+| S22-T211 | Cornerstone3D slice-viewer skeleton, flag off | frontend | sonnet | apps/web/src/features/ct-viewer | — | todo | | | |
+| S22-T212 | TotalSegmentator worker step: interface + stub (GPU run = gap) | imaging | sonnet | apps/worker imaging/segment*.py | T202 | todo | | | |
+| S22-T213 | GPU serving scale-to-zero design + Terraform (no apply) | mlops | sonnet | infra/terraform/modules/gpu-worker, docs/mlops/gpu-serving.md | — | todo | | | |
+| S22-T214 | TotalSegmentator label → region_code map + check | imaging+clinical-informaticist | sonnet | imaging label map + test | — | todo | | | |
+| S22-T215 | Marching cubes → decimate → GLB on synthetic volumes | imaging | sonnet | apps/worker imaging/mesh*.py | T202 | todo | | | |
+| S22-T216 | CT mesh display in the 3D viewer, flag off | frontend | sonnet | apps/web viewer | T215 (fixture) | todo | | | |
+| S22-T217 | Mesh performance + quality tests | qa | sonnet | tests/ct-mesh/ | T215 | todo | | | |
+| S22-T218 | G1-D round-2 kit | data-curator | opus | data/G1-D-r2.md | — | todo | | | |
+| S22-T219 | Distillation plan | ai-ml | sonnet | docs/ai/distill-plan.md | — | todo | | | |
+| PM-RPT8 | Sprint reports 20–22 | product | haiku | docs/project/reports/ | end | todo | | | |
+
+## Run 8 batches
+
+## Run 8 decisions

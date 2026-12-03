@@ -588,9 +588,9 @@ RUN7: COMPLETE
 | S20-T197 | v1.5 regression on main | qa | sonnet | docs/qa/regression-v1.5.md | late (after S20 code) | merged | docs/S20-T197-regression-v15 | #274 | 1 |
 | S20-T198 | v1.5 release notes VI/EN + digital-import user docs (claims_lint) | technical-writer | haiku | docs/release-notes/v1.5*.md, docs/user-guide/digital-import*.md | — | merged | docs/S20-T198-release-notes-v15 | #251 | 2 |
 | S20-T199 | v1.5 canary plan | sre | sonnet | docs/runbooks/canary-release-v1.5.md | — | merged | docs/S20-T199-canary-v15 | #250 | 1 |
-| S20-T200 | G5 evidence pack (NOT READY) | qc-release | opus | docs/gates/G5.md | T196–T199 | in-review | docs/S20-T200-g5-pack | #276 | 1 |
+| S20-T200 | G5 evidence pack (NOT READY) | qc-release | opus | docs/gates/G5.md | T196–T199 | merged | docs/S20-T200-g5-pack | #276 | 2 |
 | R8-F1 | viewer.opened client event → product_events (North Star empty) | frontend+backend | sonnet | apps/web viewer, apps/api events | — | merged | feat/R8-F1-viewer-opened-event | #269 | 2 |
-| R8-F2 | Unit selector so generic Unit viewers are reachable | frontend | sonnet | apps/web/src/features (units) | — | todo | | | |
+| R8-F2 | Unit selector so generic Unit viewers are reachable | frontend | sonnet | apps/web/src/features (units) | — | merged | feat/R8-F2-unit-selector | #279 | 1 |
 | S21-T201 | G0-R CT kit: RDR-002 draft + BR-042 confirmation (human signs) | regulatory | opus | regulatory/RDR-002.md | — | merged | docs/S21-T201-rdr-002-ct | #245 | 1 |
 | S21-T202 | DICOM spike: pydicom, series reading, slice ordering, synthetic DICOM generator; flag off | imaging | sonnet | apps/worker/src/medilens_worker/imaging/, worker tests, worker pyproject/uv.lock | — | blocked | feat/S21-T202-dicom-spike | #246 | 2 |
 | S21-T203 | DICOM de-id PS3.15 Basic profile + burned-in text check | imaging+security | opus | apps/worker/src/medilens_worker/imaging/deid*.py, tests | T202 | merged | feat/S21-T203-dicom-deid | #266 | 2 |
@@ -601,21 +601,22 @@ RUN7: COMPLETE
 | S21-T207 | CT datasets in License Register + Dataset Card (no download) | data-curator | sonnet | data/license-register.csv, dataset card | — | merged | docs/S21-T207-ct-license-register | #252 | 1 |
 | S21-T208 | CT hazard rows (draft-pending-CSO) | clinical-safety | opus | safety/hazard-log-ct-draft.csv (new) | — | merged | docs/S21-T208-ct-hazard-draft | #262 | 2 |
 | S21-T209 | CT test strategy + synthetic DICOM test set | qa | sonnet | docs/qa/ct-test-strategy.md, tests/ct/ | T202 | merged | test/S21-T209-ct-test-strategy | #272 | 2 |
-| S21-T210 | G0-R (CT) evidence pack (NOT READY) | qc-release | opus | docs/gates/G0-R-CT.md | T201,T203,T205,T208 | in-review | docs/S21-T210-g0r-ct-pack | #273 | 1 |
+| S21-T210 | G0-R (CT) evidence pack (NOT READY) | qc-release | opus | docs/gates/G0-R-CT.md | T201,T203,T205,T208 | merged | docs/S21-T210-g0r-ct-pack | #273 | 2 |
 | S22-T211 | Cornerstone3D slice-viewer skeleton, flag off | frontend | sonnet | apps/web/src/features/ct-viewer | — | merged | feat/S22-T211-ct-slice-viewer | #264 | 1 |
 | S22-T212 | TotalSegmentator worker step: interface + stub (GPU run = gap) | imaging | sonnet | apps/worker imaging/segment*.py | T202 | merged | feat/S22-T212-segmentation-step | #265 | 2 |
 | S22-T213 | GPU serving scale-to-zero design + Terraform (no apply) | mlops | sonnet | infra/terraform/modules/gpu-worker, docs/mlops/gpu-serving.md | — | merged | feat/S22-T213-gpu-serving | #257 | 2 |
 | S22-T214 | TotalSegmentator label → region_code map + check | imaging+clinical-informaticist | sonnet | imaging label map + test | — | merged | feat/S22-T214-totalseg-region-map | #256 | 2 |
 | S22-T215 | Marching cubes → decimate → GLB on synthetic volumes | imaging | sonnet | apps/worker imaging/mesh*.py | T202 | merged | feat/S22-T215-ct-mesh-glb | #271 | 2 |
-| S22-T216 | CT mesh display in the 3D viewer, flag off | frontend | sonnet | apps/web viewer | T215 (fixture) | in-progress | feat/S22-T216-ct-mesh-viewer |  |  |
-| S22-T217 | Mesh performance + quality tests | qa | sonnet | tests/ct-mesh/ | T215 | ready-to-merge | test/S22-T217-ct-mesh-quality | #275 | 2 |
+| S22-T216 | CT mesh display in the 3D viewer, flag off | frontend | sonnet | apps/web viewer | T215 (fixture) | merged | feat/S22-T216-ct-mesh-viewer | #278 | 2 |
+| S22-T217 | Mesh performance + quality tests | qa | sonnet | tests/ct-mesh/ | T215 | merged | test/S22-T217-ct-mesh-quality | #275 | 2 |
 | S22-T218 | G1-D round-2 kit | data-curator | opus | data/G1-D-r2.md | — | merged | docs/S22-T218-g1d-round2-kit | #259 | 2 |
 | S22-T219 | Distillation plan | ai-ml | sonnet | docs/ai/distill-plan.md | — | merged | docs/S22-T219-distillation-plan | #261 | 2 |
 | R8-F3 | V15-01: drop hidden text (PDF render mode 3/7 → OCR, DOCX w:vanish) from imports | ai-ml+security | opus | apps/worker importers | #253 | merged | fix/R8-F3-hidden-text-imports | #263 | 1 |
 | R8-F4 | V15-02/03: donation de-id of KEEP strings + dates; free text off by default | data-eng+security | opus | ml/donation | #253 | merged | fix/R8-F4-donation-deid | #260 | 1 |
 | R8-F5 | V15-04: donation read definer + consent snapshot | backend+security | opus | apps/api migration, ml/donation | #253 | merged | fix/R8-F5-donation-definer | #267 | 1 |
 | R8-F6 | #260 residuals: one-word names, YYYYMMDD, 13-digit in KEEP; mandatory --names + name recall | data-eng+data-curator | opus | ml/donation | #260 | merged | fix/R8-F6-donation-keep-residuals | #270 | 2 |
-| PM-RPT8 | Sprint reports 20–22 | product | haiku | docs/project/reports/ | end | in-review | docs/PM-RPT8-sprint-20-22 | #277 | 0 |
+| R8-F7 | De-id hardening: unknown-keyword tags removed; Encrypted/MAC sequences X (review of #266) | imaging+security | opus | apps/worker imaging/deid.py | #266 | merged | fix/R8-F7-deid-unknown-tags | #280 | 1 |
+| PM-RPT8 | Sprint reports 20–22 | product | haiku | docs/project/reports/ | end | merged | docs/PM-RPT8-sprint-20-22 | #277 | 1 |
 
 ## Run 8 batches
 - **Batch 1** (18:55, 5 GB free): S20-T192, S20-T193, S20-T196, S21-T201 (opus); S20-T195, S21-T202, S21-T204 (sonnet); S20-T198 (haiku).
@@ -627,3 +628,19 @@ RUN7: COMPLETE
 - **Batch 5** (05:20–06:00, 2–3 GB free): S20-T197 regression (1108 passed, 0 defects), S20-T200 G5 pack, S22-T217, PM-RPT8, gate-pack refresh (#273/#276 + V15 status re-issue), S22-T216 (heavy web); rounds 2 for #268, #269, #271, #272, #275. Owner message 05:40: "keep schedule working all day".
 
 ## Run 8 decisions
+- **Batch 6** (06:00–07:00): gate-pack refresh, S22-T216 (+r2), R8-F2, R8-F7, PM-RPT8 refresh; orchestrator applied reviewer-listed one-line fixes on #273/#276/#277.
+
+## Run 8 handover (2026-12-04 ~07:00 +07) — S20–S22 AI-doable scope complete
+Merged this run (squash, each with an Opus B4 review + verdict, merged on green python + web CI under RULES A3): #244–#280 except #246 (blocked) and #243 (this tracker). Two usage-limit stops (21:40→22:50, 23:25→03:50); dead workers resumed in their worktrees, no merged work redone.
+Delivered: S20 — DSA template + partnership plan, annotation guideline + annotator NDA, kappa kit, classifier learning curve (stop collecting synthetic), v1.5 security review (0 High; V15-01..04 fixed by #263, #260/#270, #267), v1.5 regression (1108 passed, 0 defects), release notes + digital-import guide, canary plan, G5 pack NOT READY. Carry-over: viewer.opened event (North Star), Unit selector. S21 — RDR-002 draft, ADR-0007, CT threat model, safe CT ZIP extraction, CT multipart upload API (flag off), DICOM de-id PS3.15 Basic (fail-closed, +hardening #280), CT licence rows + Dataset Card, CT hazard draft HZ-028..037, CT test strategy + synthetic DICOM set, G0-R (CT) pack NOT READY. S22 — Cornerstone-ready slice-viewer skeleton, segmentation interface + stub (refused by default), TotalSegmentator→region_code map, mask→GLB mesh, CT mesh panel in 3D viewer, mesh quality tests, GPU worker Terraform (enabled=false, never applied), G1-D round-2 kit NOT READY, distillation plan, sprint reports 20–22.
+Blocked: S21-T202 series reader (#246) — failed review twice; remaining defect: corrupt DICOM-looking files escape as pydicom errors (blanket catch + truncated-file test suggested). 4 CT test cases skip on it.
+Honest gaps: no real CT, GPU or TotalSegmentator run (weights licence LIC-015 VERIFY); Cornerstone3D not added (SliceStack adapter only); CT upload completion does not enqueue extraction; mesh axes not registered to patient/template; KEEP region/unit allow-lists depend on terminology files; searchable-scan PDFs now routed to OCR (cost); Playwright/k6/ZAP not run; regions.ts hand-copied from region-tree (sync test guards it); proposed v1.5 AppConfig flags not in Terraform; apps still do not read AppConfig.
+Owner actions (in order):
+1. Merge tracker PRs #146, #192, #243 (needs-owner). #235: unchanged from Run 7 (skill test pin).
+2. Decide #246 (allow round 3 or merge + follow-up).
+3. Human gates/decisions: REG sign RDR-002 (+ expert opinion?), accept ADR-0007, CSO review HZ-028..037 and CT label wording, DPO: DPIA/OTIA for CT, DSA/NDA legal review, donation consent C3 conflict (G1-D r2), LIC-014..018 verification; G5, G0-R (CT), G1-D r2 sign-offs.
+4. Deploy (CI with approval): API task role s3:ListBucketMultipartUploads/ListMultipartUploadParts/AbortMultipartUpload before ct_enabled; donation_reader login (non-superuser) for --from-db; v1.5 AppConfig flags in Terraform; DONATION/HMAC secrets; GPU module stays disabled.
+5. Human activities: partner outreach, annotator recruiting + real pilot labelling, v1.5 canary, retros, demo recordings.
+6. Remove finished worktrees under .claude/worktrees (Run 8 agent-* worktrees remain).
+Session is long → /compact before the next run.
+RUN8: COMPLETE

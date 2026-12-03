@@ -97,6 +97,7 @@ def test_job_executes_only_the_metrics_functions(migrated_url: str, job_dsn: str
         assert allowed == {
             "metrics.run_metrics()",
             "metrics.doc_status()",
+            "metrics.product_events(text)",
             "metrics.source_counts()",
         }
         with pytest.raises(errors.InsufficientPrivilege):
@@ -110,7 +111,7 @@ def test_function_hardening(migrated_url: str) -> None:
             "FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
             "JOIN pg_roles r ON r.oid = p.proowner WHERE n.nspname = 'metrics'"
         ).fetchall()
-    assert len(rows) == 3
+    assert len(rows) == 4
     for secdef, cfg, owner, can_login in rows:
         assert secdef and "search_path=pg_catalog, pg_temp" in cfg
         assert owner == "analytics_definer" and not can_login

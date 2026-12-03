@@ -580,37 +580,37 @@ RUN7: COMPLETE
 ## Run 8 backlog
 | ID | Task | Owner | Model | Paths | Depends | Status | Branch | PR | Rounds |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S20-T192 | DSA template + partner ethics-approval requirements + tier-4 partnership plan (D191) — draft for DPO | regulatory+product | opus | regulatory/legal/data-sharing-agreement*.md, data/partnership-plan.md | — | in-progress | | | |
-| S20-T193 | Annotation guideline v1 + annotator NDA/pay template (kit) | data-curator+regulatory | opus | data/annotation-guide.md, regulatory/legal/annotator-*.md | — | in-progress | | | |
-| S20-T194 | Pilot-labelling kit + Cohen's kappa script on synthetic double-labelled set | data-curator | sonnet | data/annotation-pilot/, tools/annotation/, tests/annotation/ | T193 (schema) | todo | | | |
-| S20-T195 | Page-classifier learning curve 10/25/50/100% (synthetic) | ai-ml | sonnet | ml/eval/classify/, docs/ai/learning-curve.md | — | in-progress | | | |
-| S20-T196 | v1.5 security review (import, donation) + threat-model update | security | opus | docs/security/reviews/2026-12-v1.5-*.md, docs/security/threat-model.md | — | in-progress | | | |
+| S20-T192 | DSA template + partner ethics-approval requirements + tier-4 partnership plan (D191) — draft for DPO | regulatory+product | opus | regulatory/legal/data-sharing-agreement*.md, data/partnership-plan.md | — | merged | docs/S20-T192-dsa-template | #248 | 1 |
+| S20-T193 | Annotation guideline v1 + annotator NDA/pay template (kit) | data-curator+regulatory | opus | data/annotation-guide.md, regulatory/legal/annotator-*.md | — | merged | docs/S20-T193-annotation-guideline | #249 | 2 |
+| S20-T194 | Pilot-labelling kit + Cohen's kappa script on synthetic double-labelled set | data-curator | sonnet | data/annotation-pilot/, tools/annotation/, tests/annotation/ | T193 (schema) | merged | feat/S20-T194-kappa-pilot-kit | #254 | 1 |
+| S20-T195 | Page-classifier learning curve 10/25/50/100% (synthetic) | ai-ml | sonnet | ml/eval/classify/, docs/ai/learning-curve.md | — | merged | feat/S20-T195-classifier-learning-curve | #247 | 1 |
+| S20-T196 | v1.5 security review (import, donation) + threat-model update | security | opus | docs/security/reviews/2026-12-v1.5-*.md, docs/security/threat-model.md | — | ready-to-merge | docs/S20-T196-security-review-v15 | #253 | 2 |
 | S20-T197 | v1.5 regression on main | qa | sonnet | docs/qa/regression-v1.5.md | late (after S20 code) | todo | | | |
-| S20-T198 | v1.5 release notes VI/EN + digital-import user docs (claims_lint) | technical-writer | haiku | docs/release-notes/v1.5*.md, docs/user-guide/digital-import*.md | — | in-progress | | | |
-| S20-T199 | v1.5 canary plan | sre | sonnet | docs/runbooks/canary-release-v1.5.md | — | todo | | | |
+| S20-T198 | v1.5 release notes VI/EN + digital-import user docs (claims_lint) | technical-writer | haiku | docs/release-notes/v1.5*.md, docs/user-guide/digital-import*.md | — | ready-to-merge | docs/S20-T198-release-notes-v15 | #251 | 2 |
+| S20-T199 | v1.5 canary plan | sre | sonnet | docs/runbooks/canary-release-v1.5.md | — | merged | docs/S20-T199-canary-v15 | #250 | 1 |
 | S20-T200 | G5 evidence pack (NOT READY) | qc-release | opus | docs/gates/G5.md | T196–T199 | todo | | | |
 | R8-F1 | viewer.opened client event → product_events (North Star empty) | frontend+backend | sonnet | apps/web viewer, apps/api events | — | todo | | | |
 | R8-F2 | Unit selector so generic Unit viewers are reachable | frontend | sonnet | apps/web/src/features (units) | — | todo | | | |
-| S21-T201 | G0-R CT kit: RDR-002 draft + BR-042 confirmation (human signs) | regulatory | opus | regulatory/RDR-002.md | — | in-progress | | | |
-| S21-T202 | DICOM spike: pydicom, series reading, slice ordering, synthetic DICOM generator; flag off | imaging | sonnet | apps/worker/src/medilens_worker/imaging/, worker tests, worker pyproject/uv.lock | — | in-progress | | | |
+| S21-T201 | G0-R CT kit: RDR-002 draft + BR-042 confirmation (human signs) | regulatory | opus | regulatory/RDR-002.md | — | merged | docs/S21-T201-rdr-002-ct | #245 | 1 |
+| S21-T202 | DICOM spike: pydicom, series reading, slice ordering, synthetic DICOM generator; flag off | imaging | sonnet | apps/worker/src/medilens_worker/imaging/, worker tests, worker pyproject/uv.lock | — | in-review | feat/S21-T202-dicom-spike | #246 | 2 |
 | S21-T203 | DICOM de-id PS3.15 Basic profile + burned-in text check | imaging+security | opus | apps/worker/src/medilens_worker/imaging/deid*.py, tests | T202 | todo | | | |
-| S21-T204 | ADR-0007 imaging storage: S3+Orthanc vs HealthImaging (OTIA) | solution-architect | sonnet | docs/architecture/adr/0007-*.md, adr README | — | in-progress | | | |
-| S21-T205 | DICOM threat model | security | opus | docs/security/threat-model-ct.md | — | todo | | | |
-| S21-T206a | CT ZIP safe extraction in worker (zip-bomb, traversal, symlink, malware-scan hook) | backend+security | opus | apps/worker/src/medilens_worker/intake/ct_zip.py, tests | — | todo | | | |
-| S21-T206b | CT series multipart upload API ≤ 1 GB, flag OFF | backend+security | opus | apps/api document module, config | T206a | todo | | | |
-| S21-T207 | CT datasets in License Register + Dataset Card (no download) | data-curator | sonnet | data/license-register.csv, dataset card | — | todo | | | |
-| S21-T208 | CT hazard rows (draft-pending-CSO) | clinical-safety | opus | safety/hazard-log-ct-draft.csv (new) | — | todo | | | |
+| S21-T204 | ADR-0007 imaging storage: S3+Orthanc vs HealthImaging (OTIA) | solution-architect | sonnet | docs/architecture/adr/0007-*.md, adr README | — | merged | docs/S21-T204-adr-imaging-storage | #244 | 1 |
+| S21-T205 | DICOM threat model | security | opus | docs/security/threat-model-ct.md | — | ready-to-merge | docs/S21-T205-threat-model-ct | #255 | 2 |
+| S21-T206a | CT ZIP safe extraction in worker (zip-bomb, traversal, symlink, malware-scan hook) | backend+security | opus | apps/worker/src/medilens_worker/intake/ct_zip.py, tests | — | in-review | feat/S21-T206a-ct-zip-intake | #258 | 1 |
+| S21-T206b | CT series multipart upload API ≤ 1 GB, flag OFF | backend+security | opus | apps/api document module, config | T206a | in-progress | feat/S21-T206b-ct-upload-api |  |  |
+| S21-T207 | CT datasets in License Register + Dataset Card (no download) | data-curator | sonnet | data/license-register.csv, dataset card | — | merged | docs/S21-T207-ct-license-register | #252 | 1 |
+| S21-T208 | CT hazard rows (draft-pending-CSO) | clinical-safety | opus | safety/hazard-log-ct-draft.csv (new) | — | in-review | docs/S21-T208-ct-hazard-draft | #262 | 1 |
 | S21-T209 | CT test strategy + synthetic DICOM test set | qa | sonnet | docs/qa/ct-test-strategy.md, tests/ct/ | T202 | todo | | | |
 | S21-T210 | G0-R (CT) evidence pack (NOT READY) | qc-release | opus | docs/gates/G0-R-CT.md | T201,T203,T205,T208 | todo | | | |
-| S22-T211 | Cornerstone3D slice-viewer skeleton, flag off | frontend | sonnet | apps/web/src/features/ct-viewer | — | todo | | | |
+| S22-T211 | Cornerstone3D slice-viewer skeleton, flag off | frontend | sonnet | apps/web/src/features/ct-viewer | — | in-progress | feat/S22-T211-ct-slice-viewer |  |  |
 | S22-T212 | TotalSegmentator worker step: interface + stub (GPU run = gap) | imaging | sonnet | apps/worker imaging/segment*.py | T202 | todo | | | |
-| S22-T213 | GPU serving scale-to-zero design + Terraform (no apply) | mlops | sonnet | infra/terraform/modules/gpu-worker, docs/mlops/gpu-serving.md | — | todo | | | |
-| S22-T214 | TotalSegmentator label → region_code map + check | imaging+clinical-informaticist | sonnet | imaging label map + test | — | todo | | | |
+| S22-T213 | GPU serving scale-to-zero design + Terraform (no apply) | mlops | sonnet | infra/terraform/modules/gpu-worker, docs/mlops/gpu-serving.md | — | in-review | feat/S22-T213-gpu-serving | #257 | 1 |
+| S22-T214 | TotalSegmentator label → region_code map + check | imaging+clinical-informaticist | sonnet | imaging label map + test | — | in-review | feat/S22-T214-totalseg-region-map | #256 | 2 |
 | S22-T215 | Marching cubes → decimate → GLB on synthetic volumes | imaging | sonnet | apps/worker imaging/mesh*.py | T202 | todo | | | |
 | S22-T216 | CT mesh display in the 3D viewer, flag off | frontend | sonnet | apps/web viewer | T215 (fixture) | todo | | | |
 | S22-T217 | Mesh performance + quality tests | qa | sonnet | tests/ct-mesh/ | T215 | todo | | | |
-| S22-T218 | G1-D round-2 kit | data-curator | opus | data/G1-D-r2.md | — | todo | | | |
-| S22-T219 | Distillation plan | ai-ml | sonnet | docs/ai/distill-plan.md | — | todo | | | |
+| S22-T218 | G1-D round-2 kit | data-curator | opus | data/G1-D-r2.md | — | in-review | docs/S22-T218-g1d-round2-kit | #259 | 1 |
+| S22-T219 | Distillation plan | ai-ml | sonnet | docs/ai/distill-plan.md | — | in-review | docs/S22-T219-distillation-plan | #261 | 1 |
 | PM-RPT8 | Sprint reports 20–22 | product | haiku | docs/project/reports/ | end | todo | | | |
 
 ## Run 8 batches

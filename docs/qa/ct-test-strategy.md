@@ -95,3 +95,7 @@ Exit for enabling CT for beta users: all of section 4 green or explicitly waived
 ## 9. Flag-off tests
 
 Every CT entry point refuses with a stable code when its flag is off: worker (`ct_disabled`, `CT_DISABLED`, `CtDisabledError`) in this repo; API route returns the same as an unknown route; web `ct-viewer` page renders nothing and no CT nav entry. Run the whole CT suite once with flags off as a smoke job to prove nothing leaks into v1 flows.
+
+## 10. Mesh quality and load budget (S22-T217)
+
+`tests/ct-mesh/` runs `mask_to_glb` on synthetic volumes (sphere, torus, two blobs, thin tube, multi-region with a many-labels spine region): 3D-artist budget script, triangles and size budgets, watertight edges, outward winding (signed volume computed in the test only, BR-042), degenerate triangles, bbox centring, region_code-only names (C-50/C-51), and a 128^3 smoke time bound. The "< 5 s on 4G" load budget is computed from GLB size over a named assumed throughput constant (an assumption, not a browser run). Run: `uv run pytest tests/ct-mesh -q`.

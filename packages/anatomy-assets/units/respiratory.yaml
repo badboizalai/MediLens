@@ -1,0 +1,20 @@
+# Unit config v1 (config-only: adding a Unit needs no core code, PB-02). Draft, S19-T181.
+# No ICD-10 codes until LIC-002 is approved. Lung lobes, trachea and bronchi are not in
+# the region tree yet (see docs/units/respiratory-kidney-urology.md, gaps); only lung_r/lung_l are used.
+unit_code: respiratory
+version: 1
+name_vi: Hô hấp
+name_en: Respiratory
+extraction_schema: ml/schemas/respiratory.v1.json
+regions:
+  - lung_r
+  - lung_l
+visual_rules:
+  # severity -> design-system token (packages/design-system/tokens.json). Colour is never a diagnosis (BR-042); always shown with the text label (BR-020).
+  severity_palette:
+    monitor: severity.monitor
+    mild: severity.mild
+    moderate: severity.moderate
+    severe: severity.severe
+  patient_reported: severity.reference  # BR-040: no severity colour
+  default_region_state: severity.reference

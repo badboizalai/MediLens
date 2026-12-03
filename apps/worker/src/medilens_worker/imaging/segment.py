@@ -10,6 +10,7 @@ import csv
 import os
 import shutil
 import subprocess
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
@@ -21,13 +22,18 @@ class CtDisabledError(RuntimeError):
     """WORKER_CT_ENABLED is not 'true'."""
 
 
+class StubOutputRefusedError(RuntimeError):
+    """Stub segmenter output refused outside tests (HZ-036)."""
+
+
 class SegmenterUnavailableError(RuntimeError):
     """Segmentation binary missing or run failed."""
 
 
 @dataclass(frozen=True)
 class SegmentationResult:
-    masks: dict[str, str]  # label (or region_code after mapping) -> mask path/placeholder
+    # segmenter: label -> path; after run_segmentation: region_code -> [paths]
+    masks: Mapping[str, str | list[str]]
     model: str
     version: str
     stub: bool = False  # HZ-036: downstream must refuse stub output outside tests
@@ -89,11 +95,18 @@ def load_region_map(path: Path = _REGION_MAP) -> dict[str, str]:
         return {r["totalseg_label"]: r["region_code"] for r in rows if r["status"] == "mapped"}
 
 
-def run_segmentation(segmenter: Segmenter, volume: Path, task: str = "total") -> SegmentationResult:
-    """Flag-gated step; result masks are re-keyed by region_code, unmapped labels dropped."""
+def run_segmentation(
+    segmenter: Segmenter, volume: Path, task: str = "total", allow_stub: bool = False
+) -> SegmentationResult:
+    """Flag-gated step; masks grouped by region_code (many labels -> one region), unmapped dropped."""
     if os.environ.get("WORKER_CT_ENABLED", "false").lower() != "true":
         raise CtDisabledError("CT pipeline disabled (WORKER_CT_ENABLED)")
     res = segmenter.segment(volume, task)
+    if res.stub and not allow_stub:
+        raise StubOutputRefusedError("stub segmentation output refused (HZ-036)")
     rmap = load_region_map()
-    masks = {rmap[k]: v for k, v in res.masks.items() if k in rmap}
+    masks: dict[str, list[str]] = {}
+    for label, path in res.masks.items():
+        if label in rmap:
+            masks.setdefault(rmap[label], []).append(str(path))
     return SegmentationResult(masks, res.model, res.version, res.stub, res.meta)

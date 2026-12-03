@@ -21,6 +21,8 @@ from medilens.modules.document.application.rate_limit import (
 from medilens.modules.document.application.service import UploadService
 from medilens.modules.document.application.status_stream import Clock, watch_status
 from medilens.modules.document.domain.models import (
+    CT_PART_BYTES,
+    CT_PRESIGN_TTL_SECONDS,
     DocumentNotFound,
     DuplicateDocument,
     FileTooLarge,
@@ -211,6 +213,89 @@ def get_page_image(
         raise DocumentNotFound
     response.headers["Cache-Control"] = "no-store"
     return PageImageOut(url=url, expires_in=PAGE_URL_TTL_SECONDS)
+
+
+def require_ct_enabled() -> None:
+    if not get_settings().ct_enabled:
+        raise DocumentNotFound  # same body as any unknown resource: the feature is not revealed
+
+
+class CtPartOut(BaseModel):
+    part_number: int
+    size_bytes: int  # signed: the PUT must send exactly this Content-Length
+    url: str
+
+
+class CtUploadResponse(BaseModel):
+    upload_id: UUID
+    part_size: int = CT_PART_BYTES
+    method: str = "PUT"
+    parts: list[CtPartOut]
+    expires_in: int = CT_PRESIGN_TTL_SECONDS
+
+
+@router.post(
+    "/profiles/{profile_id}/ct-uploads",
+    response_model=CtUploadResponse,
+    status_code=201,
+    responses=_PROBLEMS,
+    dependencies=[Depends(require_ct_enabled)],
+)
+def request_ct_upload(
+    profile_id: UUID,
+    body: UploadRequest,
+    user: Annotated[Principal, Depends(get_current_user)],
+    service: Annotated[UploadService, Depends(get_service)],
+    session: Annotated[Session, Depends(get_session)],
+    limiter: Annotated[UsageLimiter, Depends(get_limiter)],
+) -> CtUploadResponse:
+    """CT series as one ZIP (≤ 1 GiB) via S3 multipart: PUT every part, then complete."""
+    cfg = get_settings()
+    check_upload_allowed(limiter, user.sub, cfg.upload_requests_per_minute, cfg.upload_daily_quota)
+    doc, parts = service.request_ct_upload(user.sub, profile_id, body.content_type, body.size_bytes)
+    session.commit()
+    return CtUploadResponse(
+        upload_id=doc.id,
+        parts=[CtPartOut(part_number=n, size_bytes=s, url=u) for n, s, u in parts],
+    )
+
+
+@router.post(
+    "/ct-uploads/{upload_id}/complete",
+    response_model=DocumentOut,
+    responses=_PROBLEMS,
+    dependencies=[Depends(require_ct_enabled)],
+)
+def complete_ct_upload(
+    upload_id: UUID,
+    user: Annotated[Principal, Depends(get_current_user)],
+    service: Annotated[UploadService, Depends(get_service)],
+    session: Annotated[Session, Depends(get_session)],
+) -> DocumentOut:
+    try:
+        doc = service.complete_ct(user.sub, upload_id)
+    except (FileTooLarge, UnsupportedFileType):
+        session.commit()  # keep the 'rejected' status; the problem response still goes out
+        raise
+    session.commit()
+    return DocumentOut(id=doc.id, profile_id=doc.profile_id, status=doc.status)
+
+
+@router.delete(
+    "/ct-uploads/{upload_id}",
+    status_code=204,
+    responses=_PROBLEMS,
+    dependencies=[Depends(require_ct_enabled)],
+)
+def abort_ct_upload(
+    upload_id: UUID,
+    user: Annotated[Principal, Depends(get_current_user)],
+    service: Annotated[UploadService, Depends(get_service)],
+    session: Annotated[Session, Depends(get_session)],
+) -> Response:
+    service.abort_ct(user.sub, upload_id)
+    session.commit()
+    return Response(status_code=204)
 
 
 def get_clock() -> Clock:

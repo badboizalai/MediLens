@@ -5,6 +5,7 @@ Every place personal data lives, how it is exported and erased. Update this tabl
 | Store | Data | Export | Erase | Timeline |
 |---|---|---|---|---|
 | `identity.users`, `patient_profiles`, `consents` | account, profiles (incl. soft-deleted), consents | `GET /v1/me/export` | `identity.erase_user()` (SECURITY DEFINER), hard delete | same request |
+| `identity.viewer_opens` | profile id + UTC day + time (viewer opened) | not exported (derived usage) | cascade from `patient_profiles` (`ON DELETE CASCADE` in `erase_user`) | same request |
 | `clinical.documents`, `document_pages`, `extraction_runs`, `extraction_fields` | document metadata, OCR fields, confirmed values | export (metadata + confirmed fields) | `SqlDocumentDsr` / `SqlExtractionDsr` hard delete | same request |
 | `clinical.encounters`, `conditions`, `body_findings`, `observations` | clinical facts incl. `patient_reported` | export | `SqlClinicalDsr` hard delete | same request |
 | `clinical.knowledge_chunks` | per-profile embeddings and text | not exported (derived) | `SqlKnowledgeDsr` delete | same request |

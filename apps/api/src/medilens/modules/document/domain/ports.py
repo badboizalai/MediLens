@@ -21,6 +21,20 @@ class ObjectStorage(Protocol):
 
     def delete(self, key: str) -> None: ...
 
+    def start_multipart(self, key: str, content_type: str) -> str:
+        """Open a multipart upload (SSE-KMS); returns the storage upload id."""
+
+    def presign_part(
+        self, key: str, upload_id: str, part_number: int, size_bytes: int, expires_in: int
+    ) -> str:
+        """PUT URL for one part, signed for its exact size."""
+
+    def complete_multipart(self, key: str) -> bool:
+        """Assemble the uploaded parts into the object; False when no upload or no parts."""
+
+    def abort_multipart(self, key: str) -> None:
+        """Abort any open multipart upload of this key (idempotent)."""
+
 
 class PageImages(Protocol):
     def presign_page(self, document_id: UUID, page_no: int, expires_in: int) -> str | None:

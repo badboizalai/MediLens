@@ -29,6 +29,7 @@ class FakeStorage:
         self.objects: dict[str, bytes] = {}
         self.sizes: dict[str, int] = {}  # override reported size without allocating bytes
         self.presigned: list[dict[str, object]] = []
+        self.parts: dict[str, dict[int, bytes]] = {}
 
     def presign_put(
         self, key: str, content_type: str, size_bytes: int, expires_in: int
@@ -54,6 +55,26 @@ class FakeStorage:
 
     def delete(self, key: str) -> None:
         self.objects.pop(key, None)
+
+    # multipart (CT series): parts land in `parts[key]`; complete joins them into the object
+    def start_multipart(self, key: str, content_type: str) -> str:
+        self.parts[key] = {}
+        return f"mpu-{key}"
+
+    def presign_part(
+        self, key: str, upload_id: str, part_number: int, size_bytes: int, expires_in: int
+    ) -> str:
+        return f"https://storage.test/{key}?uploadId={upload_id}&partNumber={part_number}"
+
+    def complete_multipart(self, key: str) -> bool:
+        parts = self.parts.pop(key, None)
+        if not parts:
+            return False
+        self.objects[key] = b"".join(parts[n] for n in sorted(parts))
+        return True
+
+    def abort_multipart(self, key: str) -> None:
+        self.parts.pop(key, None)
 
 
 @dataclass

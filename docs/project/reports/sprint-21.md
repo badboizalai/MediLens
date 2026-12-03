@@ -22,7 +22,7 @@ Re-assess regulation for CT features and build the safe intake path behind flags
 ## Not delivered / carried over
 - S21-T202 DICOM series reading and slice-ordering spike: PR #246 is OPEN and blocked after two review rounds. Nothing in the CT intake path can read a series until it merges. S22 merged T212, T214, T215 and T217 on stubs and synthetic volumes, so the reader is still missing from the real CT path.
 - S21-T210 G0-R (CT) evidence pack (NOT READY): PR #273 is merged. The pack is evidence only; the gate is not signed.
-- Related open work: R8-F7 #280 (de-identification removes unknown tags and encrypted or original attribute sequences) is open, not merged. It may narrow part of R43 but does not replace a tag-by-tag check against the full PS3.15 table.
+- Related open work: R8-F7 #280 (de-identification removes unknown tags and encrypted or original attribute sequences) is merged. It may narrow part of R43 but does not replace a tag-by-tag check against the full PS3.15 table.
 - The CT upload API (#268) has no reader behind it yet, so the flag must stay OFF.
 
 ## Human-only open items

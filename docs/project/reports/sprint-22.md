@@ -24,7 +24,7 @@ Outside the sprint tag: R8-F2 Unit selector (#279) is merged, so generic Unit vi
 - S22-T216 is merged with its flag OFF. No CT view is shown to users, and the flag stays OFF until the CSO review and the reader decision below.
 - S22-T212 real TotalSegmentator run: not done. The worker step is a stub. Depends on LIC-015 (R45).
 - DICOM series reader (S21-T202, PR #246) is still OPEN and blocked. The mesh path works only on synthetic volumes built in code, not on series read from DICOM. See R44.
-- R8-F7 de-identification hardening (#280) is open, not merged.
+- R8-F7 de-identification hardening (#280) is merged.
 
 ## Human-only open items
 - G1-D round-2 sign-off: NOT READY. Human data-curator and regulatory decision on training and model-use rights (LIC-015 UNVERIFIED).
@@ -65,7 +65,6 @@ Proposed carry-over actions for human review:
 | --- | --- | --- |
 | Decide G1-D round 2 outcome for LIC-015 | data-curator, regulatory-privacy-officer | before any GPU run |
 | Decide the series reader path (#246 fix or re-scope) before the CT mesh flag is turned on | medical-imaging-engineer, PO | S23 planning |
-| Review and merge or close #280 (R8-F7 de-identification hardening) | security-engineer, PO | S23 planning |
 
 ## Learned
 - A stub step and synthetic volumes show that the code path works. They do not show that segmentation of real CT is accurate. Every CT figure stays labelled synthetic.

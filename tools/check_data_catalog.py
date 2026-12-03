@@ -74,8 +74,9 @@ def _file_columns(path: Path) -> set[tuple[str, str]]:
                     consts[t.id] = value
     cols: set[tuple[str, str]] = set()
     shared = f"{consts.get('_PK', '')}, {consts.get('_STD', '')}".strip(", ")
-    for name, defs in consts.get("_TABLES", []):
-        cols |= _names(name, f"{shared}, {defs}")
+    for entry in consts.get("_TABLES", []):
+        if isinstance(entry, tuple | list) and len(entry) == 2:  # skip bare-name constants
+            cols |= _names(entry[0], f"{shared}, {entry[1]}")
     for node in ast.walk(tree):
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
             text = node.value

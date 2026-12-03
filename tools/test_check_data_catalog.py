@@ -78,3 +78,9 @@ def test_main_exit_codes(tmp_path):
     empty = tmp_path / "none"
     empty.mkdir()
     assert c.main([str(empty), str(cat)]) == 0
+
+
+def test_non_table_tables_constant_is_ignored(tmp_path):
+    # Regression: a definer migration has `_TABLES = ("a", "b")` (names, not (name, defs) pairs).
+    cols = c.migration_columns(write(tmp_path, '_TABLES = ("extraction_runs", "documents")\n'))
+    assert cols == set()

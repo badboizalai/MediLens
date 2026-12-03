@@ -58,3 +58,15 @@ variable "scan_result_queue_arn" {
   description = "PLACEHOLDER: SQS queue ARN receiving scan results. The queue policy must allow events.amazonaws.com SendMessage from the rule ARN (output scan_result_rule_arn)."
   type        = string
 }
+
+variable "audit_role_arns" {
+  description = "Roles that may use the audit anchor key (the audit integrity job's task role)."
+  type        = list(string)
+  default     = []
+}
+
+variable "audit_anchor_retention_days" {
+  description = "COMPLIANCE-mode Object Lock retention for daily audit anchors. Cannot be shortened for written objects."
+  type        = number
+  default     = 400
+}

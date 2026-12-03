@@ -19,12 +19,13 @@ Một số hồ sơ đã tồn tại dưới dạng tệp số: PDF tải từ c
 - **20 MB** mỗi tệp, áp dụng cho mọi loại.
 - **FHIR JSON: 5 MB** mỗi tệp, tối đa 1.000 mục.
 - **Word: 50 MB** nội dung sau khi giải nén.
-- **Tối đa 30 trang** mỗi hồ sơ, giống như ảnh chụp.
-- Mỗi tệp là một tài liệu. Muốn thêm nhiều tệp, hãy thêm từng tệp.
+- **Tối đa 50 trang** trong một tệp PDF.
+- **Tối đa 30 tệp** mỗi lần tải lên. Mỗi tệp là một tài liệu. Muốn thêm nhiều hơn, hãy thêm từng tệp.
 
 ## 3. Những gì không được chấp nhận
 - Tệp Word có **macro** (ví dụ `.docm`), đối tượng nhúng, hoặc liên kết tới tệp bên ngoài. Hãy lưu một bản không có macro và không có nội dung liên kết, rồi thêm lại.
 - PDF bị **đặt mật khẩu hoặc mã hóa**, hoặc có **đoạn lệnh, hành động khởi chạy hoặc tệp nhúng**. Hãy lưu bản không khóa, hoặc chụp ảnh các trang.
+- PDF dùng **object stream** (cấu trúc bên trong được nén). MediLens không kiểm tra an toàn được các tệp này nên sẽ từ chối (mã lý do `pdf_uninspectable`). Hãy chụp ảnh hoặc quét các trang rồi thêm các ảnh đó.
 - PDF có dữ liệu thêm nằm sau phần cuối của tệp, hoặc tệp không đúng loại như tên đuôi của nó.
 - Tệp FHIR không phải là **Bundle** R4.
 
@@ -36,9 +37,7 @@ Tệp bị từ chối sẽ không được đọc và không tạo hồ sơ nà
 3. **Đối chiếu với bản gốc.** Dùng **Xem trên trang** để xem giá trị được tìm thấy ở đâu, rồi đối chiếu với tệp gốc.
 4. **Xác nhận.** Chỉ thông tin đã xác nhận mới hiển thị trên sơ đồ cơ thể và có thể chia sẻ.
 
-Tệp FHIR mà tất cả mã đều thuộc một Đơn vị (ví dụ mã tim mạch, răng hoặc ung bướu) được ánh xạ trực tiếp từ mã đó. Các tệp FHIR khác được đọc như văn bản, giống như PDF hoặc tài liệu Word. Dù bằng cách nào, dữ liệu nhập vẫn cần bạn xem xét.
-
-Khi một phát hiện xuất hiện ở hai nguồn (ví dụ trong hồ sơ và trong một ảnh), MediLens hiển thị cảnh báo. Mục lấy từ hồ sơ được hiển thị trước, và mục còn lại được giữ lại và đánh dấu *đã thay thế*.
+Chỉ tệp FHIR mà tất cả mã đều là mã tim mạch mới được ánh xạ trực tiếp từ mã. Các tệp FHIR khác, kể cả tệp về răng và ung bướu, được đọc như văn bản, giống như PDF hoặc tài liệu Word. Dù bằng cách nào, dữ liệu nhập vẫn cần bạn xem xét.
 
 ## 5. Quyền riêng tư
 - Tệp số là dữ liệu sức khỏe. Chỉ bạn xem được, trừ khi bạn chia sẻ.

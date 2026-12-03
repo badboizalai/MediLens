@@ -35,7 +35,7 @@ def load_eval(conn: psycopg.Connection, csv_path: Path) -> int:
 
 
 def refresh(conn: psycopg.Connection) -> None:
-    for name in ("01_schema.sql", "02_refresh.sql"):
+    for name in ("01_schema.sql", "02_refresh.sql", "03_product_dashboard.sql"):
         conn.execute((HERE / "sql" / name).read_text())
 
 

@@ -17,6 +17,7 @@ An evidence pack is a **draft for human sign-off**. AI agents never sign a gate,
 | --- | --- | --- | --- |
 | G0 Discovery Go/No-Go | [G0.md](G0.md) | PM + QC | Not yet ready |
 | G0-R Regulatory | [G0-R.md](G0-R.md) | REG | Not yet ready (human REG verification pending) |
+| G0-R (CT) Regulatory re-run | [G0-R-CT.md](G0-R-CT.md) | REG + CSO | Not ready (RDR-002 unsigned, CT hazards pending CSO, DPIA/OTIA not updated for CT) |
 | G2 Feature complete | [G2.md](G2.md) | PM + QC (G2-CS: CSO) | Not ready (2 open S2, model metrics n/m, human sign-offs pending) |
 | G2-CS Clinical safety | [G2-CS.md](G2-CS.md) | CSO | Not ready (human validation, usability, CSO reviews pending) |
 | G3 Production readiness | [G3.md](G3.md) | PM + QC | Not ready (release gate NO-GO, nothing deployed, human sign-offs pending) |

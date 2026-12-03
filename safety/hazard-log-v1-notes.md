@@ -23,6 +23,7 @@ Scale: `CRMP.md` sections 2 to 4. Verify with `python3 .claude/skills/medilens-c
 
 ## Points for the CSO
 - Residual values assume the planned controls land; the implemented-only residual is higher for HZ-001, HZ-002, HZ-003, HZ-019 (golden sets, mapper, banner, identity check are not on main).
+- HZ-019: the consent control is implemented (explicit health_data_processing consent enforced via ConsentGate, 403 on upload: #173, CONSENT-LEGACY #187; web consent step and Settings › Privacy: #176). Evidence: `apps/api/tests/document/test_ai_consent.py`, `apps/web/src/features/privacy/privacy.test.tsx`. Still planned: identity/name-match warning on review (CS-043), so the implemented-only residual stays above the target; scores unchanged pending CSO.
 - A confidently wrong value (right format, confidence >= 0.7) passes the BR-012 gate unreviewed (HZ-001, HZ-015, HZ-017).
 - Spec mismatch: BR-012 says 422 `/errors/unconfirmed-fields`; the API returns 409 with field ids.
 - HZ-005 (S5 residual) still needs explicit CSO sign-off; unchanged.

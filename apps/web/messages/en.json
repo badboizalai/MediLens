@@ -5,7 +5,7 @@
   "dashboard": { "title": "Your records", "empty": "You have not added any records yet.", "upload": "Add a record" },
   "upload": {
     "title": "Add a medical record",
-    "hint": "Take or choose your record (JPG, PNG, HEIC, PDF, up to 20 MB, 30 pages).",
+    "hint": "Take or choose your record (JPG, PNG, HEIC, PDF, DOCX, FHIR JSON, up to 20 MB, 30 pages).",
     "takePhoto": "Take photo",
     "chooseFile": "Choose file",
     "dropHere": "or drop a file here",
@@ -18,7 +18,7 @@
     "submit": "Upload",
     "retry": "Connection lost. Press Retry to continue.",
     "retryButton": "Retry",
-    "badType": "{name}: this format isn't supported. Please use JPG, PNG, HEIC or PDF.",
+    "badType": "{name}: this format isn't supported. Please use JPG, PNG, HEIC, PDF, DOCX or FHIR JSON.",
     "tooLarge": "{name}: the file is too large (max 20 MB, 30 pages). Split it or retake.",
     "empty": "{name}: the file is empty. Please choose another one.",
     "tooManyPages": "A document can have up to 30 pages. Remove some pages or split it.",
@@ -166,7 +166,7 @@
     },
     "rejected": {
       "title": "We couldn't accept this file",
-      "why": "The file is not a supported type (JPG, PNG, HEIC or PDF), is larger than 20 MB, or was already uploaded.",
+      "why": "The file is not a supported type (JPG, PNG, HEIC, PDF, DOCX or FHIR JSON), is larger than 20 MB, or was already uploaded.",
       "action": "Upload again"
     },
     "failed": {

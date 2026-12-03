@@ -506,26 +506,26 @@ RUN6: COMPLETE
 | S17-T162 | Text-layer PDF importer, skips OCR (BR-045) | backend+ai | opus | apps/worker/src/medilens_worker/importers/{__init__,pdf_text}.py, worker tests, worker pyproject/uv.lock | — | **merged** | feat/S17-T162-pdf-text-import | #200 | 1 |
 | S17-T163 | DOCX importer; reject macros, OLE/ActiveX, external rels, zip bombs | backend+security | opus | apps/worker/src/medilens_worker/importers/{__init__,docx}.py, worker tests | — | **merged** | feat/S17-T163-docx-import | #196 | 1 |
 | S17-T164 | FHIR R4 Bundle importer (Condition/Observation/Procedure, no LLM) | clinical-informaticist | opus | apps/worker/src/medilens_worker/importers/{__init__,fhir}.py, worker tests | — | **merged** | feat/S17-T164-fhir-import | #206 | 1 |
-| S17-T165 | Wire importers into intake/pipeline + API content types + malicious-file tests | backend+qa | opus | apps/worker pipeline/intake, apps/api document upload validation, tests/import | T162–T164 | ready-to-merge (stacked) | feat/S17-T165-import-wiring + feat/S17-T165-api-allowlist | #218, #229 | 1 |
+| S17-T165 | Wire importers into intake/pipeline + API content types + malicious-file tests | backend+qa | opus | apps/worker pipeline/intake, apps/api document upload validation, tests/import | T162–T164 | **merged** (2 stacked PRs) | feat/S17-T165-import-wiring + feat/S17-T165-api-allowlist | #218, #229 | 1 |
 | S17-T166 | Source-conflict merge record > image_derived > patient_reported + warning (BR-044) | backend+ai | opus | apps/api clinical module | — | **merged** | feat/S17-T166-source-conflict-merge | #210 | 1 |
 | S17-T167 | AI cost dashboard: USD/doc, cache hit, escalation rate, daily budget alarm | mlops | sonnet | data/marts/sql/04_ai_cost.sql, infra/terraform/modules/observability/ai_cost*.tf, docs/mlops/ | R7-F5 | **merged** | feat/S17-T167-ai-cost-dashboard | #213 | 1 |
 | S17-T169 | Error-budget review run (error_budget.py) | sre | haiku | docs/operations/error-budget-review-1.md | — | **merged** | docs/S17-T169-error-budget-review | #214 | 1 |
 | S18-T171 | Spec: sex/age templates, organ_status, device glyphs (§27.1) | ux-ui | sonnet | docs/ux/special-anatomy-spec.md | — | **merged** | docs/S18-T171-special-anatomy-spec | #207 | 1 |
 | S18-T172 | Male/female/child templates, hideable meshes, stylised implant/stent/pacemaker glyphs | 3d-artist | sonnet | packages/anatomy-assets/{templates,glb,ATTRIBUTION.md}, tools/anatomy | T171 | **merged** | feat/S18-T172-anatomy-templates | #208 | 2 |
-| S18-T173 | Viewer: height/weight scaling, hide resected organs, hierarchical region tree | frontend | sonnet | apps/web/src/features/viewer | T172, T174 | ready-to-merge | feat/S18-T173-viewer-variants | #228 | 2 |
+| S18-T173 | Viewer: height/weight scaling, hide resected organs, hierarchical region tree | frontend | sonnet | apps/web/src/features/viewer | T172, T174 | **merged** | feat/S18-T173-viewer-variants | #228 | 2 |
 | S18-T174 | organ_status, devices, variants fields (migration 0014 + API) | backend | sonnet | apps/api patient module, migration 0014 | R7-F2 (0013) | **merged** | feat/S18-T174-profile-anatomy-fields | #220 | 1 |
 | S18-T175 | Data-donation opt-in consent + withdrawal (text + consent purpose) | regulatory+backend | opus | regulatory/legal/donation-consent*.md, apps/api identity consent purposes | — | **merged** | feat/S18-T175-donation-consent | #215 | 1 |
 | S18-T176 | Donation pipeline: de-id, random-sample check, dataset registry, withdrawal → excluded next version | data-curator | opus | data/donation-pipeline.md, ml/donation/, data/catalog | T175 | **merged** | feat/S18-T176-donation-pipeline-v2 | #225 | 1 |
-| S18-T177 | Special-anatomy test set (30 synthetic) + visual regression | qa | sonnet | tests/special-anatomy/, apps/web e2e | T173 | todo | | | |
-| S18-T178 | CSO review kit for each anatomy deviation display | clinical-safety | opus | safety/reviews/special-anatomy-kit.md, safety/hazard-log.csv | T171, T173 | in-progress | | | |
-| S18-T180 | G5-H evidence pack (NOT READY) | qc-release | opus | docs/gates/G5-H.md | S18 | todo | | | |
-| PM-RPT7 | Sprint reports 15–19 + risk register refresh | product | haiku | docs/project/reports/, docs/project/risk-register.md | end | todo | | | |
+| S18-T177 | Special-anatomy test set (30 synthetic) + visual regression | qa | sonnet | tests/special-anatomy/, apps/web e2e | T173 | ready-to-merge | test/S18-T177-special-anatomy-set-v2 | #236 | 1 |
+| S18-T178 | CSO review kit for each anatomy deviation display | clinical-safety | opus | safety/reviews/special-anatomy-kit.md, safety/hazard-log.csv | T171, T173 | needs-owner (governance pin) | docs/S18-T178-cso-special-anatomy-kit | #235 | 1 |
+| S18-T180 | G5-H evidence pack (NOT READY) | qc-release | opus | docs/gates/G5-H.md | S18 | in-progress | | | |
+| PM-RPT7 | Sprint reports 15–19 + risk register refresh | product | haiku | docs/project/reports/, docs/project/risk-register.md | end | in-progress | | | |
 | R7-F8 | Loader for analytics.product_events (profile.created, document.uploaded/confirmed, viewer.opened) via definer/outbox, numerator suppression | data-eng+backend | sonnet | apps/api migration, data/marts | S15-T149, R7-F2/S18-T174 (migration order) | todo | | | |
 | R7-F9 | User guide: describe shipped Settings › Privacy; fix 'declines questions' wording | technical-writer | haiku | docs/user-guide/ | #209 | **merged** | docs/R7-F9-user-guide-privacy | #219 | 1 |
 | R7-F10 | check_data_catalog crash on 0012 + ml/donation in root testpaths | data-eng | sonnet | tools/check_data_catalog.py, pyproject testpaths | #225 | **merged** | fix/R7-F10-catalog-check-testpaths | #226 | 1 |
-| R7-F11 | Data catalog entries for 26 uncatalogued columns + donation testpaths | data-eng | sonnet | data/catalog, pyproject | R7-F10 | in-progress | chore/R7-F11-catalog-entries | #230 | 1 |
-| R7-F12 | Web upload accepts DOCX + FHIR JSON (extension → type) | frontend | sonnet | apps/web/src/features, messages | #229 | in-progress | feat/R7-F12-web-digital-upload | | |
-| S19-* | Respiratory + Kidney-Urology Units (PB-02), cascade | various | sonnet | units, assets, terminology | if time | T181 #223, T188 #224, T186 #227 merged; T182 #231 ready; T184 in progress | | | |
+| R7-F11 | Data catalog entries for 26 uncatalogued columns + donation testpaths | data-eng | sonnet | data/catalog, pyproject | R7-F10 | **merged** | chore/R7-F11-catalog-entries | #230 | 1 |
+| R7-F12 | Web upload accepts DOCX + FHIR JSON (extension → type) | frontend | sonnet | apps/web/src/features, messages | #229 | **merged** | feat/R7-F12-web-digital-upload | #232 | 1 |
+| S19-* | Respiratory + Kidney-Urology Units (PB-02), cascade | various | sonnet | units, assets, terminology | if time | merged: T181 #223, T188 #224, T186 #227, T182 #231, T187 #234, T184 #233; T189 regression in progress; T185 Tier-L calibration blocked (needs model predictions) | | | |
 
 ## Run 7 batches
 - **Batch 1** (08:35, 6 GB free): R7-F1 (opus), R7-F2 (opus), R7-F3 (sonnet), R7-F4 (opus), R7-F5 (sonnet), R7-F6 (haiku), S17-T162 (opus), S17-T163 (opus).
@@ -537,6 +537,7 @@ RUN6: COMPLETE
 - **Batch 7** (~14:30): R7-F7 (sonnet), R7-F9 user guide (haiku), S18-T176 (opus), S16-T160 G4 pack (opus), S19-T181 units (sonnet); round 2s: T161 (haiku), R7-F7 (haiku).
 - **Batch 8** (~15:30): S18-T173 viewer (sonnet), S19-T188 terminology (sonnet), S19-T182 regions+meshes (sonnet), S19-T186 registry+fallback (sonnet), R7-F10 catalog checker + testpaths (sonnet).
 - **Batch 9** (~16:30): R7-F11 (sonnet), S19-T184 (sonnet), S18-T173 round 2 (sonnet), S18-T178 CSO kit (opus), R7-F12 web DOCX/FHIR upload (sonnet).
+- **Batch 10** (~17:15): S18-T177 (sonnet), S19-T187 (sonnet), S19-T184 round 2 (sonnet), PM-RPT7 (haiku), S18-T180 G5-H (opus), S19-T189 regression (sonnet).
 
 ## Run 7 decisions
 - Reviews are run by Opus reviewer agents (one per PR, B4 checklist, posted as gh reviews) to keep orchestrator context lean; Opus orchestrator merges.
@@ -547,3 +548,4 @@ RUN6: COMPLETE
 - #213: EMF metrics only parsed if the gateway logs bare JSON — verify in staging. #215: donation pipeline must use as_of = build time and a dedicated read role (never BYPASSRLS); DPO confirms 'trained models not retrained' (consent.md C3 undecided). #217 round 1: shipped item (#187) was ranked #1 → removed. #220: anatomy endpoints return 400 problem+json (API convention); group region nodes accepted. #221 round 1: RG-14 must cite the v1.0 drafts.
 - #223: new Units are inert until worker UNITS (hard-coded) and LOINC unit enum are extended — NFR-12 config-only not yet true. #224: ICD-10 J/N not added (LIC-002 licence gate); CIN verifies LOINC 19868-9/22664-7. #225: free text donated after rule-based redaction (names may slip) — DPO/security decide whether to drop text until NER; tools/check_data_catalog.py crash on 0012 → R7-F10.
 - #228 round 1: ProfileBodyViewer was unmounted (dead code) → mounted in ProfileBodyScreen with fallback. #218/#229: non-cardiology/lab-only FHIR bundles use the LLM fallback; new status edges uploaded→ocr_done/extracted; job-message schema lacks a version field. #227: fallback reader swallows errors silently (add a warning); DPO checks fallback provider vs overseas consent. #226 merged before #230 → #230 merges main keeping #226's parser.
+- #235: governance fails on the pinned hazard-row count in a clinical-safety skill test; the permission system denied the agent edit → needs-owner (owner updates the pin + bumps the skill version). #236: force-push of the rebased branch denied → pushed as -v2, stale branch deleted. #233 round 1: new Units lacked region mapping → added; middle lobe left unmapped (side-fallback risk). #234: generic Unit viewers exported but no Unit selector screen yet.

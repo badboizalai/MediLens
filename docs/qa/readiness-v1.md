@@ -54,7 +54,7 @@ PASS 9 / FAIL 12 (re-run; first run was 7 / 14). Merged-PR evidence is cited by 
 | RG-11 | FAIL | No security GO. `docs/security/evidence-pack.md` is evidence only; DAST/fuzz `2026-12-dast-fuzz.md`: 0 High on local API only, Low findings fixed in #183 (open PR) | security-engineer sign-off (human) after staging DAST |
 | RG-12 | FAIL | 0.0: all 20 KnowledgeArticles are `draft-pending-CSO` (`docs/gates/G2-CS.md` row 8) | CSO (human) |
 | RG-13 | FAIL | `docs/operations/dr-drill-1.md` is a LOCAL rehearsal; no AWS drill run, so no days-ago value | SRE + devops (AWS, human) |
-| RG-14 | FAIL | Rollback plan exists: `docs/runbooks/rollback.md` (+ `canary-release-v1.md`, KIT; rollback test NOT RUN) so `rollback_plan_ready` = true. No v1.0 release notes: only `docs/release-notes/internal-S06-S11.md` (internal, not for users), so `release_notes_ready` is left out | technical-writer: user-facing v1.0 release notes |
+| RG-14 | FAIL | Rollback plan exists: `docs/runbooks/rollback.md` (+ `canary-release-v1.md`, KIT; rollback test NOT RUN) so `rollback_plan_ready` = true. User-facing v1.0 release-note drafts exist: `docs/release-notes/v1.0.vi.md` and `docs/release-notes/v1.0.en.md` (#209). Both are DRAFT, claims approval pending (regulatory), so `release_notes_ready` is left out; the gate needs approved notes | regulatory: claims approval of the v1.0 drafts; technical-writer: then mark notes ready |
 | RG-15 | FAIL | G2-CS evidence pack says NOT READY (`docs/gates/G2-CS.md`: met 3, partial 10, human-only 12, not met 1); CSC is draft, unsigned | CSO (human) |
 | RG-16 | PASS | `make governance` run for this task: BLOCK=0 REVIEW=0 PASS (LIC-012/013 WARNs only) | regulatory |
 | RG-17 | FAIL | RDR-001 exists, but no current-for-this-scope confirmation recorded (`docs/gates/G0-R.md`); left out | regulatory (human) |
@@ -92,7 +92,7 @@ The defect counts date from 2026-10-24 and later fixes were not re-triaged, so t
 
 ## Shortest path to GO
 
-1. Agent work: land #181 and #183; wire coverage and an i18n check into CI (tooling done in #189, CI wiring not verified); write user-facing v1.0 release notes (rollback plan done); fix S2 upload hardening; re-triage defects; run E2E where browsers work (clears RG-03/04/14/21 and RG-02 part).
+1. Agent work: land #181 and #183; wire coverage and an i18n check into CI (tooling done in #189, CI wiring not verified); get regulatory claims approval for the v1.0 release-note drafts (rollback plan done); fix S2 upload hardening; re-triage defects; run E2E where browsers work (clears RG-03/04/14/21 and RG-02 part).
 2. Human/AWS: staging deploy, then DAST, load (NFR-03 peak, NFR-04), DR drill (RG-09/13, S2 deploy gap).
 3. Real-model eval on the golden set (RG-06/08/20).
 4. CSO: sign CSC and content (RG-12/15); regulatory: RDR and G1-D (RG-17/19).

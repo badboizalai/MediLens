@@ -20,11 +20,11 @@ Cadence: at most once a month, and only when a new version is needed (for exampl
 3. **Extract.** Export the confirmed records of those profiles as JSON lines (interface below). Store the file only in the restricted donation prefix and delete it after the build.
 4. **Build.** `DONATION_HMAC_KEY=… python ml/donation/build_version.py --records records.jsonl --consented ids.txt --as-of <as_of> --out donation-vN.jsonl`. This step:
    - drops every record whose profile is not in the consented list;
-   - keeps only the allowed fields (`region_code`, `code`, `code_system`, `laterality`, `kind`, `value`, `unit`);
+   - keeps only the allowed fields (`region_code`, `code`, `code_system`, `laterality`, `kind`, `value`, `unit`), and only when the value is a number or a single coded token (no spaces, at most 64 characters) that matches none of the QA scan patterns. Any other value (for example a free-text `value` such as "Nguyen Van Test, 0900000000") is **dropped**, not redacted (security review V15-02);
    - replaces `profile_id` and `record_id` with HMAC-SHA256 pseudonyms (`pid`, `rid`);
-   - turns every date field into its year (`*_date` becomes `*_date_year`) and dates inside free text into their year;
-   - removes every other field (name, phone, address, ID numbers and so on) and also scrubs its value from `text`;
-   - runs `text` through the AI-gateway redactor (`apps/ai-gateway/.../redaction.py`, the only rule-based redactor);
+   - turns every date field into its year (`*_date` becomes `*_date_year`);
+   - **drops `text` by default** (security review V15-03). Regex cannot reliably catch unlabelled personal names, so free text stays out until an NER pass exists and its recall is measured on the de-id QA set (`deidentification-qa.md`). `--include-free-text` turns it on, and it needs DPO approval for that version. When on, the build reduces dates in the text to their year (`1900-01-01`, `1900/01/01`, `01/01/1900`, `ngày 1 tháng 1 năm 1900`), replaces phone numbers, scrubs the values of every other field from the text, and then runs the AI-gateway redactor (`apps/ai-gateway/.../redaction.py`, the only rule-based redactor);
+   - removes every other field (name, phone, address, ID numbers and so on);
    - applies the small-cell rule;
    - appends a manifest row to the registry.
 5. **QA.** `python ml/donation/sample_check.py --in donation-vN.jsonl --seed <int> --names names.txt --sample-out sample.jsonl`. The automated scan covers every record. The DC reviews the sample by hand. Record the seed and the result in `qa_sample_check`.
@@ -40,7 +40,7 @@ Each line holds one confirmed record. Required: `profile_id`, `record_id`. Optio
 
 ## Sample check: size and pass/fail
 - **Size.** 5% of records, at least 20, or all records if there are fewer (`deidentification-qa.md`). The sample is drawn with a seed, so it is reproducible. Use a new seed for each version and record it.
-- **Automated scan.** It runs on all records and uses independent patterns: email, 9- or 12-digit ID, insurance ID, VN phone, full dates, and a list of names. Any hit fails the version (exit code 1). The tool prints only the record index and label, never the matched text.
+- **Automated scan.** It runs on all records and uses its own patterns, not the AI-gateway redactor's: email, 9- or 12-digit ID, insurance ID, VN phone, full dates (ISO, dd/mm/yyyy and Vietnamese word dates), and a list of names. The build imports the phone and date patterns from `sample_check.py`, so the build and the scan cannot drift apart. Any hit fails the version (exit code 1). The tool prints only the record index and label, never the matched text.
 - **Manual review.** Any residual identifier in the sample also fails the version.
 - **On failure.** Fix the rule, rebuild from scratch and draw a new sample. Never hand-edit an output file.
 

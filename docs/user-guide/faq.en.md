@@ -28,13 +28,13 @@ Only you, unless you share. A share gives a clinician view-only access to confir
 Your records are health data and are treated that way. Personal details are removed before text is sent to AI services. Cover other people's names in your photos before you upload.
 
 ### 8. How do I download my data?
-Contact the support channel you were given. We prepare a data bundle with everything held about you. Links to original files in it expire after 15 minutes. The in-app download button is **coming soon**.
+Go to **Settings > Privacy** and choose **Download my data**. You get a copy of the data MediLens holds about you, as a file.
 
 ### 9. How do I delete my data?
-Contact the support channel you were given and ask for deletion. **Deletion is irreversible**: once it is done, your records cannot be recovered, so keep your own copy of anything you need first. The in-app delete button is **coming soon**.
+Go to **Settings > Privacy**, choose **Delete my account**, and type `DELETE MY ACCOUNT` to confirm. **Deletion is irreversible**: your account and the data linked to it are deleted at once, so keep your own copy of anything you need first.
 
 ### 10. How do I withdraw my consent?
-Send a withdrawal request through the support channel. The in-app button is **coming soon**. What happens to your data after withdrawal is described in the privacy notice.
+Go to **Settings > Privacy**, find the consent under **Your choices** and choose **Withdraw**. To give it again, choose **Agree again**.
 
 ## Records and reading
 

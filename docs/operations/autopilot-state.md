@@ -484,12 +484,12 @@ RUN6: COMPLETE
 ## Run 7 backlog
 | ID | Task | Owner | Model | Paths | Depends | Status | Branch | PR | Rounds |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| R7-F1 | BYPASSRLS guard for knowledge ingest, api-events consumer, worker DB clients | backend+security | opus | apps/api knowledge + events consumer entrypoints, apps/worker storage/postgres.py | — | todo | | | |
-| R7-F2 | Audit: UNIQUE seq index (0013) + daily head anchor in S3 Object Lock + guard on integrity job | backend+security | opus | apps/api audit module, migration 0013, infra/terraform/modules/storage (audit-anchor bucket), docs/runbooks/audit-integrity.md | — | todo | | | |
-| R7-F3 | a11y route /settings/privacy + per-page titles | frontend | sonnet | apps/web | — | todo | | | |
-| R7-F4 | HZ-019 control text (consent-required 403 implemented) + CSC row | clinical-safety | opus | safety/hazard-log.csv, safety/CSC.md, safety/hazard-log-v1-notes.md | — | todo | | | |
-| R7-F5 | Prod burn-rate alarms + green-TG unhealthy alarm (Terraform, no apply) | sre | sonnet | infra/terraform/modules/observability, infra/terraform/envs/prod/observability*.tf, docs/runbooks/ | — | todo | | | |
-| R7-F6 | DR runbook deletion-protection step + macros M4/M5 → Settings › Privacy | sre+support | haiku | docs/runbooks/dr-drill.md, tools/dr/, docs/support/macros.md | — | todo | | | |
+| R7-F1 | BYPASSRLS guard for knowledge ingest, api-events consumer, worker DB clients | backend+security | opus | apps/api knowledge + events consumer entrypoints, apps/worker storage/postgres.py | — | in-progress | | | |
+| R7-F2 | Audit: UNIQUE seq index (0013) + daily head anchor in S3 Object Lock + guard on integrity job | backend+security | opus | apps/api audit module, migration 0013, infra/terraform/modules/storage (audit-anchor bucket), docs/runbooks/audit-integrity.md | — | in-progress | | | |
+| R7-F3 | a11y route /settings/privacy + per-page titles | frontend | sonnet | apps/web | — | in-progress | | | |
+| R7-F4 | HZ-019 control text (consent-required 403 implemented) + CSC row | clinical-safety | opus | safety/hazard-log.csv, safety/CSC.md, safety/hazard-log-v1-notes.md | — | in-progress | | | |
+| R7-F5 | Prod burn-rate alarms + green-TG unhealthy alarm (Terraform, no apply) | sre | sonnet | infra/terraform/modules/observability, infra/terraform/envs/prod/observability*.tf, docs/runbooks/ | — | in-progress | | | |
+| R7-F6 | DR runbook deletion-protection step + macros M4/M5 → Settings › Privacy | sre+support | haiku | docs/runbooks/dr-drill.md, tools/dr/, docs/support/macros.md | — | in-progress | | | |
 | R7-F7 | Release gate re-run with coverage + i18n evidence (RG-04/RG-21) | qc-release | sonnet | docs/qa/readiness-v1.md, docs/qa/release-gate-*.json | — | todo | | | |
 | S15-T141 | Beta plan, success criteria, participant consent (VI/EN) | product+regulatory | sonnet | docs/beta/, regulatory/legal/beta-participant-consent*.md | — | todo | | | |
 | S15-T142 | AppConfig feature flags, prod config, budget with 80% alert (Terraform, no apply) | cloud-devops | sonnet | infra/terraform/modules/appconfig, modules/budget, envs/prod/{appconfig,budget}.tf | — | todo | | | |
@@ -503,8 +503,8 @@ RUN6: COMPLETE
 | S16-T155 | Canary rollout plan + 48 h watch runbook + hypercare daily triage runbook | sre+support | sonnet | docs/runbooks/canary-release-v1.md, docs/runbooks/launch-watch-48h.md, docs/support/hypercare-triage.md | — | todo | | | |
 | S16-T160 | G4 evidence pack (NOT READY) | qc-release | opus | docs/gates/G4.md | S15/S16 kits | todo | | | |
 | S17-T161 | RICE backlog v1.5 (rice_score.py) | product | haiku | docs/product/v1.5-backlog.md | — | todo | | | |
-| S17-T162 | Text-layer PDF importer, skips OCR (BR-045) | backend+ai | opus | apps/worker/src/medilens_worker/importers/{__init__,pdf_text}.py, worker tests, worker pyproject/uv.lock | — | todo | | | |
-| S17-T163 | DOCX importer; reject macros, OLE/ActiveX, external rels, zip bombs | backend+security | opus | apps/worker/src/medilens_worker/importers/{__init__,docx}.py, worker tests | — | todo | | | |
+| S17-T162 | Text-layer PDF importer, skips OCR (BR-045) | backend+ai | opus | apps/worker/src/medilens_worker/importers/{__init__,pdf_text}.py, worker tests, worker pyproject/uv.lock | — | in-progress | | | |
+| S17-T163 | DOCX importer; reject macros, OLE/ActiveX, external rels, zip bombs | backend+security | opus | apps/worker/src/medilens_worker/importers/{__init__,docx}.py, worker tests | — | in-progress | | | |
 | S17-T164 | FHIR R4 Bundle importer (Condition/Observation/Procedure, no LLM) | clinical-informaticist | opus | apps/worker/src/medilens_worker/importers/{__init__,fhir}.py, worker tests | — | todo | | | |
 | S17-T165 | Wire importers into intake/pipeline + API content types + malicious-file tests | backend+qa | opus | apps/worker pipeline/intake, apps/api document upload validation, tests/import | T162–T164 | todo | | | |
 | S17-T166 | Source-conflict merge record > image_derived > patient_reported + warning (BR-044) | backend+ai | opus | apps/api clinical module | — | todo | | | |
@@ -523,6 +523,7 @@ RUN6: COMPLETE
 | S19-* | Respiratory + Kidney-Urology Units (PB-02), cascade | various | sonnet | units, assets, terminology | if time | todo | | | |
 
 ## Run 7 batches
+- **Batch 1** (08:35, 6 GB free): R7-F1 (opus), R7-F2 (opus), R7-F3 (sonnet), R7-F4 (opus), R7-F5 (sonnet), R7-F6 (haiku), S17-T162 (opus), S17-T163 (opus).
 
 ## Run 7 decisions
 - Reviews are run by Opus reviewer agents (one per PR, B4 checklist, posted as gh reviews) to keep orchestrator context lean; Opus orchestrator merges.

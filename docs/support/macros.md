@@ -7,7 +7,7 @@ Rules for agents:
 - Text in `[brackets]` is a placeholder the owner must confirm before use.
 - Medical-advice (M1) and emergency (M2) macros are always sent first when the message touches health, and the ticket gets the `safety` flag.
 - Never ask for passwords, login codes, record photos or other personal data by email.
-- These macros describe what MediLens does today. Delete and export are not in the app yet (M4, M5).
+- These macros describe what MediLens does today. Export and account deletion are in Settings > Privacy (M4, M5); the DPO route is the fallback when the user cannot use the app.
 
 ## M1 — Medical advice request (no diagnosis, dosing or prognosis) <!-- claims-ok -->
 
@@ -27,17 +27,17 @@ VI: Cảm ơn bạn đã báo. Bạn có thể sửa mục này ở màn Xem l�
 
 EN: Thank you for telling us. You can correct this item on the Review screen. We have passed this case to our clinical content reviewer. You don't need to email us the record photo; just tell us the item name and where it appears on the screen.
 
-## M4 — Delete my data (routed to DPO)
+## M4 — Delete my data (self-service first, DPO fallback)
 
-VI: Chúng tôi đã nhận yêu cầu xóa dữ liệu của bạn. Hiện ứng dụng chưa có nút xóa, nên bộ phận quyền riêng tư sẽ xử lý yêu cầu này. Chúng tôi có thể cần xác minh bạn là chủ tài khoản. Chúng tôi sẽ xác nhận đã nhận yêu cầu trong vòng [72 giờ — DPO xác nhận]. Trong lúc chờ, bạn có thể dừng mọi chia sẻ đang hiệu lực trong mục Chia sẻ với bác sĩ.
+VI: Chúng tôi đã nhận yêu cầu xóa dữ liệu của bạn. Bạn có thể tự xóa ngay tại Cài đặt > Quyền riêng tư, mục Xóa tài khoản của tôi: nhập DELETE MY ACCOUNT để xác nhận, rồi bấm Xóa tài khoản của tôi. Tài khoản và dữ liệu gắn với tài khoản sẽ bị xóa ngay và không thể hoàn tác. Nếu bạn không đăng nhập được hoặc không thực hiện được trên ứng dụng, bộ phận quyền riêng tư sẽ xử lý yêu cầu thay bạn. Khi đó chúng tôi có thể cần xác minh bạn là chủ tài khoản và sẽ xác nhận đã nhận yêu cầu trong vòng [72 giờ — DPO xác nhận]. Trong lúc chờ, bạn có thể dừng mọi chia sẻ đang hiệu lực trong mục Chia sẻ với bác sĩ.
 
-EN: We have received your request to delete your data. The app does not have a delete button yet, so our privacy team will handle it. We may need to confirm you are the account owner. We will confirm receipt within [72 hours — DPO to confirm]. While you wait, you can stop any active share in Share with a doctor.
+EN: We have received your request to delete your data. You can delete it yourself now: go to Settings > Privacy, open Delete my account, type DELETE MY ACCOUNT to confirm, then select Delete my account. Your account and the data linked to it are deleted immediately and this cannot be undone. If you cannot sign in or cannot complete this in the app, our privacy team will handle the request for you. We may then need to confirm you are the account owner, and we will confirm receipt within [72 hours — DPO to confirm]. While you wait, you can stop any active share in Share with a doctor.
 
-## M5 — Export my data (routed to DPO)
+## M5 — Export my data (self-service first, DPO fallback)
 
-VI: Chúng tôi đã nhận yêu cầu xuất bản sao dữ liệu của bạn. Hiện ứng dụng chưa có chức năng tải xuống, nên bộ phận quyền riêng tư sẽ gửi dữ liệu cho bạn qua kênh bảo mật do chúng tôi chỉ định. Chúng tôi có thể cần xác minh bạn là chủ tài khoản. Chúng tôi sẽ xác nhận đã nhận yêu cầu trong vòng [72 giờ — DPO xác nhận]. Vui lòng không gửi dữ liệu sức khỏe qua email thường.
+VI: Chúng tôi đã nhận yêu cầu xuất bản sao dữ liệu của bạn. Bạn có thể tự tải xuống tại Cài đặt > Quyền riêng tư, mục Tải xuống dữ liệu của tôi, rồi bấm Tải xuống dữ liệu của tôi. Tệp này là bản sao dữ liệu MediLens đang giữ về bạn. Nếu bạn không đăng nhập được hoặc không tải được trên ứng dụng, bộ phận quyền riêng tư sẽ gửi dữ liệu cho bạn qua kênh bảo mật do chúng tôi chỉ định. Khi đó chúng tôi có thể cần xác minh bạn là chủ tài khoản và sẽ xác nhận đã nhận yêu cầu trong vòng [72 giờ — DPO xác nhận]. Vui lòng không gửi dữ liệu sức khỏe qua email thường.
 
-EN: We have received your request for a copy of your data. The app cannot download your data yet, so our privacy team will send it to you through a secure channel we specify. We may need to confirm you are the account owner. We will confirm receipt within [72 hours — DPO to confirm]. Please don't send health data by ordinary email.
+EN: We have received your request for a copy of your data. You can download it yourself now: go to Settings > Privacy, open Download my data, then select Download my data. The file is a copy of the data MediLens holds about you. If you cannot sign in or cannot download it in the app, our privacy team will send it to you through a secure channel we specify. We may then need to confirm you are the account owner, and we will confirm receipt within [72 hours — DPO to confirm]. Please don't send health data by ordinary email.
 
 ## M6 — Upload failed, retake the photo
 

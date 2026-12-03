@@ -83,3 +83,44 @@ def test_reads_files_without_pixels(ct_on, tmp_path):
         d.save_as(p, enforce_file_format=True)
         paths.append(p)
     assert read_ct_series(paths).count == 3
+
+
+def test_mixed_orientation_rejected_not_dropped(ct_on):
+    s = make_ct_series(4)
+    s[2].ImageOrientationPatient = [0, 1, 0, 0, 0, -1]
+    with pytest.raises(SeriesError):
+        read_ct_series(s)
+
+
+def test_ordered_indices_map_back_to_inputs(ct_on):
+    s = make_ct_series(5)
+    shuffled = random.Random(1).sample(s, len(s))
+    info = read_ct_series(shuffled)
+    assert [shuffled[i].SOPInstanceUID for i in info.ordered_indices] == [
+        d.SOPInstanceUID for d in s
+    ]
+
+
+def test_garbage_bytes_raise_series_error(ct_on, tmp_path):
+    f = tmp_path / "x.dcm"
+    f.write_bytes(b"not dicom at all" * 50)
+    with pytest.raises(SeriesError) as e:
+        read_ct_series([f])
+    assert "not dicom" not in str(e.value)
+
+
+@pytest.mark.parametrize("tag", ["PixelSpacing", "Rows", "SOPInstanceUID"])
+def test_missing_required_tag_raises_series_error(ct_on, tag):
+    s = make_ct_series(3)
+    delattr(s[1], tag)
+    with pytest.raises(SeriesError):
+        read_ct_series(s)
+
+
+def test_missing_instance_number_in_fallback_raises_series_error(ct_on):
+    s = make_ct_series(3)
+    for d in s:
+        del d.ImagePositionPatient
+    del s[1].InstanceNumber
+    with pytest.raises(SeriesError):
+        read_ct_series(s)

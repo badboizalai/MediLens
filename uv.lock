@@ -3092,7 +3092,7 @@ requires-dist = [
     { name = "pillow", marker = "extra == 'ocr'", specifier = ">=10" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
     { name = "pydantic", specifier = ">=2.9" },
-    { name = "pydicom", specifier = ">=3.0,<4" },
+    { name = "pydicom", specifier = "==3.0.2" },
     { name = "pypdf", specifier = "==6.21.4" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "setuptools", marker = "extra == 'ocr'", specifier = "<81" },

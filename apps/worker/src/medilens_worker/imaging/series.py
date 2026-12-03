@@ -7,9 +7,11 @@ import statistics
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 import pydicom
 from pydicom.dataset import Dataset
+from pydicom.errors import InvalidDicomError
 
 MAX_SLICES = 2000
 SPACING_TOL = 0.1  # relative; per-slice spacing beyond this from the median is inconsistent
@@ -33,8 +35,9 @@ class SeriesInfo:
     pixel_spacing: tuple[float, float]
     slice_thickness: float | None
     slice_spacing: float | None  # median gap along the normal; None when ordered by InstanceNumber
-    ordered_by: str  # "position" | "instance_number"
+    ordered_by: Literal["position", "instance_number"]
     ordered_sop_uids: tuple[str, ...]
+    ordered_indices: tuple[int, ...]  # positions in the input, in slice order
     duplicates: int
     missing: int
     uniform_spacing: bool
@@ -52,7 +55,10 @@ def require_ct_enabled() -> None:
 def _load(src: Dataset | str | Path) -> Dataset:
     if isinstance(src, Dataset):
         return src
-    return pydicom.dcmread(src, stop_before_pixels=True)
+    try:
+        return pydicom.dcmread(src, stop_before_pixels=True)
+    except (InvalidDicomError, OSError, ValueError, EOFError):
+        raise SeriesError("unreadable DICOM input") from None
 
 
 def _projection(ds: Dataset) -> float:
@@ -70,6 +76,16 @@ def read_ct_series(
     sources: Iterable[Dataset | str | Path], *, max_slices: int = MAX_SLICES
 ) -> SeriesInfo:
     """Order and summarise one CT series. Raises CtDisabledError, SeriesError."""
+    try:
+        return _read(sources, max_slices)
+    except SeriesError:
+        raise
+    except (AttributeError, TypeError, ValueError, IndexError, KeyError):
+        # generic on purpose: never echo tag values from untrusted files
+        raise SeriesError("malformed or incomplete DICOM series") from None
+
+
+def _read(sources: Iterable[Dataset | str | Path], max_slices: int) -> SeriesInfo:
     require_ct_enabled()
     srcs = list(sources)
     if not srcs:
@@ -82,26 +98,32 @@ def read_ct_series(
     uids = {getattr(d, "SeriesInstanceUID", None) for d in dss}
     if len(uids) != 1 or None in uids:
         raise SeriesError("mixed or missing SeriesInstanceUID")
-    if len({(d.Rows, d.Columns, tuple(map(float, d.PixelSpacing))) for d in dss}) != 1:
-        raise SeriesError("inconsistent slice geometry")
-
     positional = all(
         hasattr(d, "ImagePositionPatient") and hasattr(d, "ImageOrientationPatient") for d in dss
     )
-    if positional:
-        keyed = sorted(((_projection(d), d) for d in dss), key=lambda t: t[0])
-    else:  # shortcut: no spacing/gap checks without positions; upgrade if such series appear
-        keyed = sorted(((float(d.InstanceNumber), d) for d in dss), key=lambda t: t[0])
 
-    kept: list[tuple[float, Dataset]] = []
+    def geometry(d: Dataset) -> tuple:
+        iop = tuple(round(float(v), 4) for v in d.ImageOrientationPatient) if positional else ()
+        return (d.Rows, d.Columns, tuple(map(float, d.PixelSpacing)), iop)
+
+    if len({geometry(d) for d in dss}) != 1:
+        raise SeriesError("inconsistent slice geometry")
+    if positional:
+        keyed = sorted(((_projection(d), i, d) for i, d in enumerate(dss)), key=lambda t: t[0])
+    else:  # shortcut: no spacing/gap checks without positions; upgrade if such series appear
+        keyed = sorted(
+            ((float(d.InstanceNumber), i, d) for i, d in enumerate(dss)), key=lambda t: t[0]
+        )
+
+    kept: list[tuple[float, int, Dataset]] = []
     duplicates = 0
     seen_sops: set[str] = set()
-    for pos, d in keyed:
+    for pos, i, d in keyed:
         if d.SOPInstanceUID in seen_sops or (kept and abs(pos - kept[-1][0]) <= POS_TOL):
             duplicates += 1
             continue
         seen_sops.add(d.SOPInstanceUID)
-        kept.append((pos, d))
+        kept.append((pos, i, d))
 
     missing, uniform, spacing = 0, True, None
     if positional and len(kept) > 1:
@@ -111,7 +133,7 @@ def read_ct_series(
             k = max(1, round(g / spacing))
             missing += k - 1
             uniform &= abs(g / k - spacing) <= SPACING_TOL * spacing
-    first = kept[0][1]
+    first = kept[0][2]
     thickness = getattr(first, "SliceThickness", None)
     return SeriesInfo(
         series_uid=str(first.SeriesInstanceUID),
@@ -122,7 +144,8 @@ def read_ct_series(
         slice_thickness=None if thickness is None else float(thickness),
         slice_spacing=spacing,
         ordered_by="position" if positional else "instance_number",
-        ordered_sop_uids=tuple(str(d.SOPInstanceUID) for _, d in kept),
+        ordered_sop_uids=tuple(str(d.SOPInstanceUID) for _, _, d in kept),
+        ordered_indices=tuple(i for _, i, _ in kept),
         duplicates=duplicates,
         missing=missing,
         uniform_spacing=uniform,

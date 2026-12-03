@@ -17,7 +17,7 @@ Flags that exist today (`infra/terraform/envs/prod/appconfig.tf`): `beta_invite_
 | Feature | Gate | Owner | Rollback lever |
 | --- | --- | --- | --- |
 | Digital import (text-layer PDF, `apps/worker/src/medilens_worker/importers`) | `digital_import_enabled` (proposed, off) | backend-engineer | flag off; already imported documents stay |
-| Data donation (consent flows; consent-aware events, migration 0015) | `data_donation_enabled` (proposed, off) | regulatory-privacy-officer, backend-engineer | flag off; the withdrawal / DSR path must stay on and is not flagged |
+| Data donation (consent flows) | `data_donation_enabled` (proposed, off) | regulatory-privacy-officer, backend-engineer | flag off; the withdrawal / DSR path must stay on and is not flagged |
 | Anatomy templates and special anatomy (organ_status, devices, variants; migration 0014) | `anatomy_templates_enabled` (proposed, off); 3D uses existing `viewer_3d_enabled` (off = 2D fallback) | 3d-medical-artist, frontend-engineer | flag off; `viewer_3d_enabled` off |
 | New Units (e.g. respiratory / kidney / urology, `docs/units/`) | `units_v15_enabled` (proposed, off; per-Unit attribute) | frontend-engineer | flag off; region codes stay valid |
 | Model cascade (rule, Tier S, M, L, human; `apps/ai-gateway`) | thresholds are `AI_GATEWAY_*` env, provider is existing `ai_fallback_provider`; proposed `model_cascade_enabled` (off = single tier) | mlops-engineer | flag off, or `ai_fallback_provider` on (`ai-provider-fallback.md`) |

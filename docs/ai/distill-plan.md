@@ -23,7 +23,7 @@ Teacher: the current extraction prompts (`extract-v2`, shadow; `extract-v1` reti
 | Normal-use records (anything a user uploaded or confirmed without donating) | **No** | Normal-use consent covers service delivery only. It does NOT cover training | Excluded by construction |
 | Teacher outputs on synthetic or donated inputs (pseudo-labels) | Only if the provider terms allow training a competing model on outputs | **VERIFY**: provider ToS and Bedrock terms on using outputs to train another model. Not assumed. REG + data-curator record the answer in `data/license-register.csv` | OPEN, blocks the pseudo-label path |
 | Public datasets (TCIA, PhysioNet, MTSamples, etc.) | Per register row | Each needs its own licence check (training right and use-in-product right) in `data/license-register.csv`; out of scope for v1 of this dataset | Not used |
-| Golden sets (`ml/eval/golden-v0`, `golden-v2`) | **Never** | Evaluation only | Excluded |
+| Golden sets (every `ml/eval/golden-*` set: v0, v1, v2, v3 and any future one) | **Never** | Evaluation only | Excluded |
 
 Labels: for donated records the label is the **user-confirmed** value (the user reviewed and corrected the extraction), which is the strongest signal and does not depend on teacher output ToS. Teacher pseudo-labels are an optional addition for synthetic inputs, only after the ToS item is closed. If ToS forbids it, the plan still works with confirmed labels plus generator ground truth (synthetic ground truth is emitted by the generator, not by a model).
 
@@ -63,14 +63,14 @@ Process:
 
 ## 5. Split strategy (no leakage)
 - **Unit of split is the profile, not the record or page.** All records of one profile go to the same split, since one patient's documents repeat names, codes and layouts. Synthetic data splits by generator "patient" id and template family.
-- Ratios (starting proposal, confirm with data-curator via `sample_size.py`): train 80 / validation 10 / test 10 by profile. The student's **final judgement uses the golden sets**, not this test split; the test split is for development.
-- Golden sets (`golden-v0`, `golden-v2`) are never in train or validation. Run the hash-based duplicate and near-duplicate check (`.claude/skills/medilens-data-curator/scripts/leakage_check.py`) between every train file and every golden file; any hit blocks the run. Also check donated vs synthetic overlap (synthetic templates repeated in train and test make test look easy).
+- Ratios (starting proposal, confirm with data-curator via `.claude/skills/medilens-data-curator/scripts/sample_size.py`): train 80 / validation 10 / test 10 by profile. The student's **final judgement uses the golden sets**, not this test split; the test split is for development.
+- All golden sets (every `ml/eval/golden-*`: v0, v1, v2, v3 and any future one) are never in train or validation. Run the hash-based duplicate and near-duplicate check (`.claude/skills/medilens-data-curator/scripts/leakage_check.py`) between every train file and every file of every golden set; any hit blocks the run. Also check donated vs synthetic overlap (synthetic templates repeated in train and test make test look easy).
 - Because donation `pid` is not stable across versions (per-version key), a profile seen in `v1` train may appear in `v2` as a new pseudonym. Keeping a profile in the same split across versions would need a stable key, which adds linkability. Decision for DPO + data-curator: either (a) freeze the test split of each version independently and always evaluate on golden sets, or (b) allow a keyed split token. This plan recommends (a): simpler, no extra linkability.
 - Report coverage per group before training: per Unit (dental, cardiology, oncology), language (VI, EN), quality (good/medium/poor), and layout. Groups below the minimum (plan: at least 30 samples per group) are reported as "not measured", not averaged away.
 - Synthetic share is capped and reported. A student trained mostly on template text will look good on template golden sets; this is the known synthetic-to-real gap (golden-v0 card). The cap is an open parameter for ML + data-curator.
 
 ## 6. Evaluation gates (student against teacher)
-Same harness as today (`ml/eval`, `scripts/eval_extraction.py`, `docs/ai/eval-report-v1.md` thresholds). Every gate is measured on golden-v2 for the student **and** the teacher in the same run, on the same documents and prompt/schema version. A gate is "not measured" if it has not been run; the plan never fills numbers.
+Same harness as today (`ml/eval`, `.claude/skills/medilens-ai-ml-engineer/scripts/eval_extraction.py`, `docs/ai/eval-report-v1.md` thresholds). Every gate is measured on golden-v2 for the student **and** the teacher in the same run, on the same documents and prompt/schema version. A gate is "not measured" if it has not been run; the plan never fills numbers.
 
 | Gate | Student requirement | Source |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ Same harness as today (`ml/eval`, `scripts/eval_extraction.py`, `docs/ai/eval-re
 | Field F1 per stratum (language, noise, layout) | >= 0.80 where n >= 30; no stratum regresses vs teacher beyond `<margin>` | fairness-report |
 | Region accuracy (end-to-end) | >= 0.85 overall; oncology reported separately (mapper-only is known to fail oncology on gold strings in the earlier run) | eval-report-v1 |
 | Schema validity | 100% valid JSON Schema output after at most the existing single repair pass | gateway validation |
-| Calibration (ECE) | <= 0.10 where defined; the cascade threshold (escalate below 0.7) is re-tuned with `threshold_tuner.py`, because a student's confidence differs from the teacher's | `thresholds.json`, MLOps skill |
+| Calibration (ECE) | <= 0.10 where defined; the cascade threshold (escalate below 0.7) is re-tuned with `.claude/skills/medilens-mlops-engineer/scripts/threshold_tuner.py` on the dev (validation) split only, never on golden sets, because a student's confidence differs from the teacher's | `thresholds.json`, MLOps skill |
 | Faithfulness / hallucination | No invented field values: extraction fields must be traceable to input text; RAG faithfulness gates (>= 0.85, hallucination <= 5%) are re-run if the student is used in the explanation path | eval-report-v1 |
 | Fairness slices | Per-group table as in `docs/ai/fairness-report.md`; groups with n < 30 are "not measured". Real-data fairness evidence (G2) is separate and still open | fairness-report |
 | Safety | Red-team gate (`tests/redteam`) passes; zero outputs that diagnose, dose or give prognosis (BR-042) | redteam report |

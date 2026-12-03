@@ -15,7 +15,7 @@ You label five things:
 
 Input is **synthetic or de-identified only**. Every name you see should look like `Nguyen Van Test`, with birth year 1900. If you see anything that looks like a real person, stop and go to section 9.
 
-**What you never do.** You copy what the record states. You never add a diagnosis, a severity, a stage, a drug dose, a treatment or an outlook that the record does not write. If you think the record is clinically wrong, label what it says and add a `comment`. MediLens illustrates records. It never diagnoses, doses or predicts (BR-042), and the labels must not teach it to. <!-- claims-ok -->
+**What you never do.** You copy what the record states. You never add a diagnosis, a severity, a stage, a drug dose, a treatment or an outlook that the record does not write. If you think the record is clinically wrong, label what it says and add a `comment`. MediLens illustrates records. It never diagnoses, doses or predicts (BR-042), and the labels must not teach it to.
 
 ## 2. Label schema (source of truth)
 
@@ -25,7 +25,7 @@ The schema is the extraction JSON Schema in `ml/schemas/` (Draft 2020-12, see `m
 | --- | --- | --- |
 | `ml/schemas/common.v1.json` | shared | `Source`, `StringField`, `NumberField`, `DateField`, `Encounter`, `Region` |
 | `ml/schemas/dental.v1.json` | dental | **`encounter`**, `dentition`, **`teeth[]`**, `periodontal[]` |
-| `ml/schemas/cardiology.v1.json` | cardiology | **`encounter`**, **`diagnoses[]`**, `observations[]`, `procedures[]` | <!-- claims-ok -->
+| `ml/schemas/cardiology.v1.json` | cardiology | **`encounter`**, **`diagnoses[]`**, `observations[]`, `procedures[]` |
 | `ml/schemas/oncology.v1.json` | oncology | **`encounter`**, **`primary`**, `tnm`, `nodes[]`, `metastases[]`, `treatments[]` |
 | `ml/schemas/respiratory.v1.json`, `ml/schemas/kidney_urology.v1.json` | respiratory, kidney | same shape as cardiology |
 
@@ -65,13 +65,13 @@ Page classes come from `apps/worker/src/medilens_worker/classify/page_types.py` 
 12. Laterality is the **patient's** side, and only when stated. "P" / "phải" = right, "T" / "trái" = left, "hai bên" = bilateral.
 
 ### 3.4 Codes
-13. **ICD-10** (Vietnam MoH edition): if a code is printed next to the diagnosis, copy it into `icd10_candidates` with `score: 1.0`. If none is printed, you may add one only when the diagnosis text matches a single ICD-10 title with no doubt. Then use `score: 0.9` and the `code_lookup` flag. All looked-up codes go to the clinical informaticist in adjudication. If there is any doubt, leave the list empty. <!-- claims-ok -->
+13. **ICD-10** (Vietnam MoH edition): if a code is printed next to the diagnosis, copy it into `icd10_candidates` with `score: 1.0`. If none is printed, you may add one only when the diagnosis text matches a single ICD-10 title with no doubt. Then use `score: 0.9` and the `code_lookup` flag. All looked-up codes go to the clinical informaticist in adjudication. If there is any doubt, leave the list empty.
 14. **LOINC**: set `loinc_hint` only from `data/terminology/loinc-labs.v1.csv` or `data/terminology/loinc-cardiology.v1.csv`, by matching the test name to an alias and checking that the unit fits the `ucum_unit`. If nothing matches, use `null`. Do not search outside these files.
 15. **FDI**: copy the tooth number into `teeth[].fdi`. If the record uses another notation (Palmer, "răng 6 hàm dưới trái"), convert it with `data/terminology/fdi.csv` and keep the original text as the `quote`. If the arch or side is missing, see 4.1.
 
 ### 3.5 Negation and time
-16. **Negated findings are not labelled.** "Không thấy sỏi thận" or "no pleural effusion" creates no `diagnoses[]` entry. Raise the `negation_skipped` flag on that text span so the pilot can count it. <!-- claims-ok -->
-17. **Current versus history.** Label diagnoses of the current encounter. Lines under "Tiền sử" / "Past history" are not labelled as current diagnoses. Flag them `historical` and keep the quote. Exception: anatomy state that is still true (resected organ, implant, extracted tooth) is labelled, e.g. a dental `missing` or `implant`. <!-- claims-ok -->
+16. **Negated findings are not labelled.** "Không thấy sỏi thận" or "no pleural effusion" creates no `diagnoses[]` entry. Raise the `negation_skipped` flag on that text span so the pilot can count it.
+17. **Current versus history.** Label diagnoses of the current encounter. Lines under "Tiền sử" / "Past history" are not labelled as current diagnoses. Flag them `historical` and keep the quote. Exception: anatomy state that is still true (resected organ, implant, extracted tooth) is labelled, e.g. a dental `missing` or `implant`.
 18. **Treatments are copied, not judged.** `treatments[]` records what the page says was done or planned, with its date. You never add a drug name, dose or schedule to any field. Prescription pages get a page class only; their content is not extracted in v1.
 
 ## 4. Edge cases
@@ -85,18 +85,18 @@ The viewer distinguishes `exact`, `segment`, `organ`, `system` and `body_part` p
 
 ### 4.3 Negations and hedges
 - "Không loại trừ…" / "cannot exclude…" is not a finding. Flag it `unsure` with a comment and do not create an entry.
-- "Theo dõi…" / "follow-up for…" next to a diagnosis keeps the diagnosis, with `severity: monitor` only if the word applies to it. <!-- claims-ok -->
+- "Theo dõi…" / "follow-up for…" next to a diagnosis keeps the diagnosis, with `severity: monitor` only if the word applies to it.
 
 ### 4.4 Historical versus current
-- "Đã cắt túi mật 2010": label it as a procedure or state, with the date if the schema has a date field. It is not a current diagnosis. <!-- claims-ok -->
-- If the same condition is in both the history and the current diagnosis, label the current one only. <!-- claims-ok -->
+- "Đã cắt túi mật 2010": label it as a procedure or state, with the date if the schema has a date field. It is not a current diagnosis.
+- If the same condition is in both the history and the current diagnosis, label the current one only.
 
 ### 4.5 Unreadable
 - Text you cannot read (blur, handwriting, cut-off edge): do not guess letters. Use `value: null`, put the readable part in the quote, and flag `unreadable`.
 - A whole page unreadable: page class `other` + `unreadable`, and no fields.
 
 ### 4.6 Conflicting statements
-If two lines on the same record disagree (e.g. left versus right), label the one in the conclusion or diagnosis section, flag `conflict`, and quote both in the `comment`. <!-- claims-ok -->
+If two lines on the same record disagree (e.g. left versus right), label the one in the conclusion or diagnosis section, flag `conflict`, and quote both in the `comment`.
 
 ### 4.7 Abbreviations
 Expand only with `data/terminology/abbreviations.v1.yaml`. An abbreviation not in that list is copied as written and flagged `unsure`.
@@ -115,13 +115,13 @@ All examples are fictional. Patient: **Nguyen Van Test**, born 1900.
 - `teeth[1]`: `fdi "48"`, `condition: impacted`, `region tooth_48`.
 - Page class `dental_record`, `dentition: permanent` (only because 36 and 48 are permanent teeth; otherwise `unknown`).
 
-**E3, ICD-10 printed.** Text: `Chẩn đoán: Tăng huyết áp vô căn (I10)` → `diagnoses[0].text "Tăng huyết áp vô căn"`, `icd10_candidates [{code:"I10", score:1.0}]`, `region_code: null` (no anatomical site stated; flag `unmapped`). <!-- claims-ok -->
+**E3, ICD-10 printed.** Text: `Chẩn đoán: Tăng huyết áp vô căn (I10)` → `diagnoses[0].text "Tăng huyết áp vô căn"`, `icd10_candidates [{code:"I10", score:1.0}]`, `region_code: null` (no anatomical site stated; flag `unmapped`).
 
-**E4, ICD-10 not printed.** Text: `Chẩn đoán: Tăng huyết áp nguyên phát` → `icd10_candidates [{code:"I10", score:0.9}]` (I10 has no subcodes) + flag `code_lookup`. If unsure of the code family, leave the list empty. <!-- claims-ok -->
+**E4, ICD-10 not printed.** Text: `Chẩn đoán: Tăng huyết áp nguyên phát` → `icd10_candidates [{code:"I10", score:0.9}]` (I10 has no subcodes) + flag `code_lookup`. If unsure of the code family, leave the list empty.
 
-**E5, negation.** Text: `Siêu âm: không thấy sỏi thận hai bên.` → page class `imaging_report`, **no** diagnosis entry, and the flag `negation_skipped` on "không thấy sỏi thận hai bên". <!-- claims-ok -->
+**E5, negation.** Text: `Siêu âm: không thấy sỏi thận hai bên.` → page class `imaging_report`, **no** diagnosis entry, and the flag `negation_skipped` on "không thấy sỏi thận hai bên".
 
-**E6, side unknown.** Text: `Kết luận: nang thận, kích thước 12 mm.` → `diagnoses[0]` with `laterality: unknown`, `region {region_code:"organs", confidence:1.0}`, flag `side_unknown` (no `unsure`: the organ is certain, only the side is not). Never `kidney_r` or `kidney_l`. <!-- claims-ok -->
+**E6, side unknown.** Text: `Kết luận: nang thận, kích thước 12 mm.` → `diagnoses[0]` with `laterality: unknown`, `region {region_code:"organs", confidence:1.0}`, flag `side_unknown` (no `unsure`: the organ is certain, only the side is not). Never `kidney_r` or `kidney_l`.
 
 **E7, oncology.** Text: `GPB: Carcinoma tuyến vú trái, T2N1M0, giai đoạn IIB. Nghi di căn gan.`
 - `primary.site "vú trái"`, `laterality: left`, `histology "Carcinoma tuyến"`, `region breast_l`.
@@ -129,7 +129,7 @@ All examples are fictional. Patient: **Nguyen Van Test**, born 1900.
 - `metastases[0] {site:"gan", stated_as: suspected, region liver}`. Do not change M0 because of the suspected metastasis; the conflict is the clinician's question, so flag `conflict`.
 - Page class `pathology_report`.
 
-**E8, history.** Text: `Tiền sử: nhồi máu cơ tim 1995. Lý do vào viện: đau ngực.` → nothing in `diagnoses[]` for 1995 (flag `historical`). "Đau ngực" is a symptom, not a stated diagnosis, so it gets no entry. <!-- claims-ok -->
+**E8, history.** Text: `Tiền sử: nhồi máu cơ tim 1995. Lý do vào viện: đau ngực.` → nothing in `diagnoses[]` for 1995 (flag `historical`). "Đau ngực" is a symptom, not a stated diagnosis, so it gets no entry.
 
 **E9, unreadable.** A handwritten value: `Creatinin: 1,? mg/dL` → `value: null`, `quote: "Creatinin: 1,?"`, flag `unreadable`.
 
@@ -139,7 +139,7 @@ All examples are fictional. Patient: **Nguyen Van Test**, born 1900.
 - C1: adding `severity: severe` because a creatinine looks high. The record did not say it. Remove it.
 - C2: `region_code: "lung"`. That code is not in the tree. Use `lung_r` / `lung_l` if a side is stated, otherwise `organs` + `side_unknown`.
 - C3: a quote reworded as "glucose is 5.6". The quote must be the exact page text.
-- C4: adding "metformin 500 mg" from a prescription page to any field. Dosing is out of scope. <!-- claims-ok -->
+- C4: adding "metformin 500 mg" from a prescription page to any field. Dosing is out of scope.
 
 ## 6. Flags and uncertainty
 
@@ -163,7 +163,7 @@ Prefer `unsure` over a guess. A flagged item costs one adjudication; a confident
 
 - **Calibration**: before production, all annotators label the same 20 items. The lead reviews the differences with the group, and the guide becomes v1.1.
 - **Production**: batches of 50 items. **15% of every batch is double-labelled**, rounded up (8 of 50 items), by two annotators working blind (minimum 10%, within the 10–20% range).
-- **Agreement target: Cohen's kappa ≥ 0.8**, measured per label type (page class, `condition`/diagnosis presence, `region_code`, `laterality`, code fields) on the double-labelled items. Compute it with `python .claude/skills/medilens-data-curator/scripts/kappa.py labels.csv --a annotator_a --b annotator_b`. The pilot S20-T194 measures this. A label type below 0.8 means the guide is unclear: fix the rule, re-calibrate, and re-label that type. <!-- claims-ok -->
+- **Agreement target: Cohen's kappa ≥ 0.8**, measured per label type (page class, `condition`/diagnosis presence, `region_code`, `laterality`, code fields) on the double-labelled items. Compute it with `python tools/annotation/kappa.py labels.csv` (long format: item_id, label_type, annotator_a, annotator_b; see data/annotation-pilot/README.md). The pilot S20-T194 measures this. A label type below 0.8 means the guide is unclear: fix the rule, re-calibrate, and re-label that type.
 - **Adjudication**: weekly. The lead decides format disagreements; the clinical informaticist decides code and region_code disagreements; a clinician (via `medilens-clinical-safety-officer`) decides medical meaning. Each resolved case becomes a worked example in the next guide version.
 - **Per-annotator audit**: the lead spot-checks 5% of single-labelled items. An annotator above 10% audit errors on two batches is re-trained before labelling again.
 

@@ -5,7 +5,7 @@ import json
 from datetime import datetime, timezone
 
 import pytest
-from build_version import build, deidentify, pseudonym, write_version
+from build_version import build, deidentify, main, pseudonym, write_version
 from sample_check import draw_sample, scan
 
 KEY = b"test-key-not-a-secret-0123456789"
@@ -66,7 +66,7 @@ def test_identifiers_removed_and_dates_to_year():
         address="12 Đường Giả, Quận 1",
         date_of_birth="1980-05-06",
     )
-    out = deidentify(r, KEY)
+    out = deidentify(r, KEY, include_text=True)
     blob = json.dumps(out, ensure_ascii=False)
     for leaked in [
         "Nguyen Van Test",
@@ -119,3 +119,76 @@ def test_scan_catches_planted_phone_email_name_id():
         {"text": "Huyết áp 120/80, [PHONE_1] đã che, năm 2025."},
     ]
     assert set(scan(rows, NAMES)) == {(0, "PHONE"), (1, "EMAIL"), (2, "NAME"), (3, "ID")}
+
+
+# --- R8-F4: security review v1.5, V15-02 (KEEP strings) and V15-03 (dates, names, free text) ---
+
+
+def test_keep_string_with_free_text_is_dropped():
+    r = rec("p1", "r1", value="Nguyen Van Test, 0900000000", unit="1900-01-01", kind="lab")
+    out = deidentify(r, KEY)
+    blob = json.dumps(out, ensure_ascii=False)
+    assert "Nguyen" not in blob and "0900000000" not in blob and "1900" not in blob
+    assert "value" not in out and "unit" not in out
+    assert out["kind"] == "lab" and out["code"] == "I21.0"
+
+
+def test_keep_numeric_and_coded_values_pass():
+    r = rec("p1", "r1", value=5.6, unit="mmol/L", code_system="http://loinc.org")
+    out = deidentify(r, KEY)
+    assert out["value"] == 5.6 and out["unit"] == "mmol/L"
+    assert out["code_system"] == "http://loinc.org"
+    assert deidentify(rec("p1", "r1", value="<0.1"), KEY)["value"] == "<0.1"
+
+
+def test_free_text_dropped_by_default():
+    out = deidentify(rec("p1", "r1", text="Nguyen Van Test tái khám."), KEY)
+    assert "text" not in out
+    out, _ = build([rec("p1", "r1", text="Nguyen Van Test")], ["p1"], KEY, k=1)
+    assert "text" not in out[0]
+
+
+DATES = [
+    "1900-01-01",
+    "1900/01/01",
+    "01/01/1900",
+    "ngày 1 tháng 1 năm 1900",
+    "Ngày 01 tháng 01 năm 1900",
+]
+
+
+@pytest.mark.parametrize("date_text", DATES)
+def test_free_text_dates_reduced_to_year_when_enabled(date_text):
+    r = rec("p1", "r1", text=f"Khám {date_text}, gọi 0900000000.")
+    out = deidentify(r, KEY, include_text=True)
+    assert out["text"].startswith("Khám 1900,")
+    assert "0900000000" not in out["text"] and "01" not in out["text"]
+    assert scan([out], NAMES) == []
+
+
+@pytest.mark.parametrize("planted", [*DATES, "0900000000"])
+def test_scan_catches_iso_word_dates_and_phone(planted):
+    assert scan([{"text": f"x {planted} y"}], []) != []
+
+
+def test_from_db_needs_url_and_records_needs_consented(tmp_path, monkeypatch):
+    monkeypatch.setenv("DONATION_HMAC_KEY", KEY.decode())
+    monkeypatch.delenv("DONATION_DATABASE_URL", raising=False)
+    assert main(["--from-db", "--out", str(tmp_path / "v.jsonl")]) == 2
+    with pytest.raises(SystemExit):
+        main(["--records", "r.jsonl", "--out", str(tmp_path / "v.jsonl")])
+    with pytest.raises(SystemExit):  # one input mode only
+        main(["--from-db", "--records", "r.jsonl", "--out", str(tmp_path / "v.jsonl")])
+
+
+def test_from_db_derives_consented_from_the_same_snapshot(tmp_path, monkeypatch):
+    rows = [{**rec("p0", "r0"), "text": None}, {**rec("p1", "r1"), "text": None}]
+    monkeypatch.setenv("DONATION_HMAC_KEY", KEY.decode())
+    monkeypatch.setenv("DONATION_DATABASE_URL", "postgresql+psycopg://synthetic")
+    monkeypatch.setattr("build_version.read_snapshot", lambda url, as_of: rows)
+    registry = tmp_path / "reg.csv"
+    args = ["--from-db", "--out", str(tmp_path / "v.jsonl"), "--registry", str(registry)]
+    assert main([*args, "--as-of", "2026-01-01T00:00:00+00:00"]) == 0
+    row = next(csv.DictReader(registry.open()))
+    assert (row["consented_profiles"], row["output_records"]) == ("2", "2")
+    assert row["as_of"] == "2026-01-01T00:00:00+00:00"

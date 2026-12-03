@@ -13,6 +13,8 @@ from medilens_worker.intake.validate import MAX_BYTES, MAX_PDF_PAGES, Rejected
 
 # assumption: fewer non-whitespace chars than this on any page means scanned/image content
 MIN_CHARS_PER_PAGE = 20
+# text render modes that paint nothing: 3 = invisible, 7 = clip only (PDF 32000-1 9.3.6)
+_INVISIBLE_MODES = frozenset({3, 7})
 # action/attachment names never accepted, matching intake's byte-level _ACTIVE check
 _ACTIVE_NAMES = frozenset(
     f"/{n}"
@@ -67,11 +69,24 @@ def extract_text_layer(
             raise Rejected("pdf_too_many_pages")
         if _has_active_content(reader.trailer):
             raise Rejected("pdf_active_content")
-        pages = [page.extract_text() for page in reader.pages]
+        invisible = False
+
+        def _watch_tr(op: bytes, args: list, _cm: object, _tm: object) -> None:
+            nonlocal invisible
+            if op == b"Tr" and args and int(args[0]) in _INVISIBLE_MODES:
+                invisible = True
+
+        pages = [page.extract_text(visitor_operand_before=_watch_tr) for page in reader.pages]
     except Rejected:
         raise
     except Exception as exc:  # pypdf raises many types on hostile input; all mean "unreadable"
         raise Rejected("pdf_malformed") from exc
+    # V15-01: invisible text could steer the LLM unseen. pypdf's visitor_text gets no render
+    # mode, so per-run filtering would mean re-tracking Tr across q/Q; OCR reads only what renders.
+    # shortcut: white-on-white, clipped and off-page text still pass; add a colour/bbox check
+    # (or a 1-page OCR cross-check) if that is abused
+    if invisible:
+        return None
     if not pages or any(len("".join(p.split())) < MIN_CHARS_PER_PAGE for p in pages):
         return None
     return pages

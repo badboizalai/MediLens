@@ -18,6 +18,7 @@ from alembic import command
 from alembic.config import Config
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from medilens.core.config import get_settings
 from medilens.core.db import make_engine, make_session_factory
 from medilens.main import create_app
 from medilens.modules.admin.api import router as admin_r
@@ -63,6 +64,9 @@ ROUTES: dict[Route, str] = {
     ("GET", "/v1/documents/{document_id}"): OWNER,
     ("GET", "/v1/documents/{document_id}/pages/{page_no}/image"): OWNER,
     ("GET", "/v1/documents/{document_id}/events"): OWNER,
+    ("POST", "/v1/profiles/{profile_id}/ct-uploads"): OWNER,
+    ("POST", "/v1/ct-uploads/{upload_id}/complete"): OWNER,
+    ("DELETE", "/v1/ct-uploads/{upload_id}"): OWNER,
     ("GET", "/v1/documents/{document_id}/fields"): OWNER,
     ("PATCH", "/v1/documents/{document_id}/fields/{field_id}"): OWNER,
     ("POST", "/v1/documents/{document_id}/confirm"): OWNER,
@@ -165,6 +169,17 @@ class _Storage:
 
     def delete(self, key: str) -> None: ...
 
+    def start_multipart(self, key: str, content_type: str) -> str:
+        return "u"
+
+    def presign_part(self, key, upload_id, part_number, size_bytes, expires_in):  # type: ignore[no-untyped-def]
+        return f"https://storage.test/{key}?partNumber={part_number}"
+
+    def complete_multipart(self, key: str) -> bool:
+        return False
+
+    def abort_multipart(self, key: str) -> None: ...
+
     def presign_original(self, profile_id, document_id, expires_in):  # type: ignore[no-untyped-def]
         return None
 
@@ -178,6 +193,7 @@ class _Storage:
 def world(pg_url: str) -> Iterator[World]:  # noqa: F811
     mp = pytest.MonkeyPatch()
     mp.setenv("DATABASE_URL", pg_url)
+    mp.setattr(get_settings(), "ct_enabled", True)  # flagged-off routes would 404 for the owner
     cfg = Config(str(API_DIR / "alembic.ini"))
     cfg.set_main_option("script_location", str(API_DIR / "migrations"))
     command.upgrade(cfg, "head")
@@ -208,6 +224,13 @@ def world(pg_url: str) -> Iterator[World]:  # noqa: F811
             text(
                 "INSERT INTO clinical.documents (profile_id, storage_key, sha256, mime, status) "
                 "VALUES (:p, 'k', 'h', 'application/pdf', 'needs_review') RETURNING id"
+            ),
+            {"p": profiles["alice"]},
+        ).scalar_one()
+        ct_upload = c.execute(
+            text(
+                "INSERT INTO clinical.documents (profile_id, storage_key, sha256, mime, status) "
+                "VALUES (:p, 'k-ct', '', 'application/zip', 'uploaded-pending') RETURNING id"
             ),
             {"p": profiles["alice"]},
         ).scalar_one()
@@ -273,6 +296,7 @@ def world(pg_url: str) -> Iterator[World]:  # noqa: F811
     ids = {
         "profile_id": str(profiles["alice"]),
         "document_id": str(doc),
+        "upload_id": str(ct_upload),
         "field_id": str(field),
         "share_id": share,
         "page_no": "1",
@@ -290,6 +314,10 @@ BODIES: dict[Route, dict] = {
     ("POST", "/v1/me/consents/{consent_type}"): {"terms_version": "v1"},
     ("POST", "/v1/profiles/{profile_id}/documents"): {
         "content_type": "application/pdf",
+        "size_bytes": 1000,
+    },
+    ("POST", "/v1/profiles/{profile_id}/ct-uploads"): {
+        "content_type": "application/zip",
         "size_bytes": 1000,
     },
     ("PATCH", "/v1/documents/{document_id}/fields/{field_id}"): {"user_value": "synthetic"},

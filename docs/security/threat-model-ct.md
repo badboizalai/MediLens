@@ -12,7 +12,7 @@ Review this model when ADR-0007 is accepted or changed, when a real CT store or 
 - Feature flag: all CT endpoints and workers sit behind one CT feature flag (AppConfig), default off in every environment.
 - Maturity level A (synthetic or public CT only, for example TCIA / TotalSegmentator data cleared in the License Register). No real patient CT may enter any environment until gate G3-P and section 8 conditions are met.
 - Data classes: C4 raw DICOM (headers and pixels hold identity and health data), de-identified DICOM (still C4: pixels can re-identify), masks, meshes and GLB (C4, derived from the patient's body); C3 the mapping from study to profile and the original-to-new UID map; C2 job metadata, audit.
-- Task ids for owners come from the sprint plan: S21-T202 DICOM spike (parse, ordering), S21-T203 de-identification, S21-T204 imaging storage ADR, S21-T206a safe unzip worker, S21-T206b presigned multipart ZIP upload, S22-T211 slice viewer, S22-T212 TotalSegmentator GPU worker, S22-T213 GPU serving scale-to-zero, S22-T214 label to region_code map, S22-T215 mesh/GLB export, S22-T216 CT meshes in 3D viewer.. New follow-ups use ids CT-Oxx (section 7).
+- Task ids for owners come from the sprint plan: S21-T202 DICOM spike (parse, ordering), S21-T203 de-identification, S21-T204 imaging storage ADR, S21-T206a safe unzip worker, S21-T206b presigned multipart ZIP upload, S22-T211 slice viewer, S22-T212 TotalSegmentator GPU worker, S22-T213 GPU serving scale-to-zero, S22-T214 label to region_code map, S22-T215 mesh/GLB export, S22-T216 CT meshes in 3D viewer. New follow-ups use ids CT-Oxx (section 7).
 
 ## 2. Assets
 | Asset | Class | Why it matters |

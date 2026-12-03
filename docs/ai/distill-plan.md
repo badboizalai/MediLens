@@ -136,4 +136,4 @@ Agents prepare evidence; humans decide.
 2. Decide split option (a) or (b) and the synthetic cap with data-curator and DPO.
 3. Generate a synthetic training set with its own card and seed range, separate from the golden sets.
 4. Define the model-canary procedure with mlops and cloud-devops-engineer.
-5. Run the leakage check dry-run on synthetic train vs golden-v2 (no real data needed).
+5. Run the leakage check dry-run on synthetic train vs every golden-* set (no real data needed).

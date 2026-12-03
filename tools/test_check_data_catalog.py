@@ -78,3 +78,10 @@ def test_main_exit_codes(tmp_path):
     empty = tmp_path / "none"
     empty.mkdir()
     assert c.main([str(empty), str(cat)]) == 0
+
+
+def test_non_pair_tables_constant_is_ignored(tmp_path):
+    (tmp_path / "0002_y.py").write_text(
+        '_TABLES = ("a", "b")\n_X = {"k": "v"}\n_TABLES = ("a", "b", "c")\n'
+    )
+    assert c.migration_columns(tmp_path) == set()

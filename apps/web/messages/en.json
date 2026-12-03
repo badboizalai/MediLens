@@ -306,6 +306,32 @@
     "unmappedHint": "These notes could not be matched to a place on the body map.",
     "statedInRecord": "stated in your record"
   },
+  "unitViewer": {
+    "detailTitle": "What your record notes, by place",
+    "detailEmpty": "Nothing noted for this area in your record.",
+    "respiratory": {
+      "title": "Lungs",
+      "intro": "The map shows each whole lung. Lobes noted in your record are listed below it."
+    },
+    "kidney_urology": {
+      "title": "Kidneys and urinary tract",
+      "intro": "The map shows the kidneys (back view) and bladder (front view). Ureters have no place on the map, so they are listed below it."
+    },
+    "regions": {
+      "lung_r": "Right lung",
+      "lung_l": "Left lung",
+      "lung_r_upper": "Right lung, upper lobe",
+      "lung_r_middle": "Right lung, middle lobe",
+      "lung_r_lower": "Right lung, lower lobe",
+      "lung_l_upper": "Left lung, upper lobe",
+      "lung_l_lower": "Left lung, lower lobe",
+      "kidney_r": "Right kidney",
+      "kidney_l": "Left kidney",
+      "ureter_r": "Right ureter",
+      "ureter_l": "Left ureter",
+      "bladder": "Urinary bladder"
+    }
+  },
   "oncology": {
     "title": "Oncology summary",
     "summaryNote": "Summary view: the main site noted in your record. Details are hidden until you choose to see them.",

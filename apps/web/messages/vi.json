@@ -306,6 +306,32 @@
     "unmappedHint": "Những ghi chú này chưa khớp được với vị trí nào trên sơ đồ cơ thể.",
     "statedInRecord": "được ghi trong hồ sơ của bạn"
   },
+  "unitViewer": {
+    "detailTitle": "Hồ sơ của bạn ghi gì, theo vị trí",
+    "detailEmpty": "Hồ sơ của bạn không ghi gì ở vùng này.",
+    "respiratory": {
+      "title": "Phổi",
+      "intro": "Sơ đồ hiển thị từng bên phổi. Các thùy được ghi trong hồ sơ của bạn nằm trong danh sách bên dưới."
+    },
+    "kidney_urology": {
+      "title": "Thận và đường tiết niệu",
+      "intro": "Sơ đồ hiển thị thận (nhìn từ phía sau) và bàng quang (nhìn từ phía trước). Niệu quản không có vị trí trên sơ đồ nên được liệt kê bên dưới."
+    },
+    "regions": {
+      "lung_r": "Phổi phải",
+      "lung_l": "Phổi trái",
+      "lung_r_upper": "Phổi phải, thùy trên",
+      "lung_r_middle": "Phổi phải, thùy giữa",
+      "lung_r_lower": "Phổi phải, thùy dưới",
+      "lung_l_upper": "Phổi trái, thùy trên",
+      "lung_l_lower": "Phổi trái, thùy dưới",
+      "kidney_r": "Thận phải",
+      "kidney_l": "Thận trái",
+      "ureter_r": "Niệu quản phải",
+      "ureter_l": "Niệu quản trái",
+      "bladder": "Bàng quang"
+    }
+  },
   "oncology": {
     "title": "Tóm tắt ung bướu",
     "summaryNote": "Chế độ tóm tắt: vị trí chính được ghi trong hồ sơ của bạn. Chi tiết được ẩn cho đến khi bạn chọn xem.",

@@ -10,7 +10,7 @@ Placeholders are in `<angle brackets>`. Recruiting and signing are done by human
 - Engagement type: `<service contract | part-time employment>`. Start date: `<date>`.
 
 ## 2. The work
-You label medical-record pages (page class, extracted fields, codes, body regions) following the current Annotation Guideline. The work is to **copy what the record states**. You are not asked to give, and must not add, any diagnosis, dosing, treatment or prognosis. MediLens is not a medical service, and this engagement does not create any clinician-patient relationship.
+You label medical-record pages (page class, extracted fields, codes, body regions) following the current Annotation Guideline. The work is to **copy what the record states**. You are not asked to give, and must not add, any diagnosis, dosing, treatment or prognosis. MediLens is not a medical service, and this engagement does not create any clinician-patient relationship. <!-- claims-ok -->
 
 ## 3. Pay (transparent)
 | Item | Rate | Notes |

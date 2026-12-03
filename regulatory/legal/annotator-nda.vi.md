@@ -10,7 +10,7 @@ Phần cần điền nằm trong `<ngoặc nhọn>`. Việc tuyển dụng và k
 - Hình thức: `<hợp đồng dịch vụ | lao động bán thời gian>`. Ngày bắt đầu: `<ngày>`.
 
 ## 2. Công việc
-Bạn gán nhãn các trang hồ sơ y tế (loại trang, trường thông tin được trích xuất, mã, vùng cơ thể) theo Hướng dẫn gán nhãn hiện hành. Công việc là **chép lại đúng những gì hồ sơ ghi**. Bạn không được yêu cầu, và không được thêm, bất kỳ chẩn đoán, liều dùng, điều trị hay tiên lượng nào. MediLens không phải dịch vụ y tế, và thỏa thuận này không tạo ra quan hệ thầy thuốc - người bệnh nào.
+Bạn gán nhãn các trang hồ sơ y tế (loại trang, trường thông tin được trích xuất, mã, vùng cơ thể) theo Hướng dẫn gán nhãn hiện hành. Công việc là **chép lại đúng những gì hồ sơ ghi**. Bạn không được yêu cầu, và không được thêm, bất kỳ chẩn đoán, liều dùng, điều trị hay tiên lượng nào. MediLens không phải dịch vụ y tế, và thỏa thuận này không tạo ra quan hệ thầy thuốc - người bệnh nào. <!-- claims-ok -->
 
 ## 3. Thù lao (minh bạch)
 | Hạng mục | Mức | Ghi chú |
@@ -34,7 +34,7 @@ Bạn gán nhãn các trang hồ sơ y tế (loại trang, trường thông tin 
 
 ## 5. Xử lý dữ liệu
 1. Chỉ làm việc trong công cụ gán nhãn của MediLens, bằng tài khoản cá nhân của bạn. Không dùng chung tài khoản hay mật khẩu.
-2. Không sao chép dữ liệu ra ngoài: không chụp màn hình, không chụp ảnh màn hình, không tải xuống, không dán sang ứng dụng khác, công cụ AI, tin nhắn hay ghi chú.
+2. Không sao chép dữ liệu ra ngoài: không chụp màn hình, không dùng thiết bị khác chụp ảnh màn hình, không tải xuống, không dán sang ứng dụng khác, công cụ AI, tin nhắn hay ghi chú.
 3. Chỉ dùng thiết bị do MediLens cấp hoặc chấp thuận. Không dùng điện thoại hay máy tính cá nhân cho dữ liệu dự án.
 4. Làm việc ở nơi riêng tư, người khác không nhìn thấy màn hình.
 5. Báo mất thiết bị, nghi ngờ lộ dữ liệu, hoặc phát hiện thông tin định danh trông như thật trong dữ liệu cho `<liên hệ trưởng nhóm>` và DPO `<liên hệ DPO>` **ngay trong ngày**. Không sao chép hay mô tả thông tin định danh đó.

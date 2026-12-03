@@ -6,7 +6,7 @@ import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from 'rea
 import { Box3, Color, MeshStandardMaterial, Vector3, type Mesh, type Object3D } from 'three';
 import { FPS_WARMUP_S, FPS_WINDOW_S, MAX_DPR, MIN_FPS } from './budget';
 import type { VariantPlan } from '../variants';
-import { NEUTRAL_COLOR, isLod1, regionOf, severityColor, type CameraApi, type Region3D } from './logic';
+import { NEUTRAL_COLOR, hideUnknown, isLod1, regionOf, severityColor, type CameraApi, type Region3D } from './logic';
 
 // Bundler resolves these to hashed static assets served from 'self' (CSP connect-src).
 const URLS = {
@@ -30,6 +30,8 @@ export type Scene3DProps = {
   selected: string | null;
   plan?: VariantPlan;
   onPick: (code: string | null) => void;
+  /** CT-derived GLB (S22-T216): replaces the template; meshes outside `known` are hidden and reported. */
+  alt?: { url: string; known: ReadonlySet<string | undefined>; onUnknown?: (names: string[]) => void };
   /** Called once if average FPS stays below MIN_FPS after warm-up. */
   onLowFps?: () => void;
   /** Filled with the camera actions once the controls exist. */
@@ -67,11 +69,12 @@ function Glyphs({ root, glyphs }: { root: Object3D; glyphs: VariantPlan['glyphs'
   );
 }
 
-function Model({ model, regions, selected, plan, onPick }: Omit<Scene3DProps, 'onLowFps'>) {
-  const { scene } = useGLTF(model === 'body' ? TEMPLATES[plan?.templateId ?? 'default'] : URLS[model]);
+function Model({ model, regions, selected, plan, onPick, alt }: Omit<Scene3DProps, 'onLowFps'>) {
+  const { scene } = useGLTF(alt ? alt.url : model === 'body' ? TEMPLATES[plan?.templateId ?? 'default'] : URLS[model]);
   const root = useMemo(() => scene.clone(true), [scene]);
   const meshes = useMemo(() => {
     const out: Mesh[] = [];
+    const unknown = alt ? hideUnknown(root, alt.known) : [];
     root.traverse((o) => {
       const m = o as Mesh;
       if (!m.isMesh) return;
@@ -79,7 +82,9 @@ function Model({ model, regions, selected, plan, onPick }: Omit<Scene3DProps, 'o
       m.material = new MeshStandardMaterial();
       out.push(m);
     });
+    if (unknown.length) queueMicrotask(() => alt?.onUnknown?.(unknown));
     return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- alt is a fresh object per render; root change is the real trigger
   }, [root]);
 
   // Materials are per-mesh (ours); geometry/textures belong to the shared, cached GLTF.

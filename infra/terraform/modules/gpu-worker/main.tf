@@ -136,16 +136,6 @@ data "aws_iam_policy_document" "task" {
     actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
     resources = [var.queue_kms_key_arn, var.deid_kms_key_arn]
   }
-  statement {
-    sid       = "CostMetric"
-    actions   = ["cloudwatch:PutMetricData"]
-    resources = ["*"] # PutMetricData does not support resource-level ARNs; namespace-conditioned
-    condition {
-      test     = "StringEquals"
-      variable = "cloudwatch:namespace"
-      values   = ["MediLens/GpuWorker"]
-    }
-  }
 }
 
 resource "aws_iam_role_policy" "task" {
@@ -175,7 +165,7 @@ resource "aws_launch_template" "this" {
   block_device_mappings {
     device_name = "/dev/xvda"
     ebs {
-      volume_size = 100
+      volume_size = var.root_volume_gb
       encrypted   = true
     }
   }
@@ -247,6 +237,7 @@ resource "aws_ecs_task_definition" "this" {
   network_mode             = "awsvpc"
   execution_role_arn       = aws_iam_role.execution[0].arn
   task_role_arn            = aws_iam_role.task[0].arn
+  memory                   = var.task_memory
   tags                     = var.tags
 
   container_definitions = jsonencode([{

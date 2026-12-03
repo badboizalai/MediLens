@@ -32,12 +32,12 @@ Scope: run TotalSegmentator on **de-identified** CT series, scale to zero when i
 
 Spot interruption: the instance is drained (`ECS_ENABLE_SPOT_INSTANCE_DRAINING`), the message is not deleted, and SQS redelivers it after the visibility timeout. Therefore:
 - The handler must be **idempotent**: output key is deterministic (`output/<study_id>/<model_version>/...`); a rerun overwrites with identical content; downstream registration upserts by `(study_id, model_version)`.
-- Visibility timeout must exceed the p95 job time (extend with `ChangeVisibilityMessage` for long jobs); `max_receive_count` then DLQ, which already pages (`dlq_depth` alarm in the sqs module).
+- Visibility timeout must exceed the p95 job time (extend with `ChangeMessageVisibility` for long jobs); `max_receive_count` then DLQ, which already pages (`dlq_depth` alarm in the sqs module).
 - Delete the message only after the output is fully written.
 
 ## Security (reviewer: security)
 - Private subnets, no public IP, no ingress, egress 443 only (use VPC endpoints for SQS/S3/ECR/logs/KMS; NAT only if endpoints are missing).
-- Task role: SQS consume on one queue, `s3:GetObject` on `<prefix>/input/*`, `s3:PutObject` on `<prefix>/output/*`, `s3:ListBucket` conditioned on the prefix, KMS on the queue and de-id keys only. `PutMetricData` is namespace-conditioned (`MediLens/GpuWorker`).
+- Task role: SQS consume on one queue, `s3:GetObject` on `<prefix>/input/*`, `s3:PutObject` on `<prefix>/output/*`, `s3:ListBucket` conditioned on the prefix, KMS on the queue and de-id keys only. No `PutMetricData`: metrics go out as EMF log lines (CloudWatch Logs).
 - Logs: CloudWatch log group encrypted with a CMK, retention variable. The worker logs ids and timings only, never DICOM tags or filenames from the source.
 - IMDSv2 required, EBS encrypted, image pinned by digest from private ECR.
 

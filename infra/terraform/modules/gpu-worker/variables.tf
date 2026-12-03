@@ -60,3 +60,15 @@ variable "tags" {
   type    = map(string)
   default = {}
 }
+
+variable "task_memory" {
+  description = "Task-level memory (MiB); required for EC2 launch type. Keep below the instance RAM minus ECS agent overhead."
+  type        = number
+  default     = 14336
+}
+
+variable "root_volume_gb" {
+  description = "Root EBS size (GiB); holds the model image and scratch."
+  type        = number
+  default     = 100
+}

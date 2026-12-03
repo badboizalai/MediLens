@@ -60,8 +60,9 @@ AI can show what the code and documents do. Only REG and the CSO can confirm BR-
 5. **Architecture owner (human):** accept or change ADR-0007. The security engineer then re-checks the CT threat model.
 6. **PM (owner):** decide on the blocked series reader PR #246 (allow round 3, or merge with a follow-up task).
 7. **Reviewers:** finish the review of mesh quality tests PR #275. CT upload (#268), mesh (#271) and CT test strategy (#272) are merged; merging is not approval of this gate.
-8. **REG + data-curator:** verify LIC-014..LIC-017 and co-sign LIC-018 (also needed for G1-D round 2).
+8. **REG + data-curator:** verify LIC-014..LIC-017 (incl. LIC-015 TotalSegmentator weights: commercial and product use of the model) and co-sign LIC-018 (also needed for G1-D round 2).
 9. **REG + CSO:** confirm or reject checklist B1-B8 and sign section 4.
+10. **Cloud/DevOps (owner deploy, before `ct_enabled` is turned on):** grant the API task role `s3:ListBucketMultipartUploads`, `s3:ListMultipartUploadParts` and `s3:AbortMultipartUpload` on the quarantine bucket (recorded in #268).
 
 ## 4. Sign-off (humans only)
 | Role | Name | Decision (GO / NO-GO / GO with conditions) | Conditions | Signature | Date |

@@ -26,11 +26,14 @@
 - {terms: [tĩnh mạch phổi, pulmonary vein, pulmonary veins], right: pulmonary_veins_r, left: pulmonary_veins_l}
 - {terms: [tĩnh mạch chủ trên, superior vena cava], code: vena_cava_superior}
 - {terms: [tĩnh mạch chủ dưới, inferior vena cava], code: vena_cava_inferior}
+- {terms: [thùy trên phổi, upper lobe], right: lung_r_upper, left: lung_l_upper}
+- {terms: [thùy dưới phổi, lower lobe], right: lung_r_lower, left: lung_l_lower}
 - {terms: [phổi, lung], right: lung_r, left: lung_l}
 - {terms: [gan, liver, hepatic], code: liver}
 - {terms: [não, brain], code: brain}
 - {terms: [tuyến thượng thận, thượng thận, adrenal], right: adrenal_r, left: adrenal_l}
 - {terms: [thận, kidney, renal], right: kidney_r, left: kidney_l}
+- {terms: [niệu quản, ureter], right: ureter_r, left: ureter_l}
 - {terms: [vú, tuyến vú, breast], right: breast_r, left: breast_l}
 - {terms: [dạ dày, stomach, gastric], code: stomach}
 - {terms: [tuyến tụy, tụy, pancreas, pancreatic], code: pancreas}

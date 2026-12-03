@@ -33,6 +33,16 @@ variable "green_target_group_arn" {
   default     = null
   description = "ARN of the green target group (blue/green). Null skips the green unhealthy-targets alarm."
 }
+variable "enable_ai_cost_monitoring" {
+  type        = bool
+  default     = false
+  description = "AI cost dashboard and daily-budget alarm on the ai-gateway EMF metrics (S17-T167); needs the gateway emitting."
+}
+variable "ai_daily_budget_usd" {
+  type        = number
+  default     = 1
+  description = "Daily AI spend that triggers the alarm; cost plan caps LLM at 30 USD/month (~1 USD/day)."
+}
 variable "enable_burn_rate_alarms" {
   type        = bool
   default     = false

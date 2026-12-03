@@ -6,7 +6,7 @@ compatibility: scripts/check_glb_regions.py needs Python 3.10+ (standard library
 metadata:
   project: MediLens
   role: frontend-engineer
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 # MediLens Frontend Engineer

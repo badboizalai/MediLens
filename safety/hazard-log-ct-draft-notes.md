@@ -14,7 +14,7 @@
 | HZ-029 | Segmentation puts an organ in the wrong place or size, or draws a resected organ | 9 ALARP, then 6 ALARP | S22-T212 segmentation, S22-T214 label map, S22-T216 viewer, S22-T217 mesh quality |
 | HZ-030 | Display implies a measurement (tumour size or volume) | 12 U, then 4 A | S22-T211, S22-T214, S22-T215 mesh/GLB, S22-T216 |
 | HZ-031 | Left and right flipped by DICOM orientation | 9 ALARP, then 3 A | S21-T202 DICOM spike (#246), S21-T209 DICOM test set, S22-T211, S22-T216 |
-| HZ-032 | Wrong series or another patient mixed into a ZIP | 9 ALARP, then 3 A | S21-T206 ZIP upload, S21-T209, S22-T211 |
+| HZ-032 | Wrong series or another patient mixed into a ZIP | 9 ALARP, then 3 A | S21-T206a safe unzip (#258), S21-T206b upload API, S21-T209, S22-T211 |
 | HZ-033 | Burned-in text or leftover identity shown | 9 ALARP, then 3 A | S21-T203 de-identification, S21-T205 threat model, S21-T209 |
 | HZ-034 | Mesh from a different study date | 9 ALARP, then 3 A | S22-T215, S22-T216 (report linking is in S23) |
 | HZ-035 | Window presets or colours suggest an abnormal finding | 9 ALARP, then 3 A | S22-T211 |

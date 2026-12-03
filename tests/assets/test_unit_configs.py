@@ -37,7 +37,7 @@ def problems(cfg):
     return out
 
 
-@pytest.mark.parametrize("name", ["dental", "cardiology"])
+@pytest.mark.parametrize("name", ["dental", "cardiology", "respiratory", "kidney_urology"])
 def test_unit_config_is_valid(name):
     cfg = load(name)
     assert cfg["unit_code"] == name

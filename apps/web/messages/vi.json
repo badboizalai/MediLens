@@ -5,7 +5,7 @@
   "dashboard": { "title": "Hồ sơ của bạn", "empty": "Bạn chưa thêm hồ sơ nào.", "upload": "Thêm hồ sơ" },
   "upload": {
     "title": "Thêm hồ sơ y tế",
-    "hint": "Chụp hoặc chọn hồ sơ của bạn (JPG, PNG, HEIC, PDF, tối đa 20 MB, 30 trang).",
+    "hint": "Chụp hoặc chọn hồ sơ của bạn (JPG, PNG, HEIC, PDF, DOCX, JSON FHIR, tối đa 20 MB, 30 trang).",
     "takePhoto": "Chụp ảnh",
     "chooseFile": "Chọn tệp",
     "dropHere": "hoặc kéo thả tệp vào đây",
@@ -18,7 +18,7 @@
     "submit": "Tải lên",
     "retry": "Mất kết nối. Nhấn Thử lại để tiếp tục.",
     "retryButton": "Thử lại",
-    "badType": "{name}: định dạng này chưa được hỗ trợ. Hãy dùng JPG, PNG, HEIC hoặc PDF.",
+    "badType": "{name}: định dạng này chưa được hỗ trợ. Hãy dùng JPG, PNG, HEIC, PDF, DOCX hoặc JSON FHIR.",
     "tooLarge": "{name}: tệp quá lớn (tối đa 20 MB, 30 trang). Hãy chia nhỏ hoặc chụp lại.",
     "empty": "{name}: tệp trống. Hãy chọn tệp khác.",
     "tooManyPages": "Một tài liệu có tối đa 30 trang. Hãy bớt trang hoặc chia nhỏ.",
@@ -166,7 +166,7 @@
     },
     "rejected": {
       "title": "Chúng tôi chưa nhận được tệp này",
-      "why": "Tệp không đúng loại hỗ trợ (JPG, PNG, HEIC hoặc PDF), lớn hơn 20 MB, hoặc đã được tải lên trước đó.",
+      "why": "Tệp không đúng loại hỗ trợ (JPG, PNG, HEIC, PDF, DOCX hoặc JSON FHIR), lớn hơn 20 MB, hoặc đã được tải lên trước đó.",
       "action": "Tải lên lại"
     },
     "failed": {

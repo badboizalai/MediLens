@@ -70,3 +70,34 @@ def test_flag_off_refused(monkeypatch):
     monkeypatch.delenv("WORKER_CT_ENABLED")
     with pytest.raises(CtDisabledError):
         mask_to_glb({"liver": [np.ones((3, 3, 3), bool)]}, SP)
+
+
+def _mesh(g, b):
+    jl = struct.unpack("<I", b[12:16])[0]
+    bin0 = 28 + jl
+    p = g["meshes"][0]["primitives"][0]
+    av, ai = g["accessors"][p["attributes"]["POSITION"]], g["accessors"][p["indices"]]
+    vb, ib = g["bufferViews"][av["bufferView"]], g["bufferViews"][ai["bufferView"]]
+    v = np.frombuffer(b, "<f4", av["count"] * 3, bin0 + vb["byteOffset"]).reshape(-1, 3)
+    f = np.frombuffer(b, "<u4", ai["count"], bin0 + ib["byteOffset"]).reshape(-1, 3)
+    return v.astype(np.float64), f
+
+
+def test_faces_ccw_outward():
+    b = mask_to_glb({"liver": [ball((40, 40, 40), (20, 20, 20), 12)]}, SP)
+    v, f = _mesh(parse(b), b)
+    vol = np.einsum("ij,ij->i", v[f[:, 0]], np.cross(v[f[:, 1]], v[f[:, 2]])).sum() / 6
+    assert vol > 0  # test-only check; the module never computes volume (BR-042)
+
+
+def test_no_padding_offset():
+    sp = (2.0, 2.0, 2.0)
+    b = mask_to_glb({"liver": [ball((30, 30, 30), (10, 10, 10), 6)]}, sp)
+    v, _ = _mesh(parse(b), b)
+    centre_mm = (v.min(0) + v.max(0)) / 2 * 1e3
+    assert np.allclose(centre_mm, 20.0, atol=1.0)  # centre voxel 10 * 2 mm, +-half voxel
+
+
+def test_all_regions_empty_raises():
+    with pytest.raises(ValueError, match="no non-empty"):
+        mask_to_glb({"liver": [np.zeros((5, 5, 5), bool)], "x": []}, SP)

@@ -69,8 +69,10 @@ def _region_mesh(masks, spacing, budget):
         return None
     # pad so surfaces at the volume border close
     verts, faces, _, _ = marching_cubes(np.pad(vol, 1).astype(np.float32), 0.5, spacing=spacing)
-    verts = _smooth(verts.astype(np.float64), faces.astype(np.int64))
-    verts, faces = _decimate(verts, faces.astype(np.int64), budget)
+    verts = verts.astype(np.float64) - np.asarray(spacing)  # undo the 1-voxel pad shift
+    faces = faces[:, ::-1].astype(np.int64)  # skimage winds inward; glTF wants CCW outward
+    verts = _smooth(verts, faces)
+    verts, faces = _decimate(verts, faces, budget)
     return (verts * 1e-3).astype(np.float32), faces.astype(np.uint32)  # mm -> m
 
 
@@ -120,6 +122,8 @@ def mask_to_glb(
             }
         )
         nodes.append({"name": code, "mesh": len(meshes) - 1, "extras": {"region_code": code}})
+    if not nodes:
+        raise ValueError("no non-empty region masks; refusing to write an empty GLB")
     gltf = {
         "asset": {"version": "2.0", "generator": "medilens-worker-mesh"},
         "scene": 0,

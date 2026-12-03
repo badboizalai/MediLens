@@ -1,5 +1,11 @@
 import { getTranslations } from 'next-intl/server';
 import { ReviewProviders } from '@/features/review/ReviewProviders';
+import type { Metadata } from 'next';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('review');
+  return { title: t('title') };
+}
 
 export default async function ReviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

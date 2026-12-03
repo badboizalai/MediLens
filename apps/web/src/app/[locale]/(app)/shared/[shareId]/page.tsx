@@ -1,5 +1,11 @@
 import { getTranslations } from 'next-intl/server';
 import { SharingProviders } from '@/features/sharing/SharingScreens';
+import type { Metadata } from 'next';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('sharing');
+  return { title: t('sharedTitle') };
+}
 
 export default async function SharedPage({ params }: { params: Promise<{ shareId: string }> }) {
   const { shareId } = await params;

@@ -7,10 +7,10 @@ import { ThemeStyle } from '@/components/ui';
 import { Header } from './_header';
 import '@/styles/globals.css';
 
-// WCAG 2.4.2: every page needs a title (axe document-title); per-page titles are tracked in docs/qa/a11y-report.md.
+// WCAG 2.4.2: home gets the default; each page's generateMetadata supplies "<Page> · MediLens".
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('home');
-  return { title: t('title') };
+  return { title: { default: t('title'), template: `%s · ${t('title')}` } };
 }
 
 export default async function RootLayout({

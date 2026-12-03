@@ -48,6 +48,7 @@ const ROUTES = [
   ['dental', `/en/profiles/${PROFILE_ID}/dental`, true],
   ['timeline', `/en/profiles/${PROFILE_ID}/timeline`, true],
   ['sharing', `/en/profiles/${PROFILE_ID}/sharing`, true],
+  ['privacy settings', '/en/settings/privacy', true],
   ['shared view', `/en/shared/${SHARE_ID}`, true],
 ] as const;
 
@@ -62,6 +63,10 @@ for (const [name, url, auth] of ROUTES) {
       await page.goto(url.replace('/en', `/${locale}`));
       await page.locator('h1').first().waitFor();
       await page.waitForLoadState('networkidle');
+      // WCAG 2.4.2: a non-empty title; non-home pages carry their own "<Page> · MediLens".
+      const title = await page.title();
+      expect(title).toContain('MediLens');
+      if (name !== 'home') expect(title).toMatch(/\S .*· MediLens$/);
       await page.evaluate(axeSource);
       const violations = (await page.evaluate(
         (tags) =>

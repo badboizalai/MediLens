@@ -1,8 +1,8 @@
 # WCAG 2.2 AA audit (S12-T118)
 
-Scope: web app routes home, sign-in, dashboard, upload, progress, review, body viewer (3D + 2D fallback), dental odontogram, timeline, sharing, shared view; EN and VI. Method: automated axe-core 4.14 (tags wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa) in Playwright chromium with the mocked API (`tests/e2e/a11y.spec.ts`, TC-A11Y-01/02), plus the manual checklist below. Synthetic data only. Not tested with a real screen reader (see Open).
+Scope: web app routes home, sign-in, dashboard, upload, progress, review, body viewer (3D + 2D fallback), dental odontogram, timeline, sharing, shared view, privacy settings; EN and VI. Method: automated axe-core 4.14 (tags wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa) in Playwright chromium with the mocked API (`tests/e2e/a11y.spec.ts`, TC-A11Y-01/02), plus the manual checklist below. Synthetic data only. Not tested with a real screen reader (see Open).
 
-Note: there is no settings/DSR page in `apps/web` yet, so it is not audited. Add it to `ROUTES` in the spec when it lands.
+Note: `/settings/privacy` is now in `ROUTES` (R7-F3); its axe result is pending a browser run and is not in the table below.
 
 ## Automated result (real output)
 
@@ -18,7 +18,7 @@ Keyboard spec (TC-A11Y-02): 7 passed (upload, review, body viewer, dental, timel
 | # | Criterion | Page | Severity | Status |
 |---|---|---|---|---|
 | 1 | 2.4.2 Page Titled | all | serious | Fixed: `generateMetadata` in `[locale]/layout.tsx` (title "MediLens"). |
-| 2 | 2.4.2 Page Titled (descriptive per page) | all | minor | Open: all pages share one title; per-page `generateMetadata` is a follow-up (needs new i18n keys). |
+| 2 | 2.4.2 Page Titled (descriptive per page) | all | minor | Fixed (R7-F3): per-page `generateMetadata`, template `<Page> · MediLens`; asserted in `tests/e2e/a11y.spec.ts` and `page-titles.test.ts`. |
 | 3 | 1.4.3 Contrast | shared view | serious (axe) | Not a defect: the share watermark is aria-hidden, decorative, 25% opacity, click-through; the visible banner carries the same text. Excluded in the gate with a code comment. |
 | 4 | 2.4.11 Focus Not Obscured | review | moderate | Fixed: sticky action bar could cover a focused field; `scroll-padding-bottom: 6rem` on `html`. |
 | 5 | 1.4.11 Non-text contrast | viewer, tokens | moderate | Open: `severity.mild` light (2.87:1 on surface) and `severity.reference` light vs surfaceMuted (2.80:1) are below 3:1. Not the only cue (label + glyph + dash pattern), so not serious; the palette is clinically reviewed, so a change needs CSO + designer sign-off. Suggested: darken mild light to about #8F7508. |

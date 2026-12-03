@@ -22,5 +22,6 @@ An evidence pack is a **draft for human sign-off**. AI agents never sign a gate,
 | G3 Production readiness | [G3.md](G3.md) | PM + QC | Not ready (release gate NO-GO, nothing deployed, human sign-offs pending) |
 | G3-P Pentest | [G3-P.md](G3-P.md) | Security lead | Not ready (RoE unsigned, external pentest not run) |
 | G4 Launch review | [G4.md](G4.md) | PM + QC | Not ready (no beta run, no Go/No-Go, no launch, no retro) |
+| G5-H Hypercare exit | [G5-H.md](G5-H.md) | SUP + SRE | Not ready (no launch, no hypercare, no S1/S2 or SLO data) |
 
 Note: the orchestrator handoff table lists steering as G0-R approver, the plan sheet lists REG. Both packs record REG as approver per the plan sheet; PM to confirm whether steering also countersigns.

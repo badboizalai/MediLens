@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Iterator
 from functools import lru_cache
 from typing import Annotated
@@ -5,6 +6,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
 from medilens.core.db import make_engine, make_session_factory
@@ -19,6 +21,7 @@ from medilens.modules.patient.infra.regions import region_codes
 from medilens.modules.patient.infra.sql_repository import SqlPatientRepository
 from medilens.shared.auth import Principal, get_current_user
 
+log = logging.getLogger(__name__)
 router = APIRouter(tags=["patient"])
 
 _PROBLEMS = {
@@ -90,7 +93,10 @@ def get_anatomy(
     session: Annotated[Session, Depends(get_session)],
 ) -> Anatomy:
     anatomy = service.get_anatomy(user.sub, profile_id)
-    session.commit()  # persists the viewer.opened row
+    try:
+        session.commit()  # persists the viewer.opened row; never fails the read
+    except SQLAlchemyError:
+        log.warning("viewer.opened commit failed")
     return Anatomy.model_validate(anatomy)
 
 

@@ -1,5 +1,5 @@
 -- Reload of analytics.product_events from the consent-aware definers metrics.product_events(salt)
--- (migration 0015) and metrics.viewer_opens(salt) (migration 0016, viewer.opened with
+-- (migration 0015) and metrics.viewer_opens(salt) (migration 0017, viewer.opened with
 -- doc_confirmed). Full replace, one transaction => idempotent. The salt comes from the session
 -- setting medilens.pseudo_salt (run.py).
 DELETE FROM analytics.product_events;

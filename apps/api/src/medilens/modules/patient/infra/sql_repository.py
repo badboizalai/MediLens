@@ -1,11 +1,15 @@
 import json
+import logging
 from uuid import UUID
 
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from medilens.core.db import scope_to_profiles
 from medilens.modules.patient.domain.models import Anatomy
+
+log = logging.getLogger(__name__)
 
 
 class SqlPatientRepository:
@@ -57,15 +61,20 @@ class SqlPatientRepository:
         )
 
     def record_viewer_open(self, profile_id: UUID) -> None:
-        """One row per profile per UTC day (PK); the first open of the day wins."""
-        scope_to_profiles(self._s, [profile_id])  # clinical.documents is under RLS
-        self._s.execute(
-            text(
-                "INSERT INTO identity.viewer_opens (profile_id, opened_on, doc_confirmed) "
-                "SELECT :p, (now() AT TIME ZONE 'UTC')::date, EXISTS ("
-                "SELECT 1 FROM clinical.documents WHERE profile_id = :p "
-                "AND status = 'confirmed' AND deleted_at IS NULL) "
-                "ON CONFLICT DO NOTHING"
-            ),
-            {"p": profile_id},
-        )
+        """One row per profile per UTC day (PK); the first open of the day wins.
+
+        Best effort: a failure here must never break the anatomy read, so it runs in a savepoint
+        and is logged without ids.
+        """
+        try:
+            with self._s.begin_nested():
+                scope_to_profiles(self._s, [profile_id])  # the insert is under RLS by profile_id
+                self._s.execute(
+                    text(
+                        "INSERT INTO identity.viewer_opens (profile_id, opened_on) "
+                        "VALUES (:p, (now() AT TIME ZONE 'UTC')::date) ON CONFLICT DO NOTHING"
+                    ),
+                    {"p": profile_id},
+                )
+        except SQLAlchemyError:
+            log.warning("viewer.opened not recorded", exc_info=False)

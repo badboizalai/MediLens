@@ -93,9 +93,9 @@ def test_viewer_opened_loaded_with_consent_only(dsn: str) -> None:
         for consent, confirmed in ((True, 1), (True, 0), (False, 1)):
             pid = _profile(c, consent, 1, confirmed)
             c.execute(
-                "INSERT INTO identity.viewer_opens (profile_id, opened_on, opened_at, doc_confirmed) "
-                "VALUES (%s, %s, %s, %s)",
-                (pid, W0.date(), W0, bool(confirmed)),
+                "INSERT INTO identity.viewer_opens (profile_id, opened_on, opened_at) "
+                "VALUES (%s, %s, %s)",
+                (pid, (W0 + timedelta(days=3)).date(), W0 + timedelta(days=3)),
             )
     assert run.main(["--dsn", dsn]) == 0
     with psycopg.connect(dsn) as c:

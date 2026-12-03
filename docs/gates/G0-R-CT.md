@@ -1,6 +1,6 @@
 # Gate G0-R (CT) - Regulatory re-run before CT features: evidence pack
 
-> Draft prepared by AI (owner skill: medilens-qc-release-gatekeeper; reviewers: regulatory-privacy-officer, clinical-safety-officer). **Educational, not legal advice. AI does not sign gates** (RULES A3, [README](README.md)). Version 0.1, 2026-12-03. Task S21-T210. This pack collects evidence for the human approvers. It is not a regulatory decision.
+> Draft prepared by AI (owner skill: medilens-qc-release-gatekeeper; reviewers: regulatory-privacy-officer, clinical-safety-officer). **Educational, not legal advice. AI does not sign gates** (RULES A3, [README](README.md)). Version 0.2, 2026-12-04. Task S21-T210. This pack collects evidence for the human approvers. It is not a regulatory decision.
 
 **Criterion (plan workbook, sheet Gates, row G0-R (CT), S21):** "RDR-002 approved; BR-042 confirmed (illustrative anatomy only); expert opinion if needed". **Approver:** REG + CSO (humans). The closed v1 pack [G0-R.md](G0-R.md) section 3 asked for this re-run.
 
@@ -24,7 +24,7 @@ Status vocabulary for this pack: `PASS` (evidence on `main` does what the row cl
 | 7 | DICOM de-identification | [deid.py](../../apps/worker/src/medilens_worker/imaging/deid.py) (#266): PS3.15 Basic profile, fails closed (unlisted attributes removed, rejects when CT is disabled) | PASS | medical-imaging-engineer | Burned-in pixel text and real-vendor private tags are tested on synthetic data only. Needs QA on real data under a DUA after the gate |
 | 8 | Safe CT ZIP intake | [intake/ct_zip.py](../../apps/worker/src/medilens_worker/intake/ct_zip.py) (#258): size, entry-count, ratio and traversal guards | PASS | medical-imaging-engineer | None for this gate |
 | 9 | Segmentation step | [segment.py](../../apps/worker/src/medilens_worker/imaging/segment.py) (#265): off unless `WORKER_CT_ENABLED=true`; stub output refused unless `allow_stub` (HZ-036) | PASS | medical-imaging-engineer | Real TotalSegmentator use depends on LIC-015 (row 5) |
-| 10 | CT upload API | PR #268 "CT series multipart upload behind a flag" (S21-T206b), open | OPEN | backend-engineer | In review, not on `main`. Needs authz test review and a merge |
+| 10 | CT upload API | [document router](../../apps/api/src/medilens/modules/document/api/router.py) (#268, merged): CT routes answer 404 unless `ct_enabled` (default `False`); authz tests in `test_ct_upload.py` and the route matrix | PASS | backend-engineer | Merged code is not approval of this gate. S3 multipart is tested against fakes only |
 | 11 | Slice viewer skeleton | [ct-viewer](../../apps/web/src/features/ct-viewer/) (#264): route returns 404 unless `NEXT_PUBLIC_CT_VIEWER_ENABLED=true`; synthetic stack only; disclaimer rendered in every state | PASS | frontend-engineer | Cornerstone adapter not built. Disclaimer wording needs REG/CSO review (row 1, row 4) |
 | 12 | GPU worker module | [infra/terraform/modules/gpu-worker](../../infra/terraform/modules/gpu-worker/) (#257): `enabled = false` by default, not wired into any env, never applied | PASS | cloud-devops-engineer | Nothing deployed (by design) |
 | 13 | G1-D round 2 (rights to train and ship) | [data/G1-D-r2.md](../../data/G1-D-r2.md) (#259): NOT READY | HUMAN | data-curator + REG | Only the synthetic source passes. Public CT sources are UNVERIFIED |
@@ -32,10 +32,11 @@ Status vocabulary for this pack: `PASS` (evidence on `main` does what the row cl
 | 15 | Expert opinion (if REG needs it) | None | NOT STARTED | human REG | RDR-002 records that no expert opinion has been obtained |
 | 16 | Series reader / slice ordering | PR #246 (S21-T202), open, **blocked** after two failed review rounds (RULES B4) | HUMAN | owner (PM) decides | Owner picks: allow review round 3, or merge with the corrupt-file error handling as a follow-up |
 | 17 | Claims lint on this pack | `claims_lint.py docs/gates/G0-R-CT.md` | PASS | regulatory-privacy-officer | Covers this file only |
-| 18 | Mask to mesh (GLB) | PR #271 "CT mask to GLB mesh on synthetic volumes" (S22-T215, `imaging/mesh.py`), open | OPEN | medical-imaging-engineer | In review, not on `main`. Synthetic volumes only; mesh-as-illustration labelling is checklist B5 |
-| 19 | CT test strategy | PR #272 "CT test strategy and synthetic DICOM edge-case set" (S21-T209), open | OPEN | qa-engineer | In review, not on `main`. The edge-case set is synthetic only |
+| 18 | Mask to mesh (GLB) | [imaging/mesh.py](../../apps/worker/src/medilens_worker/imaging/mesh.py) (#271, merged, S22-T215) | PASS | medical-imaging-engineer | Synthetic volumes only. Mesh-as-illustration labelling is checklist B5 |
+| 19 | CT test strategy | [ct-test-strategy.md](../qa/ct-test-strategy.md) and [tests/ct](../../tests/ct/) (#272, merged, S21-T209) | PASS | qa-engineer | The edge-case set is synthetic only |
+| 20 | Mesh quality and load budget tests | PR #275 "mesh quality and load budget tests" (S22-T217), open, CI running on 2026-12-04 | OPEN | qa-engineer | In review, not on `main` |
 
-Counts: PASS 7 (6-9, 11, 12, 17), OPEN 6 (2, 3, 5, 10, 18, 19), NOT STARTED 2 (14, 15), HUMAN 4 (1, 4, 13, 16).
+Counts: PASS 10 (6-12, 17-19), OPEN 4 (2, 3, 5, 20), NOT STARTED 2 (14, 15), HUMAN 4 (1, 4, 13, 16).
 
 ## 2. BR-042 confirmation checklist (illustrative anatomy only)
 AI can show what the code and documents do. Only REG and the CSO can confirm BR-042 for CT.
@@ -47,7 +48,7 @@ AI can show what the code and documents do. Only REG and the CSO can confirm BR-
 | B3 | No diagnosis, dosing or prognosis in CT text | [forbidden-claims.md](../../regulatory/forbidden-claims.md); claims lint (row 17) | consistent | REG <!-- claims-ok: boundary statement --> |
 | B4 | Disclaimer visible in the viewer | `CtSliceViewer.tsx` renders `t('disclaimer')` in loading, error, empty and loaded states; tested in `CtSliceViewer.test.tsx` (#264) | present | REG approves wording |
 | B5 | Segmentation mesh is labelled as an illustration, not a reading of the scan | RDR-002 intended-use section (`VERIFY:`); HZ rows | draft only | REG, CSO |
-| B6 | All CT paths off by default | `WORKER_CT_ENABLED` (worker, deid + segment), `NEXT_PUBLIC_CT_VIEWER_ENABLED` (web), gpu-worker `enabled = false`; API flag in PR #268 (open) | off | QC rechecks at release |
+| B6 | All CT paths off by default | `WORKER_CT_ENABLED` (worker, deid + segment), `NEXT_PUBLIC_CT_VIEWER_ENABLED` (web), gpu-worker `enabled = false`; API `ct_enabled = False` (#268) | off | QC rechecks at release |
 | B7 | Stub segmentation never reaches users | `StubOutputRefusedError` in [segment.py](../../apps/worker/src/medilens_worker/imaging/segment.py) (HZ-036) | enforced | CSO |
 | B8 | No real DICOM in repo or dev/staging | Synthetic only ([CT_DATASET_CARD.md](../../ml/datasets/synth/CT_DATASET_CARD.md), LIC-018); `imaging/dicom-real` gitignored | consistent | REG / DPO |
 
@@ -58,7 +59,7 @@ AI can show what the code and documents do. Only REG and the CSO can confirm BR-
 4. **DPO / REG:** update the DPIA and OTIA for CT (DICOM, imaging storage, GPU processing, region).
 5. **Architecture owner (human):** accept or change ADR-0007. The security engineer then re-checks the CT threat model.
 6. **PM (owner):** decide on the blocked series reader PR #246 (allow round 3, or merge with a follow-up task).
-7. **Reviewers:** finish the reviews of CT upload PR #268, mesh PR #271 and CT test strategy PR #272. Merging them is not approval of this gate.
+7. **Reviewers:** finish the review of mesh quality tests PR #275. CT upload (#268), mesh (#271) and CT test strategy (#272) are merged; merging is not approval of this gate.
 8. **REG + data-curator:** verify LIC-014..LIC-017 and co-sign LIC-018 (also needed for G1-D round 2).
 9. **REG + CSO:** confirm or reject checklist B1-B8 and sign section 4.
 
@@ -73,3 +74,4 @@ AI can show what the code and documents do. Only REG and the CSO can confirm BR-
 | Version | Date | Author | Note |
 | --- | --- | --- | --- |
 | 0.1 | 2026-12-03 | AI (qc-release-gatekeeper), S21-T210 | Initial pack; NOT READY; unsigned |
+| 0.2 | 2026-12-04 | AI (qc-release-gatekeeper), S21-T210 | Rows 10, 18, 19 cite merged #268, #271, #272; row 20 added for #275 (open); #246 still blocked; NOT READY; unsigned |

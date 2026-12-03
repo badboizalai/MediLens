@@ -13,7 +13,7 @@ All CT features ship behind flags (default off). Data is synthetic only (RULES A
 | CT upload API | `apps/api` | PR #268 open: add tests when merged |
 | Slice viewer skeleton | `apps/web/src/**/ct-viewer` (`CtSliceViewer`, `flag.ts`, `synthetic.ts`) | merged, synthetic volume only |
 | DICOM series reader / slice ordering | S21-T202 (PR #246) | blocked: ordering cases are `skip`ped with this reason |
-| Mesh (marching cubes to GLB) | S22-T215 | in progress |
+| Mesh (marching cubes to GLB) | S22-T215 (PR #271) | open: add tests when merged |
 
 Out of scope here: v1 flows (see `test-plan-v1.md`), real-data accuracy of segmentation (see section 7).
 
@@ -45,7 +45,9 @@ Determinism: no network, injected clock, fresh `uuid`s via `generate_uid()` are 
 | C-22 UIDs | `test_deid.py` remap tests |
 | C-23 burned-in | `test_burned_in_yes_rejected`, `test_burned_in_missing_not_passed`, strict-default review test |
 | C-25 de-id skipped | every ingest test runs de-id; flag-off refusal test |
-| C-01 flag-off bypass | `test_flag_off_refused` (worker); API flag-off test after PR #268 |
+| C-01 (API), C-61 (workers) flag-off bypass | `test_flag_off_refused` (worker, C-61); API flag-off 404 test after PR #268 (C-01) |
+| C-51 GLB metadata carries no identifiers/UIDs | once PR #271 lands: build GLB from a synthetic series carrying fake UIDs/tag values; assert mesh names are `region_code` only, no `extras`, fixed generator, no UID/file name/tag value in the bytes |
+| C-50, C-24 no skin/face surface exported | once PR #271 lands: assert exported mesh names are only allowlisted internal-organ `region_code`s; synthetic head-bearing volume yields no skin/body-outline mesh (head CT stays out of v2 until CT-O01) |
 
 | Hazard (`safety/hazard-log-ct-draft.csv`) | Check |
 | --- | --- |

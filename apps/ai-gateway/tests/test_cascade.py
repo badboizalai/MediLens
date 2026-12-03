@@ -135,3 +135,26 @@ def test_no_tier_is_legacy_behaviour(cfg):
     p = mk(cfg, (0.0, 0.0))
     r = Gateway(cfg, p).complete(CompletionRequest("t1", "p1", "hello"))
     assert len(p.calls) == 1 and not r.escalated
+
+
+def _emf(caplog):
+    import json
+
+    out = []
+    for r in caplog.records:
+        if r.getMessage().startswith('{"_aws"'):
+            out.append(json.loads(r.getMessage()))
+    return out
+
+
+def test_emits_cost_cache_and_escalation_metrics(cfg, caplog):
+    caplog.set_level("INFO", logger="medilens.ai_gateway")
+    g = Gateway(cfg, mk(cfg, (0.3, 0.95)))
+    g.complete(req())  # S low -> M: 2 misses, 1 escalation
+    g.complete(req())  # S cache hit, still low -> escalates, M cache hit
+    ev = _emf(caplog)
+    assert [e["AiCacheHit"] for e in ev if "AiCacheHit" in e] == [0, 0, 1, 1]
+    assert [e["AiEscalated"] for e in ev if "AiEscalated" in e] == [1, 1]
+    assert all(e["AiCostUsd"] == 0.0 for e in ev[-4:] if "AiCostUsd" in e and e["AiCacheHit"])
+    assert sum(e["AiCostUsd"] for e in ev if "AiCostUsd" in e) > 0
+    assert "t1" not in caplog.text and "Mai" not in caplog.text

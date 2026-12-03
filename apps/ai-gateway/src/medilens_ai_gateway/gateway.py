@@ -1,6 +1,7 @@
 """Gateway core: allowlist -> redact (fail closed) -> cache -> provider (timeout) -> meter -> log."""
 
 import hashlib
+import json
 import logging
 import time
 from collections.abc import Callable
@@ -16,6 +17,18 @@ from .quota import QuotaExceeded, TokenQuota
 from .redaction import redact as default_redact
 
 log = logging.getLogger("medilens.ai_gateway")
+
+
+def emit_metrics(**metrics: float) -> None:
+    """One CloudWatch EMF line (cost dashboard, S17-T167); numbers only, never prompt/PHI.
+
+    Needs the log handler to write the bare message (awslogs extracts pure-JSON lines).
+    """
+    log.info(json.dumps({
+        "_aws": {"Timestamp": int(time.time() * 1000), "CloudWatchMetrics": [{
+            "Namespace": "MediLens/AiGateway", "Dimensions": [["Service"]],
+            "Metrics": [{"Name": k} for k in metrics]}]},
+        "Service": "ai-gateway", **metrics}))  # fmt: skip
 
 
 class GatewayError(Exception):
@@ -158,7 +171,9 @@ class Gateway:
         self._check_allowed(m_model)
         first = self._call(req, s_model, "S")
         if not self._low(first):
+            emit_metrics(AiEscalated=0)
             return first
+        emit_metrics(AiEscalated=1)
         # Exactly one escalation; never beyond M. Each call is redacted afresh (fail closed).
         second = self._call(req, m_model, "M")
         return replace(
@@ -186,6 +201,7 @@ class Gateway:
         now = self.clock()
         hit = self._cache.get(key)
         if hit and now - hit[0] < self.config.cache_ttl_s:
+            emit_metrics(AiCostUsd=0.0, AiCacheHit=1)
             return replace(hit[1], cached=True, cost_usd=0.0, tier=tier)
 
         future = self._pool.submit(
@@ -224,6 +240,7 @@ class Gateway:
             u.tokens_out += result.output_tokens
             u.tier_counts[tier] = u.tier_counts.get(tier, 0) + 1
         self._cache[key] = (now, resp)
+        emit_metrics(AiCostUsd=cost, AiCacheHit=0)
         log.info(
             "completion model=%s tier=%s doc=%s in=%d out=%d cost=%.6f prompt=%s response=%s",
             model,

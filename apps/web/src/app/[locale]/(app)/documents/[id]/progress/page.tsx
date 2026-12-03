@@ -1,5 +1,11 @@
 import { getTranslations } from 'next-intl/server';
 import { ProgressScreen } from '@/features/documents/ProgressScreen';
+import type { Metadata } from 'next';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('progress');
+  return { title: t('title') };
+}
 
 export default async function ProgressPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

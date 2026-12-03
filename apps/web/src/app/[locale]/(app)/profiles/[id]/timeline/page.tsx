@@ -1,5 +1,11 @@
 import { getTranslations } from 'next-intl/server';
 import { TimelineProviders } from '@/features/timeline/TimelineScreen';
+import type { Metadata } from 'next';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('timeline');
+  return { title: t('title') };
+}
 
 export default async function ProfileTimelinePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

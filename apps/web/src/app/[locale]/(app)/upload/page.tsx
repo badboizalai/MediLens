@@ -1,5 +1,11 @@
 import { getTranslations } from 'next-intl/server';
 import { UploadScreen } from '@/features/documents/UploadScreen';
+import type { Metadata } from 'next';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('upload');
+  return { title: t('title') };
+}
 
 // "me" is resolved to the signed-in user's default profile by the API.
 export default async function UploadPage() {

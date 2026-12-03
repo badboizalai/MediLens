@@ -8,7 +8,7 @@ Input, one of:
   --records    JSON lines, one confirmed record per line, extracted at --as-of. Required keys:
                `profile_id`, `record_id`. Optional: `text` (free text, dropped unless
                --include-free-text), keys ending `_date` or `date_of_birth` (ISO dates), and the
-               structured keys in KEEP (kept only if numeric or a single coded token). Every other
+               structured keys in KEEP (kept only if they pass _safe_keep). Every other
                key is treated as a direct identifier: dropped, and its value scrubbed from `text`.
   --consented  text file, one profile id per line = ConsentService.donation_consented_profile_ids(as_of).
                File mode is for synthetic data and tests (nothing ties the two files to one snapshot).
@@ -35,7 +35,38 @@ from sample_check import DATE_PATTERNS, PATTERNS, PHONE  # shared with the QA sc
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REGISTRY = ROOT / "data/catalog/donation-registry.csv"
-KEEP = {"region_code", "code", "code_system", "laterality", "kind", "value", "unit"}
+TERMINOLOGY = ROOT / "data/terminology"
+# The only values that leave the build: each KEEP field must fullmatch its pattern (R8-F6).
+# Allow, not deny: a one-word name has no regex shape, so anything off-pattern is dropped.
+# re.ASCII: \d must not accept fullwidth or Arabic-Indic digits that the scan cannot read.
+KEEP_PATTERNS = {
+    "region_code": re.compile(r"[a-z][a-z0-9_]{0,40}(?:\.[a-z0-9_]{1,40}){0,3}", re.ASCII),
+    "code": re.compile(
+        r"[A-Z]\d{2}(?:\.\d{1,4})?"  # ICD-10: I21.0, E11
+        r"|\d{1,7}-\d"  # LOINC: 2345-7
+        r"|[1-8][1-8]",  # FDI tooth: 11-48, 51-85
+        re.ASCII,
+    ),
+    "code_system": re.compile(
+        r"ICD-10|LOINC|FDI|http://loinc\.org|http://hl7\.org/fhir/sid/icd-10", re.ASCII
+    ),
+    "laterality": re.compile(r"left|right|bilateral|midline|unknown", re.ASCII),
+    "kind": re.compile(r"condition|body_finding|observation", re.ASCII),
+    "value": re.compile(r"(?:[<>]=?)?-?\d{1,8}(?:\.\d{1,6})?", re.ASCII),
+}
+# Membership, not shape: a short name ("THI", "Van.Test") looks like a unit or a region code.
+REGION_CODES = set(
+    re.findall(r"(?m)^- region_code: (\S+)$", (TERMINOLOGY / "region-tree.v1.yaml").read_text())
+)
+UNITS = {
+    row["ucum_unit"]
+    for path in sorted(TERMINOLOGY.glob("loinc-*.csv"))
+    for row in csv.DictReader(path.open(encoding="utf-8"))
+    if row["ucum_unit"]
+} | {"mm", "mmHg", "bpm", "G/L", "10^9/L", "°C", "µmol/L"}  # spellings before normalisation
+ALLOWED = {"region_code": REGION_CODES, "unit": UNITS}
+KEEP = set(KEEP_PATTERNS) | set(ALLOWED)
+NUMERIC_KEEP = {"value"}  # the only KEEP field that may hold a number type
 FIELDS = [
     "version_id",
     "as_of",
@@ -50,20 +81,21 @@ FIELDS = [
     "qa_sample_check",
     "signoff",
 ]
-# shortcut: one token with no spaces still lets a one-word name through; upgrade to per-field
-# allowlists (code systems, UCUM units) when the extraction schema is frozen.
-_CODED = re.compile(r"[\w.:/%*^{}\[\]<>+-]{1,64}")
 
 
-def _safe_keep(value) -> bool:
-    """KEEP values pass only as numbers or one coded token with no PII pattern (V15-02)."""
-    if isinstance(value, (int, float)):
-        return True
-    return (
-        isinstance(value, str)
-        and bool(_CODED.fullmatch(value))
-        and not any(pat.search(value) for _, pat in PATTERNS)
-    )
+def _safe_keep(field: str, value) -> bool:
+    """A KEEP value passes only if it fits its field's pattern and no PII pattern (V15-02, R8-F6)."""
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, (int, float)):  # same check as text: caps digits, drops dates, nan, inf
+        if field not in NUMERIC_KEEP:
+            return False
+        value = str(value)
+    if not isinstance(value, str) or any(pat.search(value) for _, pat in PATTERNS):
+        return False
+    if field in ALLOWED and value not in ALLOWED[field]:
+        return False
+    return field not in KEEP_PATTERNS or bool(KEEP_PATTERNS[field].fullmatch(value))
 
 
 def pseudonym(value: str, key: bytes) -> str:
@@ -82,7 +114,7 @@ def deidentify(record: dict, key: bytes, include_text: bool = False) -> dict:
     text = record.get("text") or ""
     for field, value in record.items():
         if field in KEEP:
-            if _safe_keep(value):
+            if _safe_keep(field, value):
                 out[field] = value
         elif _is_date(field) and value:
             out[f"{field}_year"] = date.fromisoformat(str(value)[:10]).year

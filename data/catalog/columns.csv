@@ -215,3 +215,6 @@ clinical.knowledge_chunks,reviewed,C2,internal,while profile exists (public arti
 clinical.knowledge_chunks,embedding,C4,phi,while profile exists (public articles: until superseded),ai-ml-engineer,knowledge ingestion / RAG,drop
 clinical.conditions,label,C4,phi,account lifetime,backend-engineer,confirmed extraction,drop
 clinical.conditions,source,C4,phi,account lifetime,backend-engineer,confirmed extraction / patient report,keep
+identity.viewer_opens,profile_id,C3,pseudonymised,account lifetime; cascade delete with the profile,backend-engineer,viewer anatomy read,hash
+identity.viewer_opens,opened_on,C2,internal,account lifetime; cascade delete with the profile,backend-engineer,viewer anatomy read,keep
+identity.viewer_opens,opened_at,C2,internal,account lifetime; cascade delete with the profile,backend-engineer,viewer anatomy read,keep

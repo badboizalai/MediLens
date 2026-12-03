@@ -11,6 +11,7 @@ from dataclasses import dataclass, field, replace
 
 from .cache import SemanticCache
 from .config import GatewayConfig
+from .fallback import FallbackSwitch
 from .guardrails import check_input, check_output
 from .providers import Provider, ProviderResult
 from .quota import QuotaExceeded, TokenQuota
@@ -82,9 +83,13 @@ class Gateway:
         redactor: Callable[[str], str] = default_redact,
         clock: Callable[[], float] = time.monotonic,
         wall_clock: Callable[[], float] = time.time,
+        fallback: FallbackSwitch | None = None,
+        fallback_providers: dict[str, Provider] | None = None,
     ) -> None:
         self.config = config
         self.provider = provider
+        self.fallback = fallback
+        self.fallback_providers = fallback_providers or {}
         self.redactor = redactor
         self.clock = clock
         self._cache: dict[str, tuple[float, CompletionResponse]] = {}
@@ -185,6 +190,12 @@ class Gateway:
             cost_usd=first.cost_usd + second.cost_usd,
         )
 
+    def _active_provider(self) -> Provider:
+        name = self.fallback.provider() if self.fallback else None
+        if name in self.config.provider_allowlist and name in self.fallback_providers:
+            return self.fallback_providers[name]
+        return self.provider
+
     def _check_allowed(self, model: str) -> None:
         if model not in self.config.allowlist:
             raise GatewayError("model_not_allowed", "model is not in the allowlist")
@@ -205,7 +216,7 @@ class Gateway:
             return replace(hit[1], cached=True, cost_usd=0.0, tier=tier)
 
         future = self._pool.submit(
-            self.provider.complete,
+            self._active_provider().complete,
             model=model,
             prompt=redacted,
             max_output_tokens=req.max_output_tokens,

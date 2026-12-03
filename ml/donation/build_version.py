@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """Build one data-donation dataset version from scratch (S18-T176). Process: data/donation-pipeline.md.
 
-Input interface (the DB extraction that produces it is out of scope):
+Input, one of:
+  --from-db    read donation.records(as_of) (migration 0016) over DONATION_DATABASE_URL: consent and
+               records come from one DB snapshot. The login must be a member of donation_reader and
+               not superuser/BYPASSRLS (refused unless ENV=local). The only mode for real data.
   --records    JSON lines, one confirmed record per line, extracted at --as-of. Required keys:
                `profile_id`, `record_id`. Optional: `text` (free text, dropped unless
                --include-free-text), keys ending `_date` or `date_of_birth` (ISO dates), and the
-               structured keys in KEEP (kept only if numeric or a single coded token). Every other
+               structured keys in KEEP (kept only if they pass _safe_keep). Every other
                key is treated as a direct identifier: dropped, and its value scrubbed from `text`.
   --consented  text file, one profile id per line = ConsentService.donation_consented_profile_ids(as_of).
+               File mode is for synthetic data and tests (nothing ties the two files to one snapshot).
 Output: de-identified JSON lines + one manifest row appended to the registry (counts and hashes only).
 Key: DONATION_HMAC_KEY env var (>= 32 bytes), from the secret store; never hard-coded or logged.
 
-Usage: DONATION_HMAC_KEY=... build_version.py --records r.jsonl --consented ids.txt --out v.jsonl
+Usage: DONATION_HMAC_KEY=... DONATION_DATABASE_URL=... build_version.py --from-db --out v.jsonl
 """
 
 import argparse
@@ -31,7 +35,38 @@ from sample_check import DATE_PATTERNS, PATTERNS, PHONE  # shared with the QA sc
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REGISTRY = ROOT / "data/catalog/donation-registry.csv"
-KEEP = {"region_code", "code", "code_system", "laterality", "kind", "value", "unit"}
+TERMINOLOGY = ROOT / "data/terminology"
+# The only values that leave the build: each KEEP field must fullmatch its pattern (R8-F6).
+# Allow, not deny: a one-word name has no regex shape, so anything off-pattern is dropped.
+# re.ASCII: \d must not accept fullwidth or Arabic-Indic digits that the scan cannot read.
+KEEP_PATTERNS = {
+    "region_code": re.compile(r"[a-z][a-z0-9_]{0,40}(?:\.[a-z0-9_]{1,40}){0,3}", re.ASCII),
+    "code": re.compile(
+        r"[A-Z]\d{2}(?:\.\d{1,4})?"  # ICD-10: I21.0, E11
+        r"|\d{1,7}-\d"  # LOINC: 2345-7
+        r"|[1-8][1-8]",  # FDI tooth: 11-48, 51-85
+        re.ASCII,
+    ),
+    "code_system": re.compile(
+        r"ICD-10|LOINC|FDI|http://loinc\.org|http://hl7\.org/fhir/sid/icd-10", re.ASCII
+    ),
+    "laterality": re.compile(r"left|right|bilateral|midline|unknown", re.ASCII),
+    "kind": re.compile(r"condition|body_finding|observation", re.ASCII),
+    "value": re.compile(r"(?:[<>]=?)?-?\d{1,8}(?:\.\d{1,6})?", re.ASCII),
+}
+# Membership, not shape: a short name ("THI", "Van.Test") looks like a unit or a region code.
+REGION_CODES = set(
+    re.findall(r"(?m)^- region_code: (\S+)$", (TERMINOLOGY / "region-tree.v1.yaml").read_text())
+)
+UNITS = {
+    row["ucum_unit"]
+    for path in sorted(TERMINOLOGY.glob("loinc-*.csv"))
+    for row in csv.DictReader(path.open(encoding="utf-8"))
+    if row["ucum_unit"]
+} | {"mm", "mmHg", "bpm", "G/L", "10^9/L", "°C", "µmol/L"}  # spellings before normalisation
+ALLOWED = {"region_code": REGION_CODES, "unit": UNITS}
+KEEP = set(KEEP_PATTERNS) | set(ALLOWED)
+NUMERIC_KEEP = {"value"}  # the only KEEP field that may hold a number type
 FIELDS = [
     "version_id",
     "as_of",
@@ -46,20 +81,21 @@ FIELDS = [
     "qa_sample_check",
     "signoff",
 ]
-# shortcut: one token with no spaces still lets a one-word name through; upgrade to per-field
-# allowlists (code systems, UCUM units) when the extraction schema is frozen.
-_CODED = re.compile(r"[\w.:/%*^{}\[\]<>+-]{1,64}")
 
 
-def _safe_keep(value) -> bool:
-    """KEEP values pass only as numbers or one coded token with no PII pattern (V15-02)."""
-    if isinstance(value, (int, float)):
-        return True
-    return (
-        isinstance(value, str)
-        and bool(_CODED.fullmatch(value))
-        and not any(pat.search(value) for _, pat in PATTERNS)
-    )
+def _safe_keep(field: str, value) -> bool:
+    """A KEEP value passes only if it fits its field's pattern and no PII pattern (V15-02, R8-F6)."""
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, (int, float)):  # same check as text: caps digits, drops dates, nan, inf
+        if field not in NUMERIC_KEEP:
+            return False
+        value = str(value)
+    if not isinstance(value, str) or any(pat.search(value) for _, pat in PATTERNS):
+        return False
+    if field in ALLOWED and value not in ALLOWED[field]:
+        return False
+    return field not in KEEP_PATTERNS or bool(KEEP_PATTERNS[field].fullmatch(value))
 
 
 def pseudonym(value: str, key: bytes) -> str:
@@ -78,7 +114,7 @@ def deidentify(record: dict, key: bytes, include_text: bool = False) -> dict:
     text = record.get("text") or ""
     for field, value in record.items():
         if field in KEEP:
-            if _safe_keep(value):
+            if _safe_keep(field, value):
                 out[field] = value
         elif _is_date(field) and value:
             out[f"{field}_year"] = date.fromisoformat(str(value)[:10]).year
@@ -120,10 +156,27 @@ def build(records, consented, key: bytes, k: int = 5, include_text: bool = False
     return out, stats
 
 
-def write_version(
-    records_path, consented, as_of, out_path, registry, key, k=5, include_text=False
-) -> dict:
-    raw = Path(records_path).read_bytes()
+def read_snapshot(url: str, as_of: datetime) -> list[dict]:
+    """Rows of donation.records(as_of) as JSON-ready dicts; refuses a BYPASSRLS login (V15-04)."""
+    from medilens.core.db import assert_rls_enforced, make_engine  # R7-F1 guard
+    from sqlalchemy import text
+
+    engine = make_engine(url)
+    try:
+        assert_rls_enforced(engine, os.environ.get("ENV", ""))  # unset ENV counts as non-local
+        with engine.connect() as conn:
+            rows = conn.execute(text("SELECT * FROM donation.records(:t)"), {"t": as_of})
+            return [
+                {k: v if v is None or isinstance(v, str) else str(v) for k, v in r.items()}
+                for r in rows.mappings()
+            ]
+    finally:
+        engine.dispose()
+
+
+def write_version(src, consented, as_of, out_path, registry, key, k=5, include_text=False) -> dict:
+    """src: path to a JSON-lines file, or the JSON-lines bytes themselves."""
+    raw = src if isinstance(src, bytes) else Path(src).read_bytes()
     records = [json.loads(line) for line in raw.decode().splitlines() if line.strip()]
     out, stats = build(records, consented, key, k, include_text)
     Path(out_path).write_text(
@@ -150,8 +203,10 @@ def write_version(
 
 def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--records", required=True)
-    p.add_argument("--consented", required=True)
+    src = p.add_mutually_exclusive_group(required=True)
+    src.add_argument("--from-db", action="store_true", help="read donation.records() (real data)")
+    src.add_argument("--records", help="JSON lines (synthetic data and tests)")
+    p.add_argument("--consented", help="profile ids, one per line (with --records)")
     p.add_argument("--out", required=True)
     p.add_argument("--registry", default=str(DEFAULT_REGISTRY))
     p.add_argument("--as-of", help="ISO time of the extraction snapshot (default: now, UTC)")
@@ -167,8 +222,20 @@ def main(argv: list[str]) -> int:
         print("DONATION_HMAC_KEY missing or shorter than 32 bytes", file=sys.stderr)
         return 2
     as_of = datetime.fromisoformat(a.as_of) if a.as_of else datetime.now(timezone.utc)
-    ids = [x.strip() for x in Path(a.consented).read_text().splitlines() if x.strip()]
-    m = write_version(a.records, ids, as_of, a.out, a.registry, key, a.k, a.include_free_text)
+    if a.from_db:
+        url = os.environ.get("DONATION_DATABASE_URL", "")
+        if not url:
+            print("DONATION_DATABASE_URL missing", file=sys.stderr)
+            return 2
+        rows = read_snapshot(url, as_of)
+        src: bytes | str = "".join(json.dumps(r) + "\n" for r in rows).encode()
+        ids = sorted({r["profile_id"] for r in rows})  # same snapshot as the records
+    elif not a.consented:
+        p.error("--records needs --consented")
+    else:
+        src = a.records
+        ids = [x.strip() for x in Path(a.consented).read_text().splitlines() if x.strip()]
+    m = write_version(src, ids, as_of, a.out, a.registry, key, a.k, a.include_free_text)
     print(json.dumps(m))
     return 0
 

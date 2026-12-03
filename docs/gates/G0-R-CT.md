@@ -34,9 +34,9 @@ Status vocabulary for this pack: `PASS` (evidence on `main` does what the row cl
 | 17 | Claims lint on this pack | `claims_lint.py docs/gates/G0-R-CT.md` | PASS | regulatory-privacy-officer | Covers this file only |
 | 18 | Mask to mesh (GLB) | [imaging/mesh.py](../../apps/worker/src/medilens_worker/imaging/mesh.py) (#271, merged, S22-T215) | PASS | medical-imaging-engineer | Synthetic volumes only. Mesh-as-illustration labelling is checklist B5 |
 | 19 | CT test strategy | [ct-test-strategy.md](../qa/ct-test-strategy.md) and [tests/ct](../../tests/ct/) (#272, merged, S21-T209) | PASS | qa-engineer | The edge-case set is synthetic only |
-| 20 | Mesh quality and load budget tests | PR #275 "mesh quality and load budget tests" (S22-T217), open, CI running on 2026-12-04 | OPEN | qa-engineer | In review, not on `main` |
+| 20 | Mesh quality and load budget tests | `tests/ct-mesh/` (PR #275, S22-T217, merged): budgets, winding, C-51/C-50 checks on synthetic volumes | PASS | qa-engineer | Engineering evidence only; no real CT, no browser load test |
 
-Counts: PASS 10 (6-12, 17-19), OPEN 4 (2, 3, 5, 20), NOT STARTED 2 (14, 15), HUMAN 4 (1, 4, 13, 16).
+Counts: PASS 11 (6-12, 17-20), OPEN 3 (2, 3, 5), NOT STARTED 2 (14, 15), HUMAN 4 (1, 4, 13, 16).
 
 ## 2. BR-042 confirmation checklist (illustrative anatomy only)
 AI can show what the code and documents do. Only REG and the CSO can confirm BR-042 for CT.
@@ -59,7 +59,7 @@ AI can show what the code and documents do. Only REG and the CSO can confirm BR-
 4. **DPO / REG:** update the DPIA and OTIA for CT (DICOM, imaging storage, GPU processing, region).
 5. **Architecture owner (human):** accept or change ADR-0007. The security engineer then re-checks the CT threat model.
 6. **PM (owner):** decide on the blocked series reader PR #246 (allow round 3, or merge with a follow-up task).
-7. **Reviewers:** finish the review of mesh quality tests PR #275. CT upload (#268), mesh (#271) and CT test strategy (#272) are merged; merging is not approval of this gate.
+7. **Note:** CT upload (#268), mesh (#271), CT test strategy (#272) and mesh quality tests (#275) are merged; merging is not approval of this gate.
 8. **REG + data-curator:** verify LIC-014..LIC-017 (incl. LIC-015 TotalSegmentator weights: commercial and product use of the model) and co-sign LIC-018 (also needed for G1-D round 2).
 9. **REG + CSO:** confirm or reject checklist B1-B8 and sign section 4.
 10. **Cloud/DevOps (owner deploy, before `ct_enabled` is turned on):** grant the API task role `s3:ListBucketMultipartUploads`, `s3:ListMultipartUploadParts` and `s3:AbortMultipartUpload` on the quarantine bucket (recorded in #268).

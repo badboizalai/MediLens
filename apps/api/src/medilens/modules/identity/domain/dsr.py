@@ -51,6 +51,9 @@ class DsrRepository(Protocol):
     def grant(self, user_id: UUID, consent_type: str, terms_version: str) -> dict[str, Any]:
         """The active row with this terms_version, else a newly inserted one."""
 
+    def donation_profile_ids(self, as_of: datetime) -> list[UUID]:
+        """Live, adult profiles whose owner had data_donation active at as_of, ordered by id."""
+
     def new_id(self) -> UUID: ...
 
     def erase_user(self, user_id: UUID, salt: str) -> None:

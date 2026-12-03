@@ -1,0 +1,40 @@
+# Model registry (S19-T186): every model / prompt version in use, with status, owner and Model Card.
+# Source of truth for what may run; apps/ai-gateway/config/gateway.toml allowlist must match the
+# non-retired `model` entries (enforced by apps/ai-gateway/tests/test_registry.py).
+# status: shadow | canary | active | retired. Promotion needs a Model Card update in the same PR.
+
+[[entry]]
+id = "claude-haiku-5-5"
+kind = "model"
+provider = "anthropic"          # Bedrock is the AppConfig fallback; the stub is used until real adapters land
+purpose = "Tier S: first-pass extraction and Q&A"
+status = "active"
+card = "docs/ai/model-cards/claude-haiku-5-5.md"
+owner = "medilens-mlops-engineer"
+
+[[entry]]
+id = "claude-sonnet-5-5"
+kind = "model"
+provider = "anthropic"
+purpose = "Tier M: escalation when Tier S confidence < 0.7"
+status = "active"
+card = "docs/ai/model-cards/claude-sonnet-5-5.md"
+owner = "medilens-mlops-engineer"
+
+[[entry]]
+id = "extract-v1"
+kind = "prompt"
+provider = "n/a"
+purpose = "Extraction / classify / repair prompts, first version"
+status = "retired"
+card = "docs/ai/model-cards/extract-prompts.md"
+owner = "medilens-ai-ml-engineer"
+
+[[entry]]
+id = "extract-v2"
+kind = "prompt"
+provider = "n/a"
+purpose = "Extraction / classify / repair prompts with few-shot examples"
+status = "shadow"
+card = "docs/ai/model-cards/extract-prompts.md"
+owner = "medilens-ai-ml-engineer"

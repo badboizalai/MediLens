@@ -5,7 +5,7 @@
   "dashboard": { "title": "Your records", "empty": "You have not added any records yet.", "upload": "Add a record" },
   "upload": {
     "title": "Add a medical record",
-    "hint": "Take or choose your record (JPG, PNG, HEIC, PDF, up to 20 MB, 30 pages).",
+    "hint": "Take or choose your record (JPG, PNG, HEIC, PDF, DOCX, FHIR JSON, up to 20 MB, 30 pages).",
     "takePhoto": "Take photo",
     "chooseFile": "Choose file",
     "dropHere": "or drop a file here",
@@ -18,7 +18,7 @@
     "submit": "Upload",
     "retry": "Connection lost. Press Retry to continue.",
     "retryButton": "Retry",
-    "badType": "{name}: this format isn't supported. Please use JPG, PNG, HEIC or PDF.",
+    "badType": "{name}: this format isn't supported. Please use JPG, PNG, HEIC, PDF, DOCX or FHIR JSON.",
     "tooLarge": "{name}: the file is too large (max 20 MB, 30 pages). Split it or retake.",
     "empty": "{name}: the file is empty. Please choose another one.",
     "tooManyPages": "A document can have up to 30 pages. Remove some pages or split it.",
@@ -166,7 +166,7 @@
     },
     "rejected": {
       "title": "We couldn't accept this file",
-      "why": "The file is not a supported type (JPG, PNG, HEIC or PDF), is larger than 20 MB, or was already uploaded.",
+      "why": "The file is not a supported type (JPG, PNG, HEIC, PDF, DOCX or FHIR JSON), is larger than 20 MB, or was already uploaded.",
       "action": "Upload again"
     },
     "failed": {
@@ -199,6 +199,52 @@
       "L": "lingual"
     }
   },
+  "viewerSpecial": {
+    "title": "Special anatomy (per your record)",
+    "template": {
+      "note": "Illustration for group: {group}",
+      "fallback": "No profile details yet, using a general model",
+      "scaled": "The model is scaled from a template, so it is not your exact body. Organ sizes are illustrative.",
+      "group": {
+        "male": "adult male",
+        "female": "adult female",
+        "child": "child",
+        "default": "general"
+      }
+    },
+    "status": {
+      "resected": "{region}: removed (per your record{year, select, none {} other {, {year}}})",
+      "absent_congenital": "{region}: absent from birth (per your record{year, select, none {} other {, {year}}})",
+      "transplanted": "{region}: transplanted (per your record{year, select, none {} other {, {year}}})",
+      "partial": "{region}: partly removed (per your record{year, select, none {} other {, {year}}})"
+    },
+    "device": {
+      "pacemaker_icd": "pacemaker / ICD (per your record)",
+      "stent": "stent (per your record)",
+      "joint_replacement": "joint replacement (per your record)",
+      "dental_implant": "dental implant (per your record)",
+      "plate_screw": "plate and screws (per your record)",
+      "other_implant": "implanted device (per your record)"
+    },
+    "deviceItem": "{region}: {device}",
+    "deviceListOnly": "{region}: {device}, site not placed on the body",
+    "approximateTag": "approximate location",
+    "legend": {
+      "title": "Special anatomy key",
+      "ghost": "Dotted outline: not present (per record)",
+      "transplanted": "Transplanted organ",
+      "partial": "Partly removed (long-dash outline)",
+      "approximate": "Approximate location: shown at the nearest organ"
+    },
+    "variant": {
+      "banner": "Your anatomy differs from the model. The illustration may not match; see the 2D diagram and the list.",
+      "situs_inversus": "mirrored organ layout (per your record)",
+      "dextrocardia": "heart on the right side (per your record)",
+      "single_kidney": "one kidney (per your record)",
+      "horseshoe_kidney": "horseshoe-shaped kidney (per your record)",
+      "other": "other anatomical variant (per your record)"
+    }
+  },
   "viewer3d": {
     "title": "3D body viewer",
     "canvas": {
@@ -214,6 +260,7 @@
     "loading": "Loading 3D viewer...",
     "note": "Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.",
     "reason": {
+      "variant": "Opening the 2D diagram first because your record notes a different organ layout.",
       "noWebgl": "Showing the 2D map because 3D is not available on this device.",
       "saveData": "Showing the 2D map because data saving is on.",
       "lowCores": "Showing the 2D map because this device may be too slow for 3D.",

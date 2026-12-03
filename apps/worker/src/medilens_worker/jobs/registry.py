@@ -14,7 +14,7 @@ class JobContext:
     message: Mapping[str, object] = field(default_factory=dict)  # parsed job body
 
 
-Handler = Callable[[JobContext], None]
+Handler = Callable[[JobContext], DocStatus | None]  # a returned status (one of `skips`) jumps ahead
 
 
 @dataclass(frozen=True)
@@ -22,26 +22,36 @@ class JobSpec:
     handler: Handler
     src: DocStatus
     dst: DocStatus
+    skips: tuple[DocStatus, ...] = ()
 
 
 REGISTRY: dict[str, JobSpec] = {}
 
 
-def job(job_type: str, src: DocStatus, dst: DocStatus) -> Callable[[Handler], Handler]:
+def job(
+    job_type: str, src: DocStatus, dst: DocStatus, skips: tuple[DocStatus, ...] = ()
+) -> Callable[[Handler], Handler]:
     def deco(fn: Handler) -> Handler:
-        REGISTRY[job_type] = JobSpec(fn, src, dst)
+        REGISTRY[job_type] = JobSpec(fn, src, dst, skips)
         return fn
 
     return deco
 
 
-@job("document.validate", DocStatus.UPLOADED, DocStatus.VALIDATED)
-def validate(ctx: JobContext) -> None:
-    """Check the raw upload named by the message and promote it to the worker bucket."""
+@job(
+    "document.validate",
+    DocStatus.UPLOADED,
+    DocStatus.VALIDATED,
+    skips=(DocStatus.OCR_DONE, DocStatus.EXTRACTED),
+)
+def validate(ctx: JobContext) -> DocStatus | None:
+    """Check the raw upload and promote it; digital records (BR-045) jump past OCR."""
+    from medilens_worker.intake.digital import import_digital
     from medilens_worker.intake.validate import validate_upload
     from medilens_worker.ocr import service
 
     validate_upload(ctx.document_id, ctx.message, service.get_store())
+    return import_digital(ctx.document_id, str(ctx.message.get("mime")), service.get_store())
 
 
 @job("document.preprocess", DocStatus.VALIDATED, DocStatus.PREPROCESSED)

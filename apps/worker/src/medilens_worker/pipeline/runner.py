@@ -89,10 +89,11 @@ def handle(
         return "dlq"
 
     key = dedup_key(doc_id, step, attempt)
-    if store.seen(key) or statuses.get(doc_id) == spec.dst:
-        if statuses.get(doc_id) == spec.dst:  # a crash may have lost the event or the next step
-            _emit(events, doc_id, spec.dst)
-            _chain(queue, registry, doc_id, spec.dst)
+    reached = statuses.get(doc_id) in (spec.dst, *spec.skips)
+    if store.seen(key) or reached:
+        if reached:  # a crash may have lost the event or the next step
+            _emit(events, doc_id, statuses.get(doc_id))
+            _chain(queue, registry, doc_id, statuses.get(doc_id))
         queue.ack(msg)
         _event("duplicate", step=step, document_id=doc_id, attempt=attempt)
         return "duplicate"
@@ -121,10 +122,13 @@ def _run(queue, msg, d, spec, statuses, store, policy, registry, events, key) ->
     try:
         if statuses.get(doc_id) != spec.src:
             raise RuntimeError("invalid_state")
-        spec.handler(JobContext(doc_id, attempt, lambda s: queue.extend_visibility(msg, s), d))
-        statuses.set(doc_id, spec.dst)
-        _emit(events, doc_id, spec.dst)
-        _chain(queue, registry, doc_id, spec.dst)
+        dst = spec.handler(
+            JobContext(doc_id, attempt, lambda s: queue.extend_visibility(msg, s), d)
+        )
+        dst = dst if dst in spec.skips else spec.dst
+        statuses.set(doc_id, dst)
+        _emit(events, doc_id, dst)
+        _chain(queue, registry, doc_id, dst)
     except NonRetryable as out:
         statuses.set(doc_id, out.status)
         statuses.reasons[doc_id] = out.reason
@@ -154,5 +158,5 @@ def _run(queue, msg, d, spec, statuses, store, policy, registry, events, key) ->
 
     store.mark(key)
     queue.ack(msg)
-    _event("done", step=step, document_id=doc_id, attempt=attempt, status=spec.dst.value)
+    _event("done", step=step, document_id=doc_id, attempt=attempt, status=dst.value)
     return "done"

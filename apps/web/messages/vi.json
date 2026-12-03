@@ -5,7 +5,7 @@
   "dashboard": { "title": "Hồ sơ của bạn", "empty": "Bạn chưa thêm hồ sơ nào.", "upload": "Thêm hồ sơ" },
   "upload": {
     "title": "Thêm hồ sơ y tế",
-    "hint": "Chụp hoặc chọn hồ sơ của bạn (JPG, PNG, HEIC, PDF, tối đa 20 MB, 30 trang).",
+    "hint": "Chụp hoặc chọn hồ sơ của bạn (JPG, PNG, HEIC, PDF, DOCX, JSON FHIR, tối đa 20 MB, 30 trang).",
     "takePhoto": "Chụp ảnh",
     "chooseFile": "Chọn tệp",
     "dropHere": "hoặc kéo thả tệp vào đây",
@@ -18,7 +18,7 @@
     "submit": "Tải lên",
     "retry": "Mất kết nối. Nhấn Thử lại để tiếp tục.",
     "retryButton": "Thử lại",
-    "badType": "{name}: định dạng này chưa được hỗ trợ. Hãy dùng JPG, PNG, HEIC hoặc PDF.",
+    "badType": "{name}: định dạng này chưa được hỗ trợ. Hãy dùng JPG, PNG, HEIC, PDF, DOCX hoặc JSON FHIR.",
     "tooLarge": "{name}: tệp quá lớn (tối đa 20 MB, 30 trang). Hãy chia nhỏ hoặc chụp lại.",
     "empty": "{name}: tệp trống. Hãy chọn tệp khác.",
     "tooManyPages": "Một tài liệu có tối đa 30 trang. Hãy bớt trang hoặc chia nhỏ.",
@@ -166,7 +166,7 @@
     },
     "rejected": {
       "title": "Chúng tôi chưa nhận được tệp này",
-      "why": "Tệp không đúng loại hỗ trợ (JPG, PNG, HEIC hoặc PDF), lớn hơn 20 MB, hoặc đã được tải lên trước đó.",
+      "why": "Tệp không đúng loại hỗ trợ (JPG, PNG, HEIC, PDF, DOCX hoặc JSON FHIR), lớn hơn 20 MB, hoặc đã được tải lên trước đó.",
       "action": "Tải lên lại"
     },
     "failed": {
@@ -199,6 +199,52 @@
       "L": "lưỡi"
     }
   },
+  "viewerSpecial": {
+    "title": "Giải phẫu đặc biệt (theo hồ sơ)",
+    "template": {
+      "note": "Hình minh họa theo nhóm: {group}",
+      "fallback": "Chưa có thông tin hồ sơ cá nhân, đang dùng hình mẫu chung",
+      "scaled": "Mô hình được co giãn từ hình mẫu nên không phải cơ thể chính xác của bạn. Kích thước cơ quan chỉ mang tính minh họa.",
+      "group": {
+        "male": "người lớn nam",
+        "female": "người lớn nữ",
+        "child": "trẻ em",
+        "default": "chung"
+      }
+    },
+    "status": {
+      "resected": "{region}: đã cắt bỏ (theo hồ sơ{year, select, none {} other {, {year}}})",
+      "absent_congenital": "{region}: không có từ khi sinh (theo hồ sơ{year, select, none {} other {, {year}}})",
+      "transplanted": "{region}: đã ghép (theo hồ sơ{year, select, none {} other {, {year}}})",
+      "partial": "{region}: một phần đã cắt bỏ (theo hồ sơ{year, select, none {} other {, {year}}})"
+    },
+    "device": {
+      "pacemaker_icd": "máy tạo nhịp / ICD (theo hồ sơ)",
+      "stent": "stent (theo hồ sơ)",
+      "joint_replacement": "khớp nhân tạo (theo hồ sơ)",
+      "dental_implant": "cấy ghép răng (theo hồ sơ)",
+      "plate_screw": "nẹp, vít (theo hồ sơ)",
+      "other_implant": "thiết bị cấy ghép (theo hồ sơ)"
+    },
+    "deviceItem": "{region}: {device}",
+    "deviceListOnly": "{region}: {device}, chưa đặt được lên hình cơ thể",
+    "approximateTag": "vị trí gần đúng",
+    "legend": {
+      "title": "Chú giải giải phẫu đặc biệt",
+      "ghost": "Viền chấm: không có (theo hồ sơ)",
+      "transplanted": "Cơ quan được ghép",
+      "partial": "Một phần đã cắt bỏ (viền gạch dài)",
+      "approximate": "Vị trí gần đúng: hiển thị tại cơ quan gần nhất"
+    },
+    "variant": {
+      "banner": "Cấu trúc cơ thể của bạn khác với hình mẫu. Hình minh họa có thể không khớp, hãy xem sơ đồ 2D và danh sách.",
+      "situs_inversus": "bố trí tạng đảo ngược (theo hồ sơ)",
+      "dextrocardia": "tim nằm bên phải (theo hồ sơ)",
+      "single_kidney": "chỉ có một thận (theo hồ sơ)",
+      "horseshoe_kidney": "thận hình móng ngựa (theo hồ sơ)",
+      "other": "biến thể giải phẫu khác (theo hồ sơ)"
+    }
+  },
   "viewer3d": {
     "title": "Mô hình 3D cơ thể",
     "canvas": {
@@ -214,6 +260,7 @@
     "loading": "Đang tải trình xem 3D...",
     "note": "Màu sắc cho biết điều đã được ghi nhận trong hồ sơ của bạn. Đây chỉ là hình minh họa giúp bạn hiểu, không phải lời khuyên y tế.",
     "reason": {
+      "variant": "Đang mở sơ đồ 2D trước vì hồ sơ của bạn ghi nhận bố trí tạng khác thường.",
       "noWebgl": "Đang hiển thị bản đồ 2D vì thiết bị này không hỗ trợ 3D.",
       "saveData": "Đang hiển thị bản đồ 2D vì chế độ tiết kiệm dữ liệu đang bật.",
       "lowCores": "Đang hiển thị bản đồ 2D vì thiết bị này có thể quá chậm cho 3D.",

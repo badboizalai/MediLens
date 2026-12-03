@@ -30,6 +30,8 @@ The API stores the worker value verbatim; only the pre-pipeline and upload-time 
 | terminal | `failed` | `failed` | worker (non-retryable or DLQ) |
 | terminal | (not emitted) | `rejected` | API only (upload sniff/size check fails, BR-010/BR-016) |
 
+Digital imports (BR-045) skip ranks: a text-layer PDF or DOCX goes `uploaded` to `ocr_done`, a FHIR Bundle mapped without the LLM goes `uploaded` to `extracted`; both still end in `needs_review`. Importer rejections are `failed` with a reason code (`pdf_*`, `docx_*`, `fhir_*`).
+
 Terminal handling:
 - `needs_retake`, `failed` and `rejected` are accepted from any non-terminal state and then final: later events for the document are ignored.
 - The only way out of `needs_retake` is the user re-uploading (`needs_retake` to `uploaded`, ALLOWED in worker `state.py`). That is an API action, not an event on `api-events`.

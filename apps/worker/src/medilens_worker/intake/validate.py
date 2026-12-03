@@ -13,6 +13,8 @@ from medilens_worker.pipeline.state import NonRetryable, RetryLater
 
 MAX_BYTES = 20 * 1024 * 1024  # same limit as the API (BR-010)
 MAX_PDF_PAGES = 50  # assumption: no documented limit; a record longer than this is out of scope
+DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+FHIR_JSON = "application/fhir+json"
 _HEIC_BRANDS = {b"heic", b"heix", b"heim", b"heis", b"mif1", b"msf1"}  # copied from the API sniff
 _ACTIVE = re.compile(
     rb"/\s*(JavaScript|JS|Launch|EmbeddedFile|OpenAction|AA|SubmitForm|XFA|RichMedia)(?![A-Za-z])"
@@ -47,6 +49,10 @@ def sniff_mime(head: bytes) -> str | None:
         return "application/pdf"
     if head[4:8] == b"ftyp" and head[8:12] in _HEIC_BRANDS:
         return "image/heic"
+    if head.startswith(b"PK\x03\x04"):  # any zip; importers/docx checks the package itself
+        return DOCX
+    if head.lstrip(b" \t\r\n").startswith(b"{"):  # importers/fhir validates the Bundle
+        return FHIR_JSON
     return None
 
 
@@ -78,6 +84,8 @@ def validate_upload(
         raise Rejected("mime_mismatch")
     if real == "application/pdf":
         _check_pdf(data)
+    elif real in (DOCX, FHIR_JSON):
+        pass  # parsed fail-closed by importers/ in this same job (intake/digital.py)
     elif real == "image/heic":
         pass  # shortcut: no HEIC decoder in the worker, so no re-encode; add pillow-heif then
     else:

@@ -38,6 +38,7 @@ class GatewayConfig:
     tier_m_model: str = ""
     escalation_threshold: float = DEFAULT_ESCALATION_THRESHOLD
     daily_token_quota: int = DEFAULT_DAILY_TOKEN_QUOTA
+    provider_allowlist: frozenset[str] = frozenset()
 
 
 def load_config(path: Path | str = DEFAULT_PATH) -> GatewayConfig:
@@ -49,6 +50,7 @@ def load_config(path: Path | str = DEFAULT_PATH) -> GatewayConfig:
         timeout_s=float(raw.get("timeout_s", 20.0)),
         prompt_version=raw.get("prompt_version", "v0"),
         cache_ttl_s=int(raw.get("cache_ttl_s", 3600)),
+        provider_allowlist=frozenset(raw["allowlist"].get("providers", [])),
         provider=raw.get("providers", {}).get("default", "stub"),
         tier_s_model=os.environ.get("AI_GATEWAY_TIER_S_MODEL")
         or raw.get("tier_s_model", raw["default_model"]),

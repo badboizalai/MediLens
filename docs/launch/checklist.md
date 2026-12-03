@@ -26,7 +26,7 @@
 | [ ] | `release_gate.py` returns GO | medilens-qc-release-gatekeeper | [readiness-v1.md](../qa/readiness-v1.md) | NO-GO on 2026-12-03 |
 | [ ] | Claims lint passes on all patient-facing and launch text | medilens-regulatory-privacy-officer | [claims-review.md](../../regulatory/claims-review.md), `make governance` | Lint runs on this PR; launch copy review pending |
 | [ ] | Release notes for v1.0 (user-facing, VI/EN) | medilens-technical-writer | docs/release-notes/v1.0.md (pending). Internal notes only: [internal-S06-S11.md](../release-notes/internal-S06-S11.md) | Open |
-| [ ] | Rollback plan for v1.0 | medilens-cloud-devops-engineer | [rollback.md](../runbooks/rollback.md) | Runbook exists; not rehearsed for v1.0 |
+| [ ] | Rollback and canary plan for v1.0 | medilens-cloud-devops-engineer, medilens-sre-operations | [rollback.md](../runbooks/rollback.md), [canary-release-v1.md](../runbooks/canary-release-v1.md) | Kit only; no canary run, not rehearsed for v1.0 |
 
 ## 2. Infrastructure and secrets
 
@@ -42,8 +42,9 @@
 
 | Done | Item | Owner role | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| [ ] | AppConfig flags defined with safe defaults (beta off, new Units off) | medilens-cloud-devops-engineer | docs/operations/feature-flags.md (pending) | Open: file not on `main` |
-| [ ] | Kill switch for the AI pipeline tested | medilens-mlops-engineer | docs/operations/feature-flags.md (pending) | Open |
+| [ ] | AppConfig flags reviewed for launch values (`beta_invite_only`, `ai_fallback_provider`, `viewer_3d_enabled`) | medilens-cloud-devops-engineer, medilens-product-manager | [feature-flags.md](../operations/feature-flags.md), [appconfig.tf](../../infra/terraform/envs/prod/appconfig.tf) | Open: flags defined in Terraform; launch values not reviewed |
+| [ ] | Kill switch for the AI pipeline (`ai_fallback_provider`) tested | medilens-mlops-engineer | [feature-flags.md](../operations/feature-flags.md) | Open: not tested |
+| [ ] | Cost budget and alert set for prod | medilens-cloud-devops-engineer | [budget.tf](../../infra/terraform/envs/prod/budget.tf), [feature-flags.md](../operations/feature-flags.md) | Open: not applied |
 
 ## 4. Observability, alarms and on-call
 
@@ -52,7 +53,8 @@
 | [ ] | SLOs and burn-rate alarms deployed to prod | medilens-sre-operations | [slo.md](../operations/slo.md) | Defined; not deployed |
 | [ ] | Alarm runbooks exist for each alarm | medilens-sre-operations | [docs/runbooks](../runbooks/) (ALB, RDS, ECS, DLQ, queue age, SLO burn) | Exist; untested in prod |
 | [ ] | Alarm topic subscribed by on-call (`alert_email` confirmed) | medilens-sre-operations | [slo.md](../operations/slo.md) | Open |
-| [ ] | On-call rota named (L1, L2, L3) | medilens-support-success, medilens-sre-operations | [support plan](../support/plan.md) (placeholders) | Open: names are placeholders |
+| [ ] | 48-hour launch watch staffed (two named people per shift) | medilens-sre-operations | [launch-watch-48h.md](../runbooks/launch-watch-48h.md) | Kit only; nothing observed |
+| [ ] | On-call rota named (L1, L2, L3) | medilens-support-success, medilens-sre-operations | [oncall.md](../operations/oncall.md), [support plan](../support/plan.md) | Open: template, names are placeholders |
 | [ ] | SEV levels and incident command agreed | medilens-sre-operations | [IR plan](../security/IR-plan.md), [support plan](../support/plan.md) | Open: tabletop not run |
 
 ## 5. DR and rollback drill
@@ -61,13 +63,14 @@
 | --- | --- | --- | --- | --- |
 | [ ] | Local restore rehearsal recorded | medilens-sre-operations | [dr-drill-1.md](../operations/dr-drill-1.md) | Done locally (not AWS) |
 | [ ] | AWS DR drill on staging (RTO <= 4 h, RPO <= 5 min) recorded | medilens-sre-operations | [dr-drill.md](../runbooks/dr-drill.md), results in docs/operations/dr-drill-2.md (pending) | Open: human, not run |
-| [ ] | Rollback drill on staging (blue/green switch back) | medilens-cloud-devops-engineer | [rollback.md](../runbooks/rollback.md), [bluegreen.tf](../../infra/terraform/envs/prod/bluegreen.tf) | Open |
+| [ ] | Rollback drill on staging (blue/green switch back, target < 10 min) | medilens-cloud-devops-engineer | [rollback.md](../runbooks/rollback.md), [canary-release-v1.md](../runbooks/canary-release-v1.md), [bluegreen.tf](../../infra/terraform/envs/prod/bluegreen.tf) | Open: not run |
 
 ## 6. Support and communication
 
 | Done | Item | Owner role | Evidence | Status |
 | --- | --- | --- | --- | --- |
 | [ ] | Support macros VI/EN approved (medical macros reviewed by CSO) | medilens-support-success, medilens-clinical-safety-officer | [macros.md](../support/macros.md) | Draft; placeholders open |
+| [ ] | Hypercare triage rules agreed (L1/L2/L3, safety routing) | medilens-support-success | [hypercare-triage.md](../support/hypercare-triage.md) | Draft |
 | [ ] | Safety feedback triage routed to CSO | medilens-support-success | [safety-feedback-triage.md](../support/safety-feedback-triage.md) | Draft |
 | [ ] | Status page live with URL | medilens-sre-operations | [support plan](../support/plan.md) (`<STATUS_PAGE_URL>` placeholder) | Open |
 | [ ] | Comms plan approved | medilens-product-manager, medilens-regulatory-privacy-officer | [comms-plan.md](comms-plan.md) | Draft |

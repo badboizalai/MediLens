@@ -1,9 +1,9 @@
 # Sprint 22 Report
 
-Sprint dates: plan weeks 43-44 (`docs/plan/project-plan.en.md`, sprint table row S22: "Slice viewer, segmentation, meshes from CT", gate G1-D round 2) | PRs checked 2026-12-04 with `gh pr list --state merged --search "merged:>=2026-12-03"` and `gh pr view` (Run 8, AI-run sprint) | Owner: PO/PM | Status: Draft (CT mesh quality tests #275 open; CT mesh display not started; GPU run not done)
+Sprint dates: plan weeks 43-44 (`docs/plan/project-plan.en.md`, sprint table row S22: "Slice viewer, segmentation, meshes from CT", gate G1-D round 2) | PRs checked 2026-12-04 with `gh pr list --state merged --search "merged:>=2026-12-03"` and `gh pr view` (Run 8, AI-run sprint) | Owner: PO/PM | Status: Draft (CT mesh quality tests #275 and CT mesh display #278 merged, display flag OFF; GPU run not done; no human gate signed)
 
 ## Goal
-Build the CT path from slice viewer to mesh behind flags that are OFF by default: slice-viewer skeleton, TotalSegmentator step interface with a stub, scale-to-zero GPU module (design, no apply), label-to-region map, CT mask to GLB mesh on synthetic volumes, and the G1-D round-2 kit. Met: partly. Seven of nine tracker rows are merged. The CT mesh display in the 3D viewer (T216) has not started, and mesh quality tests (T217) are open. No real TotalSegmentator run has happened, so the segmentation path is proven on a stub and on synthetic volumes only.
+Build the CT path from slice viewer to mesh behind flags that are OFF by default: slice-viewer skeleton, TotalSegmentator step interface with a stub, scale-to-zero GPU module (design, no apply), label-to-region map, CT mask to GLB mesh on synthetic volumes, CT mesh display in the 3D viewer behind a flag, and the G1-D round-2 kit. Met: partly. All nine tracker rows are merged. The CT mesh display (T216, #278) is merged with its flag OFF, and mesh quality tests (T217, #275) are merged. No real TotalSegmentator run has happened, so the segmentation path is proven on a stub and on synthetic volumes only.
 
 ## Delivered items (merged only)
 | Task | Item | PR | Status |
@@ -15,19 +15,22 @@ Build the CT path from slice viewer to mesh behind flags that are OFF by default
 | S22-T215 | Marching cubes, decimation and GLB export on synthetic volumes | #271 | merged (tracker row was in-review; GitHub shows merged 2026-12-03) |
 | S22-T218 | G1-D round-2 kit for training and model-use rights | #259 | merged; the gate itself is not signed |
 | S22-T219 | Distillation plan with dataset versioning and lineage | #261 | merged |
+| S22-T216 | CT mesh display in the 3D viewer behind a flag (flag OFF) | #278 | merged; not shown to users |
+| S22-T217 | CT mesh quality and load budget tests on synthetic meshes | #275 | merged |
+
+Outside the sprint tag: R8-F2 Unit selector (#279) is merged, so generic Unit viewers are reachable from the UI.
 
 ## Not delivered / carried over
-- S22-T216 CT mesh display in the 3D viewer, flag OFF: not started (tracker row todo). Depends on T215 and on the fixture.
-- S22-T217 mesh performance and quality tests: PR #275 is OPEN, not merged.
+- S22-T216 is merged with its flag OFF. No CT view is shown to users, and the flag stays OFF until the CSO review and the reader decision below.
 - S22-T212 real TotalSegmentator run: not done. The worker step is a stub. Depends on LIC-015 (R45).
-- DICOM series reader (S21-T202, PR #246) is blocked. The mesh path works only on synthetic volumes built in code, not on series read from DICOM. See R44.
-- Unit selector (R8-F2) is not started: generic Unit viewers are not reachable from the UI. Tracker row todo, no PR.
+- DICOM series reader (S21-T202, PR #246) is still OPEN and blocked. The mesh path works only on synthetic volumes built in code, not on series read from DICOM. See R44.
+- R8-F7 de-identification hardening (#280) is open, not merged.
 
 ## Human-only open items
 - G1-D round-2 sign-off: NOT READY. Human data-curator and regulatory decision on training and model-use rights (LIC-015 UNVERIFIED).
 - GPU run (D212) on real weights: not run. Needs the licence decision first.
 - terraform apply of the GPU module: not run. CI and owner approval required (RULES C5).
-- CSO review of CT mesh display before any CT view is shown to a user (R01, R16).
+- CSO review of CT mesh display before the flag is turned on or any CT view is shown to a user (R01, R16).
 - Retro: not held. Demo recording: not made.
 
 ## Top risks
@@ -47,9 +50,9 @@ Only measured values. "n/m" means not measured.
 
 | Metric | This sprint | Previous | Target |
 | --- | --- | --- | --- |
-| Committed vs done (say/do) | 7 of 9 tracker rows merged (T216 todo, T217 PR open) | S21: 9 of 11 | n/a |
-| Merged PRs, sprint-tagged | 7 (#256, #257, #259, #261, #264, #265, #271) | S21: 9 | n/a |
-| Mesh size and triangle budget (synthetic) | n/m (T217 open) | n/a | size budget per medilens-3d-medical-artist |
+| Committed vs done (say/do) | 9 of 9 tracker rows merged (T216 flag OFF) | S21: 10 of 11 | n/a |
+| Merged PRs, sprint-tagged | 9 (#256, #257, #259, #261, #264, #265, #271, #275, #278) | S21: 10 | n/a |
+| Mesh size and triangle budget (synthetic) | n/m (T217 tests merged in #275; no figure recorded in this report) | n/a | size budget per medilens-3d-medical-artist |
 | Real segmentation run | n/m (no GPU run) | n/a | n/a |
 | Cloud + LLM cost (USD) | n/a (no AWS apply, no LLM run) | n/a | n/a |
 
@@ -60,10 +63,9 @@ Proposed carry-over actions for human review:
 
 | Action | Owner | Due |
 | --- | --- | --- |
-| Review and merge or close #275 (mesh quality tests) | qa-engineer, PO | S23 planning |
 | Decide G1-D round 2 outcome for LIC-015 | data-curator, regulatory-privacy-officer | before any GPU run |
-| Start T216 only after the series reader decision | frontend-engineer | S23 |
-| Decide Unit selector (R8-F2) priority | product-manager | S23 planning |
+| Decide the series reader path (#246 fix or re-scope) before the CT mesh flag is turned on | medical-imaging-engineer, PO | S23 planning |
+| Review and merge or close #280 (R8-F7 de-identification hardening) | security-engineer, PO | S23 planning |
 
 ## Learned
 - A stub step and synthetic volumes show that the code path works. They do not show that segmentation of real CT is accurate. Every CT figure stays labelled synthetic.

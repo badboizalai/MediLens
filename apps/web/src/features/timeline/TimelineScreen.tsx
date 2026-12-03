@@ -4,7 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Alert } from '@/components/ui';
-import { BodyViewer } from '../viewer/BodyViewer';
+import { ProfileBodyViewer } from '../viewer/ProfileBodyViewer';
 import { BodyMap2D } from '../viewer/core/BodyMap2D';
 import { useVisits, newClient } from './api';
 import { diffRegions, pairRows, toRegions, type Visit } from './logic';
@@ -37,7 +37,7 @@ export function ProfileBodyScreen({ profileId }: { profileId: string }) {
   return (
     <div className="grid gap-4">
       <p>{t('latestVisit', { date: date(latest.date) })}</p>
-      <BodyViewer regions={toRegions(latest.findings)} model="body" />
+      <ProfileBodyViewer profileId={profileId} regions={toRegions(latest.findings)} model="body" />
     </div>
   );
 }

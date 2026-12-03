@@ -276,6 +276,7 @@
   "timeline": {
     "title": "Compare two visits",
     "bodyTitle": "Body view",
+    "unitSelector": "Choose a view",
     "loading": "Loading your records...",
     "loadError": "We could not load your records. Please try again.",
     "empty": "No confirmed findings yet. Upload and confirm a record to see it here.",
@@ -472,5 +473,14 @@
     "slider": "Slice",
     "sliceOf": "Slice {n} of {total}",
     "canvasLabel": "Illustration, slice {n} of {total}. Use the up and down arrow keys to change slice."
+  },
+  "ctMesh": {
+    "title": "3D model built from your CT scan",
+    "disclaimer": "Illustration built from your scan — not a diagnosis",
+    "study": "Study {id}, {date}",
+    "noDate": "date not recorded",
+    "stub": "This 3D model is not available yet, so nothing is shown.",
+    "canvas": "3D illustration built from your CT scan. Drag to rotate.",
+    "unknown": "{n, plural, one {# part} other {# parts}} of the model could not be matched to a body region and {n, plural, one {is} other {are}} hidden."
   }
 }

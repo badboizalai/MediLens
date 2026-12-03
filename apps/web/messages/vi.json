@@ -276,6 +276,7 @@
   "timeline": {
     "title": "So sánh hai lần khám",
     "bodyTitle": "Hình cơ thể",
+    "unitSelector": "Chọn chế độ xem",
     "loading": "Đang tải hồ sơ của bạn...",
     "loadError": "Không thể tải hồ sơ của bạn. Vui lòng thử lại.",
     "empty": "Chưa có kết quả nào được xác nhận. Hãy tải lên và xác nhận một hồ sơ để xem tại đây.",
@@ -472,5 +473,14 @@
     "slider": "Lát cắt",
     "sliceOf": "Lát {n} / {total}",
     "canvasLabel": "Hình minh họa, lát {n} / {total}. Dùng phím mũi tên lên xuống để đổi lát cắt."
+  },
+  "ctMesh": {
+    "title": "Mô hình 3D dựng từ ảnh CT của bạn",
+    "disclaimer": "Hình minh họa dựng từ ảnh chụp của bạn — không phải chẩn đoán",
+    "study": "Ca chụp {id}, {date}",
+    "noDate": "chưa ghi ngày",
+    "stub": "Mô hình 3D này chưa sẵn sàng nên chưa hiển thị.",
+    "canvas": "Hình minh họa 3D dựng từ ảnh CT của bạn. Kéo để xoay.",
+    "unknown": "{n} phần của mô hình không khớp với vùng cơ thể nào và đã được ẩn."
   }
 }

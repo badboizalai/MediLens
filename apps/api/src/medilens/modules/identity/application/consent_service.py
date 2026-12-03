@@ -32,6 +32,12 @@ class ConsentService:
         rows = [c for c in self._repo.consents(user) if c["type"] == consent_type]
         return bool(rows) and rows[-1]["withdrawn_at"] is None
 
+    def donation_consented_profile_ids(self, as_of: datetime) -> list[UUID]:
+        """Internal (donation pipeline, S18-T176); never exposed over HTTP. Profiles whose owner
+        had an active data_donation consent at as_of (the dataset snapshot time), so a withdrawal
+        only drops them from later dataset versions. Deleted and minor profiles are excluded."""
+        return self._repo.donation_profile_ids(as_of)
+
     def grant(self, subject: str, consent_type: str, terms_version: str) -> dict[str, Any]:
         """Idempotent for an active consent with the same terms_version."""
         user = self._user(subject)

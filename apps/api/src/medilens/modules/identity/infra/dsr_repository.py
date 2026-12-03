@@ -89,6 +89,20 @@ class SqlDsrRepository:
             )
         return dict(row)
 
+    def donation_profile_ids(self, as_of: datetime) -> list[UUID]:
+        rows = self._s.execute(
+            text(
+                "SELECT p.id FROM identity.patient_profiles p "
+                "JOIN identity.users u ON u.id = p.owner_user_id "
+                "WHERE p.deleted_at IS NULL AND u.deleted_at IS NULL AND NOT p.is_minor "
+                "AND EXISTS (SELECT 1 FROM identity.consents c WHERE c.user_id = u.id "
+                "AND c.type = 'data_donation' AND c.given_at <= :t "
+                "AND (c.withdrawn_at IS NULL OR c.withdrawn_at > :t)) ORDER BY p.id"
+            ),
+            {"t": as_of},
+        )
+        return list(rows.scalars())
+
     def new_id(self) -> UUID:
         return self._s.execute(text("SELECT public.uuid_v7()")).scalar_one()
 

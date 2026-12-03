@@ -10,5 +10,6 @@ File numbers are sequential; the plan ID (plan §16.3) is kept in each title.
 | [0004](0004-region-and-bedrock.md) | ADR-012 | AWS region and Bedrock model availability | Proposed |
 | [0005](0005-worker-api-handoff.md) | n/a (S6-T53) | Worker to API hand-off of document status and extraction results | Accepted |
 | [0006](0006-rls-system-access-definer-functions.md) | n/a (CHORE-02) | System access to RLS tables via SECURITY DEFINER functions | Accepted |
+| [0007](0007-imaging-storage.md) | ADR-020 (S21-T204) | Imaging storage for v2 CT: S3 + Orthanc vs HealthImaging | Proposed |
 
 Template: `.claude/skills/medilens-solution-architect/assets/adr-template.md`. `VERIFY:` marks facts to check before acceptance.

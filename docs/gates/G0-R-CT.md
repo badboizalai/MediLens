@@ -32,8 +32,10 @@ Status vocabulary for this pack: `PASS` (evidence on `main` does what the row cl
 | 15 | Expert opinion (if REG needs it) | None | NOT STARTED | human REG | RDR-002 records that no expert opinion has been obtained |
 | 16 | Series reader / slice ordering | PR #246 (S21-T202), open, **blocked** after two failed review rounds (RULES B4) | HUMAN | owner (PM) decides | Owner picks: allow review round 3, or merge with the corrupt-file error handling as a follow-up |
 | 17 | Claims lint on this pack | `claims_lint.py docs/gates/G0-R-CT.md` | PASS | regulatory-privacy-officer | Covers this file only |
+| 18 | Mask to mesh (GLB) | PR #271 "CT mask to GLB mesh on synthetic volumes" (S22-T215, `imaging/mesh.py`), open | OPEN | medical-imaging-engineer | In review, not on `main`. Synthetic volumes only; mesh-as-illustration labelling is checklist B5 |
+| 19 | CT test strategy | PR #272 "CT test strategy and synthetic DICOM edge-case set" (S21-T209), open | OPEN | qa-engineer | In review, not on `main`. The edge-case set is synthetic only |
 
-Counts: PASS 7 (6-9, 11, 12, 17), OPEN 4 (2, 3, 5, 10), NOT STARTED 2 (14, 15), HUMAN 4 (1, 4, 13, 16).
+Counts: PASS 7 (6-9, 11, 12, 17), OPEN 6 (2, 3, 5, 10, 18, 19), NOT STARTED 2 (14, 15), HUMAN 4 (1, 4, 13, 16).
 
 ## 2. BR-042 confirmation checklist (illustrative anatomy only)
 AI can show what the code and documents do. Only REG and the CSO can confirm BR-042 for CT.
@@ -56,7 +58,7 @@ AI can show what the code and documents do. Only REG and the CSO can confirm BR-
 4. **DPO / REG:** update the DPIA and OTIA for CT (DICOM, imaging storage, GPU processing, region).
 5. **Architecture owner (human):** accept or change ADR-0007. The security engineer then re-checks the CT threat model.
 6. **PM (owner):** decide on the blocked series reader PR #246 (allow round 3, or merge with a follow-up task).
-7. **Reviewers:** finish the review of CT upload PR #268. Merging it is not approval of this gate.
+7. **Reviewers:** finish the reviews of CT upload PR #268, mesh PR #271 and CT test strategy PR #272. Merging them is not approval of this gate.
 8. **REG + data-curator:** verify LIC-014..LIC-017 and co-sign LIC-018 (also needed for G1-D round 2).
 9. **REG + CSO:** confirm or reject checklist B1-B8 and sign section 4.
 

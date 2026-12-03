@@ -1,6 +1,6 @@
 # Gate G1-D round 2 - Right to train and right to ship the resulting model (kit + current status)
 
-> Draft prepared by AI (owner skill: medilens-data-curator; reviewer: regulatory-privacy-officer). **Educational, not legal advice. AI does not sign gates.** Version 0.1, 2026-12-03. Task S22-T218.
+> Draft prepared by AI (owner skill: medilens-data-curator; reviewer: regulatory-privacy-officer). **Educational, not legal advice. AI does not sign gates.** Version 0.2, 2026-12-03. Task S22-T218.
 
 **Criterion (plan s25.6, "before training/fine-tuning"):** every source is in the License Register and its licence allows this use (training, commercial if needed); no real data without consent; plus Dataset Card, checksum, kappa and leakage rows carried from [round 1](../docs/gates/G1-D.md).
 **Scope of round 2:** the *rights* questions before any fine-tuning or distillation (plan s28 "Distillation": fine-tune a small model on user-confirmed outputs plus synthetic data, S24). Two questions per source: **may we train on it**, and **may the resulting model (weights, meshes, outputs) be used in the paid product**.
@@ -11,7 +11,7 @@ Status key: **PASS** = evidence in the repo supports it; **FAIL** = evidence say
 ## 1. Sources and evidence
 | Ref | Source | Evidence |
 | --- | --- | --- |
-| S1 | Own synthetic records (LIC-001) and synthetic DICOM (LIC-018) | [license-register.csv](license-register.csv) LIC-001; LIC-018 in open PR #252 (`origin/docs/S21-T207-ct-license-register`) |
+| S1 | Own synthetic records (LIC-001) and synthetic DICOM (LIC-018) | [license-register.csv](license-register.csv) LIC-001, LIC-018 |
 | S2 | Donated, de-identified user records | [donation-consent.en.md](../regulatory/legal/donation-consent.en.md) (`v0.1-draft`, unsigned), [consent.md](../regulatory/legal/consent.md) C3, [donation-pipeline.md](donation-pipeline.md), [ml/donation/](../ml/donation/), [catalog/donation-registry.csv](catalog/donation-registry.csv) (header only, no versions) |
 | S3 | User-confirmed AI outputs used as distillation targets | Same consent as S2 (consent s3 includes "extracted fields" of confirmed records) plus the LLM provider's terms (S5) |
 | S4 | Public CT / imaging sets | LIC-009/016 TCIA, LIC-012/014 TotalSegmentator data, LIC-015 TotalSegmentator weights, LIC-013/017 MSD; LIC-011 DENTEX; LIC-010 MTSamples |
@@ -23,7 +23,7 @@ Columns: **Train** = training allowed; **Ship** = product (commercial) use of th
 | Source | Train | Ship | Consent | Withdraw | SA | Attr | Row status | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | S1 LIC-001 synthetic records | PASS (`training_allowed=yes`) | PASS (`product_use_allowed=yes`, `commercial_allowed=yes`) | n/a (no personal data) | n/a | PASS (`share_alike=no`) | n/a (own work) | **UNVERIFIED** | `reg_cosign` empty; round-1 gaps (Dataset Card fields, 5 % spot-check) still open |
-| S1 LIC-018 synthetic DICOM | PASS (register says `yes`) | PASS (register says `yes`) | n/a | n/a | PASS (`no`) | n/a | **UNVERIFIED** | Row is in open PR #252, not on `main`; intended use is "dev+test fixtures", not training; REG co-sign not claimed |
+| S1 LIC-018 synthetic DICOM | PASS (register says `yes`) | PASS (register says `yes`) | n/a | n/a | PASS (`no`) | n/a | **UNVERIFIED** | `reg_cosign` empty; intended use is "dev+test fixtures", not training; REG co-sign not claimed |
 | S2 donated records | UNVERIFIED | UNVERIFIED | **FAIL** | UNVERIFIED | n/a | n/a | **FAIL** | Consent text is `v0.1-draft`, unsigned by DPO/legal; pipeline says real donations start only after G3-P, which is not signed ([G3-P.md](../docs/gates/G3-P.md)); registry has zero signed versions |
 | S3 confirmed outputs for distillation | UNVERIFIED (provider terms) | UNVERIFIED (provider terms) | **FAIL** | UNVERIFIED | n/a | n/a | **FAIL** | Only donors (C3) may be used; C1 normal-use consent does **not** cover training. Inherits S2 FAIL and S5 VERIFY |
 | S4 LIC-009/016 TCIA | UNVERIFIED | UNVERIFIED | n/a (public, de-identified - VERIFY per collection) | n/a | UNVERIFIED | UNVERIFIED | **UNVERIFIED** | Per-collection rows required before download; NC and Restricted collections excluded |
@@ -46,12 +46,12 @@ Counts: PASS 0, UNVERIFIED 7 (S1 x2, S4 TCIA, TotalSegmentator data, weights, MS
 7. **Lineage.** Every training run must list dataset versions and LIC ids in the Model Card (plan s25.5 "Data -> model lineage") so a later licence or consent finding can be traced to the affected models.
 
 ## 4. What remains before GO (exact list)
-1. REG co-signs LIC-001 (and LIC-018 once PR #252 merges); round-1 gaps closed ([G1-D.md](../docs/gates/G1-D.md) s5).
+1. REG co-signs LIC-001 and LIC-018; round-1 gaps closed ([G1-D.md](../docs/gates/G1-D.md) s5).
 2. DPO/legal sign donation consent (VI/EN) with an explicit training/distillation purpose and one withdrawal policy; G3-P signed; first donation version built, QA-checked and signed in `donation-registry.csv`.
 3. Provider terms read and recorded as register rows (S5); distillation allowed only if both the provider row and C3 allow it.
 4. REG ruling on share-alike for weights and meshes (finding 4).
 5. Per-collection register rows and verified licences for any public CT set chosen for training; `license_register_check.py` passes with no `unclear` on the chosen rows.
-6. For the actual training set: Dataset Card, checksum manifest, kappa >= 0.8 for any human labels, `leakage_check.py` against both goldens.
+6. For the actual training set: Dataset Card, checksum manifest and an immutable (frozen, never edited) dataset version; de-identification sample checked (`ml/donation/sample_check.py` exits 0 and a human reviews the seeded sample); enough coverage per group (`sample_size.py` per stratum, counts recorded in the Dataset Card); kappa >= 0.8 for any human labels; `leakage_check.py` against both goldens.
 7. Human sign-off in section 6.
 
 ## 5. Re-run commands
@@ -59,9 +59,11 @@ Counts: PASS 0, UNVERIFIED 7 (S1 x2, S4 TCIA, TotalSegmentator data, weights, MS
 python3 .claude/skills/medilens-data-curator/scripts/license_register_check.py data/license-register.csv
 python3 .claude/skills/medilens-data-curator/scripts/leakage_check.py <training_dir> ml/eval/golden-v1 --text
 python3 .claude/skills/medilens-data-curator/scripts/kappa.py ...   # human-labelled sets only
+python3 .claude/skills/medilens-data-curator/scripts/sample_size.py --strata <groups>   # coverage per group
+python3 ml/donation/sample_check.py --in <version.jsonl> --seed 42 --sample-out <sample.jsonl>   # de-identification QA
 uv run pytest ml/donation
 ```
-Not run for this kit: no training set exists yet, so the leakage and kappa rows have nothing to check.
+Not run for this kit: no training set exists yet, so the leakage, kappa, coverage and de-identification rows have nothing to check.
 
 ## 6. Sign-off (humans only)
 | Role | Name | Decision (GO / NO-GO / GO with conditions) | Conditions | Signature | Date |
@@ -74,3 +76,4 @@ Not run for this kit: no training set exists yet, so the leakage and kappa rows 
 | Version | Date | Author | Note |
 | --- | --- | --- | --- |
 | 0.1 | 2026-12-03 | AI (data-curator), S22-T218 | Round-2 kit for training and model-use rights; unsigned |
+| 0.2 | 2026-12-03 | AI (data-curator), S22-T218 | LIC-014..018 now on `main` (#252); added coverage per group, immutable version and de-identification sample check (plan s25.6) |

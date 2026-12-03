@@ -30,3 +30,7 @@ extraction quality. Real model predictions replace it once the extraction pipeli
 ## golden-v2 (600 docs, strata)
 
 `python3 -m extraction_eval run --gold ../golden-v2/gold.jsonl --pred <preds.jsonl>` adds F1 groups per stratum (`lang=`, `layout=`, `noise=`) and per stratum x Unit (`lang=vi@unit=oncology`). If no prediction matches the gold doc ids it prints "no predictions" and computes nothing (exit 0). There is no baseline for v2.
+
+## golden-v3 (400 docs: respiratory, kidney_urology)
+
+`python3 -m extraction_eval run --gold ../golden-v3/gold.jsonl --pred <preds.jsonl>` (same strata groups as v2). Generator: `synth_gen.golden_v3`; card: `../golden-v3/DATASET_CARD.md`. F1 not measured until model predictions exist.

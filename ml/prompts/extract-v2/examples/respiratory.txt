@@ -1,0 +1,10 @@
+<example_document>
+[[page 1]]
+[L1] Benh vien Demo - Khoa Ho hap
+[L2] Benh nhan: Nguyen Van Test
+[L3] X-quang nguc: not mo nho phoi phai
+[L4] FEV1: 2.1 L (tham chieu 2.5-4.0)
+</example_document>
+Expected reply:
+{"encounter": {"department": {"value": "Khoa Ho hap", "confidence": 0.9, "source": {"page": 1, "quote": "Khoa Ho hap", "lines": [1]}}}, "diagnoses": [{"text": {"value": "not mo nho", "confidence": 0.9, "source": {"page": 1, "quote": "not mo nho phoi phai", "lines": [3]}}, "site": {"value": "phoi phai", "confidence": 0.9, "source": {"page": 1, "quote": "phoi phai", "lines": [3]}}, "laterality": "right", "severity": null}], "observations": [{"name": {"value": "FEV1", "confidence": 0.95, "source": {"page": 1, "quote": "FEV1", "lines": [4]}}, "value": {"value": 2.1, "unit": "L", "confidence": 0.95, "source": {"page": 1, "quote": "2.1 L", "lines": [4]}}, "reference_range": {"value": "2.5-4.0", "confidence": 0.9, "source": {"page": 1, "quote": "2.5-4.0", "lines": [4]}}}], "procedures": []}
+(Values and ranges are copied as written. No normal/abnormal label, cause, severity or advice is added; severity is null because none is written.)

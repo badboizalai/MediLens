@@ -39,7 +39,7 @@ Your records are health data, and only you can see them.
 
 - Only you can see your records unless you choose to share them.
 - Share with a clinician for a time you choose, from 1 hour to 7 days. The clinician sees confirmed findings, view only. You can stop a share at any time.
-- Personal details are removed before text is sent to AI services.
+- Common identifiers, such as a name after a label, phone numbers, email addresses and ID numbers, are removed by rule before text is sent to AI services. Not every detail is caught, so cover names before you upload.
 - Photograph records in a private place, and cover other people's names before you upload.
 
 ## Disclaimer

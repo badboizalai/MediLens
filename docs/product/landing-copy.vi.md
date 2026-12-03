@@ -39,7 +39,7 @@ Hồ sơ của bạn là dữ liệu sức khỏe, và chỉ bạn xem được.
 
 - Chỉ bạn xem được hồ sơ, trừ khi bạn chọn chia sẻ.
 - Chia sẻ với bác sĩ trong thời gian bạn chọn, từ 1 giờ đến 7 ngày. Bác sĩ chỉ xem được thông tin đã xác nhận. Bạn có thể dừng chia sẻ bất cứ lúc nào.
-- Thông tin cá nhân được loại bỏ trước khi văn bản được gửi đến dịch vụ AI.
+- Các thông tin định danh thường gặp (như họ tên sau nhãn, số điện thoại, email và số định danh) được loại bỏ theo quy tắc trước khi văn bản được gửi đến dịch vụ AI. Không phải mọi chi tiết đều được nhận diện, nên hãy che tên trước khi tải lên.
 - Chụp hồ sơ ở nơi riêng tư, và che tên người khác trước khi tải lên.
 
 ## Tuyên bố miễn trừ

@@ -26,6 +26,13 @@ UNIT = "cardiology"
 ICD10 = "http://hl7.org/fhir/sid/icd-10"
 LOINC = "http://loinc.org"
 UCUM = "http://unitsofmeasure.org"
+# ICD-10 code prefix -> Unit (review condition (a) of PR #206). Only `UNIT` has a
+# deterministic mapping; any other or mixed or uncoded outcome goes to the extraction fallback.
+_ICD_UNITS = (
+    (("I",), "cardiology"),
+    (tuple(f"K0{i}" for i in range(9)), "dental"),  # K00-K08 teeth and supporting structures
+    (("C", "D0", "D1", "D2", "D3", "D4"), "oncology"),  # C00-D49 neoplasms
+)
 QUOTE_MAX = 300  # common.v1.json Source.quote maxLength
 
 log = structlog.get_logger()
@@ -271,3 +278,28 @@ def map_fhir_bundle(data: bytes, document_id: str) -> ExtractionRun:
         result,
         flags,
     )
+
+
+def route_unit(result: dict) -> str | None:
+    """The one Unit all recognised ICD-10 codes agree on, else None (never a guess)."""
+    units = {
+        unit
+        for d in result["diagnoses"]
+        for c in d["icd10_candidates"]
+        for prefixes, unit in _ICD_UNITS
+        if c["code"].upper().startswith(prefixes)
+    }
+    return units.pop() if len(units) == 1 else None
+
+
+def fhir_pages(result: dict) -> list[str]:
+    """Plain text of the mapped clinical fields (no identity) for the extraction fallback."""
+    lines = [d["text"]["value"] for d in result["diagnoses"]]
+    lines += [d["site"]["value"] for d in result["diagnoses"] if "site" in d]
+    lines += [
+        f"{o['name']['value']}: {o['value']['source']['quote']}"
+        + (f" ({o['reference_range']['value']})" if "reference_range" in o else "")
+        for o in result["observations"]
+    ]
+    lines += [p["value"] for p in result["procedures"]]
+    return ["\n".join(x for x in lines if x)]

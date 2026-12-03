@@ -20,7 +20,16 @@
     "documentId": { "type": "string", "format": "uuid" },
     "attempt": { "type": "integer", "minimum": 1, "default": 1 },
     "storageKey": { "type": "string", "pattern": "^quarantine/[0-9a-f-]{36}/[0-9a-f-]{36}$" },
-    "mime": { "enum": ["image/jpeg", "image/png", "image/heic", "application/pdf"] }
+    "mime": {
+      "enum": [
+        "image/jpeg",
+        "image/png",
+        "image/heic",
+        "application/pdf",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/fhir+json"
+      ]
+    }
   },
   "if": { "properties": { "type": { "not": { "const": "document.validate" } } } },
   "then": { "not": { "anyOf": [{ "required": ["storageKey"] }, { "required": ["mime"] }] } }

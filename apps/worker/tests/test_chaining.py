@@ -18,7 +18,10 @@ S = DocStatus
 
 
 def reg(**handlers):
-    return {t: JobSpec(handlers.get(t, lambda c: None), r.src, r.dst) for t, r in REGISTRY.items()}
+    return {
+        t: JobSpec(handlers.get(t, lambda c: None), r.src, r.dst, r.skips)
+        for t, r in REGISTRY.items()
+    }
 
 
 def env():

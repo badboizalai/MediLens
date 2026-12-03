@@ -4,6 +4,8 @@ locals {
   # ARN suffixes are what CloudWatch dimensions need; derive them from ARNs the env already has.
   alb_suffix = regex("loadbalancer/(.+)$", var.alb_arn)[0]
   tg_suffix  = regex("(targetgroup/.+)$", var.target_group_arn)[0]
+  # Green TG of the CodeDeploy blue/green pair; null disables its alarm.
+  green_tg_suffix = var.green_target_group_arn == null ? null : regex("(targetgroup/.+)$", var.green_target_group_arn)[0]
   queue_name = {
     jobs       = split(":", var.jobs_queue_arn)[5]
     jobs_dlq   = split(":", var.jobs_dlq_arn)[5]
@@ -38,6 +40,13 @@ locals {
       summary = "No healthy API targets behind the ALB for 2 min (SLO api-availability, NFR-01)"
       metrics = { m = { ns = "AWS/ApplicationELB", name = "HealthyHostCount", stat = "Minimum", dims = { LoadBalancer = local.alb_suffix, TargetGroup = local.tg_suffix } } }
       op      = "LessThanThreshold", threshold = 1, period = 60, eval = 2, missing = "breaching"
+    }
+    # Idle green TG has no targets (metric absent = OK); during a deploy any unhealthy green target blocks the cutover.
+    alb-unhealthy-targets-green = {
+      runbook = "docs/runbooks/alb-unhealthy-targets.md"
+      summary = "Unhealthy targets in the GREEN API target group for 2 min: blue/green deploy at risk (SLO api-availability, NFR-01)"
+      metrics = { m = { ns = "AWS/ApplicationELB", name = "UnHealthyHostCount", stat = "Maximum", dims = { LoadBalancer = local.alb_suffix, TargetGroup = coalesce(local.green_tg_suffix, "none") } } }
+      op      = "GreaterThanThreshold", threshold = 0, period = 60, eval = 2, missing = "notBreaching"
     }
     ecs-api-running-below-desired = {
       runbook = "docs/runbooks/ecs-running-below-desired.md"
@@ -133,7 +142,7 @@ resource "aws_sns_topic_subscription" "email" {
 
 # ---------- Alarms ----------
 resource "aws_cloudwatch_metric_alarm" "this" {
-  for_each = local.alarms
+  for_each = { for k, v in local.alarms : k => v if k != "alb-unhealthy-targets-green" || local.green_tg_suffix != null }
 
   alarm_name          = "${var.name}-${each.key}"
   alarm_description   = "${each.value.summary}. Runbook: ${each.value.runbook}"
@@ -177,6 +186,68 @@ resource "aws_cloudwatch_metric_alarm" "this" {
       return_data = true
     }
   }
+}
+
+# ---------- SLO burn-rate alarms (docs/operations/slo.md "Burn-rate alert policy") ----------
+# api-availability budget = 0.5% (99.5% SLO), so threshold % = burn rate x 0.5.
+# Multi-window: a composite pages only when the long AND the short window both exceed the rate.
+locals {
+  slo_budget_pct = 0.5
+  burn_windows = {
+    fast = { burn = 14.4, long = 3600, short = 300, long_label = "1h", short_label = "5m" } # 2% of budget in 1 h
+    slow = { burn = 6, long = 21600, short = 1800, long_label = "6h", short_label = "30m" } # 5% of budget in 6 h
+  }
+  burn_alarms = var.enable_burn_rate_alarms ? merge([
+    for k, w in local.burn_windows : {
+      "${k}-long"  = { burn = w.burn, period = w.long, label = w.long_label }
+      "${k}-short" = { burn = w.burn, period = w.short, label = w.short_label }
+    }
+  ]...) : {}
+  burn_runbook = "docs/runbooks/slo-burn-rate.md"
+}
+
+resource "aws_cloudwatch_metric_alarm" "burn" {
+  for_each = local.burn_alarms
+
+  alarm_name          = "${var.name}-api-availability-burn-${each.key}"
+  alarm_description   = "api-availability 5xx ratio above ${each.value.burn}x budget (${each.value.burn * local.slo_budget_pct}%) over ${each.value.label}; component of the composite page. Runbook: ${local.burn_runbook}"
+  comparison_operator = "GreaterThanThreshold"
+  threshold           = each.value.burn * local.slo_budget_pct
+  evaluation_periods  = 1
+  datapoints_to_alarm = 1
+  treat_missing_data  = "notBreaching"
+  tags                = var.tags
+
+  metric_query {
+    id          = "e1"
+    expression  = "IF(req > 0, 100 * FILL(err, 0) / req, 0)"
+    label       = "5xx % over ${each.value.label}"
+    return_data = true
+  }
+  dynamic "metric_query" {
+    for_each = { err = "HTTPCode_Target_5XX_Count", req = "RequestCount" }
+    content {
+      id = metric_query.key
+      metric {
+        namespace   = "AWS/ApplicationELB"
+        metric_name = metric_query.value
+        period      = each.value.period
+        stat        = "Sum"
+        dimensions  = local.alb_dims
+      }
+    }
+  }
+}
+
+resource "aws_cloudwatch_composite_alarm" "burn" {
+  for_each = var.enable_burn_rate_alarms ? local.burn_windows : {}
+
+  alarm_name        = "${var.name}-api-availability-burn-${each.key}"
+  alarm_description = "SEV2 page: api-availability burning ${each.value.burn}x budget over ${each.value.long_label} and ${each.value.short_label} (SLO api-availability, NFR-01). Runbook: ${local.burn_runbook}"
+  alarm_rule        = "ALARM(${aws_cloudwatch_metric_alarm.burn["${each.key}-long"].alarm_name}) AND ALARM(${aws_cloudwatch_metric_alarm.burn["${each.key}-short"].alarm_name})"
+  alarm_actions     = [aws_sns_topic.alarms.arn]
+  ok_actions        = [aws_sns_topic.alarms.arn]
+  tags              = var.tags
 }
 
 # ---------- Dashboard ----------

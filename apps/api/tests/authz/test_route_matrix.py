@@ -26,6 +26,7 @@ from medilens.modules.document.api import router as doc_r
 from medilens.modules.document.application.rate_limit import InMemoryLimiter
 from medilens.modules.identity.api import router as identity_r
 from medilens.modules.knowledge.api import router as knowledge_r
+from medilens.modules.patient.api import router as patient_r
 from medilens.modules.sharing.api import router as sharing_r
 from medilens.shared.auth import Principal, get_current_user, get_token_validator
 from sqlalchemy import event, text
@@ -68,6 +69,8 @@ ROUTES: dict[Route, str] = {
     ("GET", "/v1/profiles/{profile_id}/findings"): OWNER,
     ("POST", "/v1/profiles/{profile_id}/reported-findings"): OWNER,
     ("POST", "/v1/profiles/{profile_id}/knowledge/search"): OWNER,
+    ("GET", "/v1/profiles/{profile_id}/anatomy"): OWNER,
+    ("PUT", "/v1/profiles/{profile_id}/anatomy"): OWNER,
     ("POST", "/v1/profiles/{profile_id}/shares"): OWNER,
     ("GET", "/v1/profiles/{profile_id}/shares"): OWNER,
     ("DELETE", "/v1/shares/{share_id}"): OWNER,
@@ -233,7 +236,7 @@ def world(pg_url: str) -> Iterator[World]:  # noqa: F811
 
     def make_app(authenticated: bool) -> FastAPI:
         app = create_app()
-        for module in (identity_r, doc_r, clinical_r, admin_r, knowledge_r, sharing_r):
+        for module in (identity_r, doc_r, clinical_r, admin_r, knowledge_r, sharing_r, patient_r):
             app.dependency_overrides[module.get_session_factory] = lambda: factory
         from medilens.modules.extraction.api import router as ex_r
 
@@ -296,6 +299,11 @@ BODIES: dict[Route, dict] = {
         "reason": "Synthetic authz matrix grant",
     },
     ("POST", "/v1/profiles/{profile_id}/knowledge/search"): {"query": "synthetic", "k": 1},
+    ("PUT", "/v1/profiles/{profile_id}/anatomy"): {
+        "organ_status": [],
+        "devices": [],
+        "variants": [],
+    },
     ("POST", "/v1/profiles/{profile_id}/shares"): {
         "grantee_user_id": "{carol}",
         "expires_in_hours": 1,

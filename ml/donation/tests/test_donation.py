@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 import pytest
 from build_version import build, deidentify, main, pseudonym, write_version
 from sample_check import draw_sample, scan
+from sample_check import main as check_main
 
 KEY = b"test-key-not-a-secret-0123456789"
 NAMES = ["Nguyen Van Test", "Tran Thi Mau"]
@@ -17,7 +18,7 @@ def rec(profile, record, text="Ổn định.", **extra):
         "profile_id": profile,
         "record_id": record,
         "document_date": "2025-03-14",
-        "region_code": "heart.lv",
+        "region_code": "heart_lv",
         "code": "I21.0",
         "text": text,
         **extra,
@@ -80,7 +81,7 @@ def test_identifiers_removed_and_dates_to_year():
     ]:
         assert leaked not in blob
     assert out["document_date_year"] == 2025 and out["date_of_birth_year"] == 1980
-    assert out["region_code"] == "heart.lv" and "2025" in out["text"]
+    assert out["region_code"] == "heart_lv" and "2025" in out["text"]
     assert scan([out], NAMES) == []
 
 
@@ -125,12 +126,12 @@ def test_scan_catches_planted_phone_email_name_id():
 
 
 def test_keep_string_with_free_text_is_dropped():
-    r = rec("p1", "r1", value="Nguyen Van Test, 0900000000", unit="1900-01-01", kind="lab")
+    r = rec("p1", "r1", value="Nguyen Van Test, 0900000000", unit="1900-01-01", kind="observation")
     out = deidentify(r, KEY)
     blob = json.dumps(out, ensure_ascii=False)
     assert "Nguyen" not in blob and "0900000000" not in blob and "1900" not in blob
     assert "value" not in out and "unit" not in out
-    assert out["kind"] == "lab" and out["code"] == "I21.0"
+    assert out["kind"] == "observation" and out["code"] == "I21.0"
 
 
 def test_keep_numeric_and_coded_values_pass():
@@ -192,3 +193,120 @@ def test_from_db_derives_consented_from_the_same_snapshot(tmp_path, monkeypatch)
     row = next(csv.DictReader(registry.open()))
     assert (row["consented_profiles"], row["output_records"]) == ("2", "2")
     assert row["as_of"] == "2026-01-01T00:00:00+00:00"
+
+
+# --- R8-F6: residual KEEP gaps (review of #260) and the data-curator half of V15-03 ---
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("code", "19000101"),  # 8-digit YYYYMMDD date
+        ("value", "19000101"),
+        ("value", 19000101),  # a date stored as a number is still a date
+        ("unit", "001234567890"),  # CCCD without separators
+        ("value", "0900000000"),  # phone without separators
+        ("code", 1),  # number in a non-numeric field
+        ("region_code", 900000000),
+        ("value", True),
+        ("kind", "Test"),  # one-word name: fails the allow pattern
+        ("unit", "Nguyen"),
+        ("unit", "Test"),
+        ("unit", "nguyen"),
+        ("laterality", "Mau"),
+        ("code", "Nguyen"),
+        ("code_system", "Nguyen"),
+        ("region_code", "Nguyen"),
+        ("value", "Test"),
+        ("value", "１９０００１０１"),  # fullwidth digits (review of #270)
+        ("value", "٢٠٢٠٠٣٠٥"),  # Arabic-Indic digits
+        ("code", "１２３４５６７-８"),
+        ("value", 123456789),  # a number goes through the string check: max 8 digits
+        ("value", 900000000),  # phone 0900000000 stored as int
+        ("value", -900000000),
+        ("value", float("nan")),
+        ("value", float("inf")),
+        ("value", "positive"),  # text answers are not kept
+        ("value", "âm tính"),
+        ("unit", "THI"),  # short all-caps name: not a known unit
+        ("unit", "TEST"),
+        ("unit", "LAN"),
+        ("unit", "Van.Test"),
+        ("unit", "TRAN/MAI"),
+        ("unit", "mau/test"),
+        ("region_code", "nguyen"),  # region-code shaped, not in the region tree
+        ("region_code", "van.test"),
+    ],
+)
+def test_keep_value_outside_allow_pattern_dropped(field, value):
+    assert field not in deidentify(rec("p1", "r1", **{field: value}), KEY)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("value", 12345678),
+        ("value", 5.6),
+        ("value", "5.6"),  # the DB snapshot hands numbers over as strings
+        ("value", "<0.1"),
+        ("value", ">=10"),
+        ("code", "I21.0"),
+        ("code", "E11"),
+        ("code", "2345-7"),  # LOINC
+        ("code", "36"),  # FDI tooth
+        ("code_system", "ICD-10"),
+        ("code_system", "LOINC"),
+        ("code_system", "FDI"),
+        ("region_code", "lung_l_upper"),
+        ("region_code", "tooth_36"),
+        ("laterality", "left"),
+        ("kind", "body_finding"),
+        ("unit", "mmol/L"),
+        ("unit", "mg/dL"),
+        ("unit", "10*3/uL"),
+        ("unit", "mm[Hg]"),
+        ("unit", "mmHg"),
+        ("unit", "%"),
+        ("unit", "U/L"),
+        ("unit", "/min"),
+        ("unit", "mm"),
+    ],
+)
+def test_keep_value_matching_allow_pattern_kept(field, value):
+    assert deidentify(rec("p1", "r1", **{field: value}), KEY)[field] == value
+
+
+def test_free_text_yyyymmdd_reduced_to_year():
+    out = deidentify(rec("p1", "r1", text="Khám 19000101."), KEY, include_text=True)
+    assert out["text"] == "Khám 1900."
+
+
+@pytest.mark.parametrize("planted", ["19000101", "0012345678901"])
+def test_scan_catches_compact_date_and_long_digit_run(planted):
+    assert scan([{"value": planted}], []) != []
+
+
+def test_sample_check_requires_names_or_reason(tmp_path):
+    src = tmp_path / "v.jsonl"
+    src.write_text(json.dumps({"pid": "x", "code": "I21.0"}) + "\n")
+    base = ["--in", str(src), "--seed", "1"]
+    with pytest.raises(SystemExit):
+        check_main(base)
+    with pytest.raises(SystemExit):
+        check_main([*base, "--no-names", "  "])
+    with pytest.raises(SystemExit):
+        check_main([*base, "--names", "n.txt", "--no-names", "why"])
+
+
+def test_sample_check_records_name_recall(tmp_path, capsys):
+    src = tmp_path / "v.jsonl"
+    rows = [{"pid": "a", "code": "I21.0"}, {"pid": "b", "note": "nguyen van test"}]
+    src.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    names = tmp_path / "names.txt"
+    names.write_text("Nguyen Van Test\nTran Thi Mau\n\n")
+    assert check_main(["--in", str(src), "--seed", "1", "--names", str(names)]) == 1
+    out = capsys.readouterr().out
+    assert "name_recall=0.50 (1/2 names absent)" in out and "Nguyen" not in out
+    reason = "synthetic smoke run, no donor names"
+    assert check_main(["--in", str(src), "--seed", "1", "--no-names", reason]) == 0
+    assert f"name_recall=n/a (no names list: {reason})" in capsys.readouterr().out

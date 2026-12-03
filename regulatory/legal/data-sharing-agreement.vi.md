@@ -23,13 +23,13 @@ Chỗ cần điền được viết `<như thế này>`. Pháp chế phải đi�
 ## 4. Căn cứ pháp lý và phê duyệt của hội đồng đạo đức
 4.1 Đối tác bảo đảm có căn cứ hợp pháp theo Luật BVDLCN và Nghị định 356/2025 để cung cấp dữ liệu cho Mục đích được phép (ví dụ: sự đồng ý rõ ràng của chủ thể dữ liệu, hoặc căn cứ khác được luật sư của Đối tác xác nhận bằng văn bản), và ghi căn cứ này vào Phụ lục A.
 4.2 **Không chuyển bất kỳ dữ liệu nào cho đến khi Đối tác cung cấp cho MediLens số tham chiếu phê duyệt hoặc văn bản miễn trừ của hội đồng đạo đức (IRB)**, và hoàn thành danh mục kiểm tra tại điều 15. MediLens ghi số tham chiếu vào Phụ lục A và Thẻ bộ dữ liệu (Dataset Card).
-4.3 Các điều kiện do hội đồng đạo đức đặt ra ràng buộc cả hai bên và được chép vào Phụ lục A. Nếu phê duyệt hết hạn, bị đình chỉ hoặc bị thu hồi, việc chuyển dữ liệu phải dừng ngay và điều 13 áp dụng cho dữ liệu đã nhận.
+4.3 Các điều kiện do hội đồng đạo đức đặt ra ràng buộc cả hai bên và được chép vào Phụ lục A. Nếu phê duyệt hết hạn, bị đình chỉ hoặc bị thu hồi, việc chuyển dữ liệu phải dừng ngay và điều 9.2 áp dụng cho dữ liệu đã nhận.
 
 ## 5. Mô tả dữ liệu và khử định danh trước khi chuyển
 5.1 Phạm vi, khối lượng, giai đoạn, định dạng và các trường dữ liệu: Phụ lục A. Chỉ đưa vào các trường tối thiểu cần cho Mục đích được phép.
 5.2 **Việc khử định danh được thực hiện tại Đối tác, trước khi chuyển. Không định danh trực tiếp nào rời khỏi hệ thống của Đối tác.** Đối tác áp dụng chuẩn tại Phụ lục B (xóa hoặc che định danh trực tiếp trong trường có cấu trúc, văn bản tự do và ảnh trang; làm thô ngày tháng; khái quát hóa giá trị hiếm; thay số hồ sơ bằng mã ngẫu nhiên).
 5.3 Đối tác giữ khóa liên kết giữa mã và bệnh nhân (nếu có) trong hệ thống của mình và không bao giờ giao cho MediLens.
-5.4 Xác minh: trước khi chấp nhận mỗi lô, MediLens kiểm tra một mẫu `<n % hoặc n hồ sơ>` để tìm định danh còn sót. Nếu phát hiện bất kỳ định danh trực tiếp nào, toàn bộ lô bị từ chối, cách ly, xóa theo điều 13 và Đối tác được thông báo trong `<n>` ngày làm việc; Đối tác xử lý lại lô đó.
+5.4 Xác minh: trước khi chấp nhận mỗi lô, MediLens kiểm tra một mẫu `<n % hoặc n hồ sơ>` để tìm định danh còn sót. Nếu phát hiện bất kỳ định danh trực tiếp nào, toàn bộ lô bị từ chối, cách ly, xóa theo điều 9.2 và Đối tác được thông báo trong `<n>` ngày làm việc; Đối tác xử lý lại lô đó.
 5.5 Dữ liệu nhận được vi phạm điều 5.2 được xử lý như một sự cố dữ liệu cá nhân (điều 10).
 
 ## 6. Chuyển dữ liệu, xử lý ở nước ngoài và lưu trú dữ liệu

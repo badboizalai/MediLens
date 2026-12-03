@@ -23,13 +23,13 @@ Placeholders are written `<like this>`. Every placeholder must be filled or the 
 ## 4. Legal basis and ethics-committee approval
 4.1 The Partner warrants that it has a lawful basis under the PDPL and Decree 356/2025 to disclose the data for the Permitted Purpose (for example, explicit consent from data subjects, or another basis the Partner's counsel confirms in writing), and records it in Annex A.
 4.2 **No data is transferred until the Partner has given MediLens its ethics-committee (IRB) approval or written waiver reference**, completing the checklist in clause 15. MediLens records the reference in Annex A and in the Dataset Card.
-4.3 Conditions set by the ethics committee are binding on both parties and are copied into Annex A. If the approval expires, is suspended or is withdrawn, transfers stop and clause 13 applies to the data already received.
+4.3 Conditions set by the ethics committee are binding on both parties and are copied into Annex A. If the approval expires, is suspended or is withdrawn, transfers stop and clause 9.2 applies to the data already received.
 
 ## 5. Data description and de-identification before transfer
 5.1 Data scope, volume, period, format and fields: Annex A. Only the minimum fields needed for the Permitted Purpose are included.
 5.2 **De-identification happens at the Partner, before transfer. No direct identifier leaves the Partner's systems.** The Partner applies the standard in Annex B (removal or masking of direct identifiers in structured fields, free text and page images; date coarsening; generalising rare values; replacing record numbers with random codes).
 5.3 The Partner keeps any key linking codes to patients inside its own systems and never gives it to MediLens.
-5.4 Verification: before each batch is accepted, MediLens checks a sample of `<n % or n records>` for leftover identifiers. If any direct identifier is found, the whole batch is rejected, quarantined, deleted under clause 13 and the Partner is notified within `<n>` business days; the Partner re-processes it.
+5.4 Verification: before each batch is accepted, MediLens checks a sample of `<n % or n records>` for leftover identifiers. If any direct identifier is found, the whole batch is rejected, quarantined, deleted under clause 9.2 and the Partner is notified within `<n>` business days; the Partner re-processes it.
 5.5 Data received in breach of 5.2 is treated as a personal data incident (clause 10).
 
 ## 6. Transfer, overseas processing and data residency

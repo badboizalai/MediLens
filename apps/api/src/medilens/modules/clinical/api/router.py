@@ -1,7 +1,7 @@
 from collections.abc import Iterator
 from datetime import datetime
 from functools import lru_cache
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response
@@ -25,6 +25,7 @@ _PROBLEMS = {
 
 class FindingOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+    id: UUID
     region_code: str
     laterality: str | None
     severity: str | None
@@ -34,6 +35,9 @@ class FindingOut(BaseModel):
     document_id: UUID | None
     label: str | None
     source: str
+    # BR-044: sources disagree. The UI shows a mismatch warning on every flagged finding.
+    conflict: Literal["preferred", "superseded", "unresolved"] | None = None
+    conflicts_with: list[UUID] = []
 
 
 class ObservationOut(BaseModel):

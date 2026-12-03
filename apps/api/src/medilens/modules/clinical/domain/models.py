@@ -7,7 +7,7 @@ no ICD-10 codes are written (LIC-002).
 
 import re
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from typing import Any, Protocol
 from uuid import UUID
@@ -101,6 +101,58 @@ class FindingView:
     document_id: UUID | None
     label: str | None
     source: str
+    conflict: str | None = None  # BR-044: "preferred" | "superseded" | "unresolved"
+    conflicts_with: tuple[UUID, ...] = ()
+
+
+# BR-044: lower rank wins. Unknown sources rank last.
+_PRECEDENCE = {"record": 0, "image_derived": 1, "patient_reported": 2}
+# shortcut: family = region_code minus its side token (kidney_r -> kidney); teeth, heart chambers
+# and parent/child regions are not compared. Use the region tree when those conflicts matter.
+_SIDE_TOKEN = re.compile(r"_(?:l|r|left|right)(?=_|$)")
+
+
+def _family(v: FindingView) -> str:
+    return _SIDE_TOKEN.sub("", v.region_code)
+
+
+def merge_sources(views: list[FindingView]) -> list[FindingView]:
+    """BR-044: flag findings whose sources disagree; the higher-precedence one is preferred.
+    Nothing is dropped (safety): losers stay, marked superseded; equal precedence is never
+    decided arbitrarily, both are marked unresolved. Order and non-conflicting items unchanged.
+
+    Patient text has no codes, so across sources the organ is the only comparable signal: two
+    sources disagree when neither names a place the other names for that organ. Within one
+    source the label must also match (bilateral findings of one record are not a conflict)."""
+    places: dict[tuple[str, str], set[tuple[str, str | None]]] = {}
+    for v in views:
+        places.setdefault((v.source, _family(v)), set()).add((v.region_code, v.laterality))
+
+    def disagree(a: FindingView, b: FindingView) -> bool:
+        pa, pb, fam = (a.region_code, a.laterality), (b.region_code, b.laterality), _family(a)
+        if pa == pb or fam != _family(b):
+            return False
+        if a.source == b.source:
+            return norm(a.label or "") == norm(b.label or "")
+        return pa not in places[(b.source, fam)] and pb not in places[(a.source, fam)]
+
+    rank = {v.id: _PRECEDENCE.get(v.source, len(_PRECEDENCE)) for v in views}
+    out = []
+    for v in views:
+        others = [o for o in views if o.id != v.id and disagree(v, o)]
+        if not others:
+            out.append(v)
+            continue
+        best = min(rank[o.id] for o in others)
+        flag = (
+            "superseded"
+            if best < rank[v.id]
+            else "unresolved"
+            if best == rank[v.id]
+            else "preferred"
+        )
+        out.append(replace(v, conflict=flag, conflicts_with=tuple(o.id for o in others)))
+    return out
 
 
 @dataclass(frozen=True)

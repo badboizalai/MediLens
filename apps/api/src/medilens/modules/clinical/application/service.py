@@ -10,6 +10,7 @@ from medilens.modules.clinical.domain.models import (
     ObservationView,
     ProfileNotFound,
     ReportResult,
+    merge_sources,
     norm,
     project,
 )
@@ -56,7 +57,9 @@ class ClinicalService:
     def list_findings(
         self, subject: str, profile_id: UUID, cursor: UUID | None, limit: int
     ) -> tuple[list[FindingView], list[ObservationView], UUID | None]:
-        """Observations ride on the first page only; the cursor pages findings."""
+        """Observations ride on the first page only; the cursor pages findings.
+        shortcut: BR-044 conflicts are flagged within one page; page through all findings if a
+        conflict split across pages must be caught."""
         user = self._repo.resolve(subject)
         if user is None or not self._repo.owns(user, profile_id):
             raise ProfileNotFound
@@ -64,4 +67,4 @@ class ClinicalService:
         rows = self._repo.findings(profile_id, cursor, limit + 1)
         nxt = rows[limit - 1].id if len(rows) > limit else None
         obs = self._repo.observations(profile_id, MAX_LIMIT) if cursor is None else []
-        return rows[:limit], obs, nxt
+        return merge_sources(rows[:limit]), obs, nxt

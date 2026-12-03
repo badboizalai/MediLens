@@ -8,7 +8,7 @@ Input, one of:
   --records    JSON lines, one confirmed record per line, extracted at --as-of. Required keys:
                `profile_id`, `record_id`. Optional: `text` (free text, dropped unless
                --include-free-text), keys ending `_date` or `date_of_birth` (ISO dates), and the
-               structured keys in KEEP (kept only if numeric or a single coded token). Every other
+               structured keys in KEEP_PATTERNS (kept only if they match it). Every other
                key is treated as a direct identifier: dropped, and its value scrubbed from `text`.
   --consented  text file, one profile id per line = ConsentService.donation_consented_profile_ids(as_of).
                File mode is for synthetic data and tests (nothing ties the two files to one snapshot).
@@ -35,7 +35,29 @@ from sample_check import DATE_PATTERNS, PATTERNS, PHONE  # shared with the QA sc
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REGISTRY = ROOT / "data/catalog/donation-registry.csv"
-KEEP = {"region_code", "code", "code_system", "laterality", "kind", "value", "unit"}
+# The only values that leave the build: each KEEP field must fullmatch its pattern (R8-F6).
+# Allow, not deny: a one-word name has no regex shape, so anything off-pattern is dropped.
+# shortcut: region_code and unit check shape, not membership, so a lowercase one-word name
+# ("nguyen", or <= 4 letters as a unit) still passes; upgrade to the region tree and a UCUM list.
+_UNIT_ATOM = r"(?:[a-zA-Z]{1,4}(?:\[[a-zA-Z_]{1,6}\])?\d?|\d+(?:\*\d+)?(?:\^-?\d+)?)"
+KEEP_PATTERNS = {
+    "region_code": re.compile(r"[a-z][a-z0-9_]{0,40}(?:\.[a-z0-9_]{1,40}){0,3}"),
+    "code": re.compile(
+        r"[A-Z]\d{2}(?:\.\d{1,4})?"  # ICD-10: I21.0, E11
+        r"|\d{1,7}-\d"  # LOINC: 2345-7
+        r"|[1-8][1-8]"  # FDI tooth: 11-48, 51-85
+    ),
+    "code_system": re.compile(
+        r"ICD-10|LOINC|FDI|http://loinc\.org|http://hl7\.org/fhir/sid/icd-10"
+    ),
+    "laterality": re.compile(r"left|right|bilateral|midline|unknown"),
+    "kind": re.compile(r"condition|body_finding|observation"),
+    "value": re.compile(r"(?:[<>]=?)?-?\d{1,8}(?:\.\d{1,6})?"),
+    # UCUM-like: short atoms joined by . / ; a capitalised word ("Test") is name-shaped, not a unit.
+    "unit": re.compile(rf"%|(?![A-Z][a-z]+$){_UNIT_ATOM}(?:[./]{_UNIT_ATOM})*"),
+}
+KEEP = set(KEEP_PATTERNS)
+NUMERIC_KEEP = {"value"}  # the only KEEP field that may hold a number type
 FIELDS = [
     "version_id",
     "as_of",
@@ -50,18 +72,17 @@ FIELDS = [
     "qa_sample_check",
     "signoff",
 ]
-# shortcut: one token with no spaces still lets a one-word name through; upgrade to per-field
-# allowlists (code systems, UCUM units) when the extraction schema is frozen.
-_CODED = re.compile(r"[\w.:/%*^{}\[\]<>+-]{1,64}")
 
 
-def _safe_keep(value) -> bool:
-    """KEEP values pass only as numbers or one coded token with no PII pattern (V15-02)."""
-    if isinstance(value, (int, float)):
-        return True
+def _safe_keep(field: str, value) -> bool:
+    """A KEEP value passes only if it fits its field's pattern and no PII pattern (V15-02, R8-F6)."""
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, (int, float)):  # a measurement keeps long digits, but never a date
+        return field in NUMERIC_KEEP and not any(p.search(str(value)) for p in DATE_PATTERNS)
     return (
         isinstance(value, str)
-        and bool(_CODED.fullmatch(value))
+        and bool(KEEP_PATTERNS[field].fullmatch(value))
         and not any(pat.search(value) for _, pat in PATTERNS)
     )
 
@@ -82,7 +103,7 @@ def deidentify(record: dict, key: bytes, include_text: bool = False) -> dict:
     text = record.get("text") or ""
     for field, value in record.items():
         if field in KEEP:
-            if _safe_keep(value):
+            if _safe_keep(field, value):
                 out[field] = value
         elif _is_date(field) and value:
             out[f"{field}_year"] = date.fromisoformat(str(value)[:10]).year

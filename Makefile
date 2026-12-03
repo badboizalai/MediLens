@@ -19,7 +19,7 @@ api-dev: ## Run API with reload
 web-dev: ## Run web dev server
 	pnpm dev
 worker-dev: ## Run worker
-	cd apps/worker && uv run python -m medilens_worker.main
+	cd apps/worker && ENV=local uv run python -m medilens_worker.main
 migrate: ## Apply DB migrations
 	cd apps/api && uv run alembic upgrade head
 api-client: ## Regenerate TS client from OpenAPI (API must be running)

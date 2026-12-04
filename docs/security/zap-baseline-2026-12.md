@@ -20,7 +20,7 @@ Raw reports kept outside the repo (`/tmp/claude-1000/zap`), not committed.
 ## Counts (alert types, by risk)
 | Target | Before H/M/L/I | After H/M/L/I |
 |---|---|---|
-| Web | 0 / 3 / 3 / 4 | unchanged (no web change) |
+| Web | 0 / 3 / 3 / 4 | unchanged here; R10-D07 later fixed the script-src finding (not re-scanned) |
 | API baseline | 0 / 0 / 0 / 1 | 0 / 0 / 0 / 1 |
 | API OpenAPI scan | 0 / 0 / 0 / 2 | 0 / 0 / 0 / 2 |
 | Swagger UI `/docs` | 0 / 2 / 4 / 2 | 0 / 3 / 4 / 2 |
@@ -31,8 +31,8 @@ Raw reports kept outside the repo (`/tmp/claude-1000/zap`), not committed.
 | Id | Name | Risk (conf.) | URLs | Verdict |
 |---|---|---|---|---|
 | 10202 | Absence of Anti-CSRF Tokens | Medium (Low) | 4 | False positive. The form is the sign-in/sign-out Next.js Server Action (`apps/web/src/app/[locale]/_header.tsx`). Next 15 only runs actions on POST and rejects a mismatched `Origin`/`Host`; bound args are encrypted. |
-| 10055 | CSP: script-src unsafe-inline (web) | Medium (High) | 3 | True positive, accepted for now. Documented shortcut in `apps/web/next.config.headers.mjs` (lines 2-3): Next's inline bootstrap needs it without nonces. The fix (nonce CSP set in `apps/web/src/middleware.ts`) is outside this task's paths. Follow-up below. React escapes output, so this only loses defence in depth. |
-| 10055 | CSP: style-src unsafe-inline (web) | Medium (High) | 2 | Accepted. React `style` attributes and the `ThemeStyle` `<style>` tag need it; nonces do not cover style attributes. Style injection cannot run script. |
+| 10055 | CSP: script-src unsafe-inline (web) | Medium (High) | 3 | True positive. **Fixed in R10-D07** (see Fixes): per-request nonce + `'strict-dynamic'`, no `'unsafe-inline'`. Not re-scanned with ZAP. |
+| 10055 | CSP: style-src unsafe-inline (web) | Medium (High) | 2 | Accepted (Low real risk), still present after R10-D07. React `style` attributes and the `ThemeStyle` `<style>` tag need it; nonces do not cover style attributes. Style injection cannot run script. |
 | 10038 | CSP Header Not Set (`/docs`) | Medium (High) | 1 | True positive, non-prod only (`docs_enabled` is false in prod, `apps/api/src/medilens/core/config.py:42`). **Fixed** (see below). |
 | 90003 | Sub Resource Integrity Attribute Missing (`/docs`) | Medium (High) | 1 | Accepted, non-prod only. FastAPI's Swagger page loads `swagger-ui-dist@5` from jsDelivr and has no SRI option. The new CSP keeps scripts to that CDN and `connect-src 'self'`. |
 | 10055 | CSP unsafe-inline (`/docs`, after fix) | Medium (High) | 1 | Accepted, non-prod only. FastAPI's inline `SwaggerUIBundle(...)` bootstrap needs it. |
@@ -55,10 +55,13 @@ Raw reports kept outside the repo (`/tmp/claude-1000/zap`), not committed.
 
 ## Fixes
 - API `/docs` and `/openapi.json` now send `Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: https://fastapi.tiangolo.com; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'` (`apps/api/src/medilens/core/middleware.py`). Test: `apps/api/tests/test_security_headers.py::test_docs_get_restrictive_csp`. Checked by loading `/docs` in headless Chromium (Playwright 1.55.1 container): 36 operations rendered, 0 console/CSP errors.
+- Web CSP (R10-D07): `apps/web/src/middleware.ts` makes a fresh nonce per request and sends `script-src 'self' 'nonce-<n>' 'strict-dynamic'` (dev adds `'unsafe-eval'` only). It also passes the CSP and `x-nonce` on the request so Next stamps the nonce on its own scripts. Every other directive is unchanged (`buildCsp` in `apps/web/next.config.headers.mjs`). The other headers still come from `next.config.mjs`, so there is one CSP header per response. The middleware now runs on every path except `/_next/static` and `/_next/image`, so API routes and public files keep a CSP. Locale routing still runs only on page paths. The app has no inline `<script>` of its own. Tests: `apps/web/src/__tests__/middleware.test.ts` and `security-headers.test.ts`.
+  - Cost: none measured. All 13 page routes and `/api/auth` were already dynamic (ƒ) before the change. No route moved from static to dynamic. First-load JS is unchanged for every route (`tools/web/bundle_size.py`, e.g. review 162.9 KB gzip, home 109.6 KB). The server-side middleware bundle grew from 67.1 to 67.4 kB.
+  - Checked against the production build (`next start`) in headless Chromium. On `/en`, `/vi/sign-in`, `/en/dashboard` and `/en/upload` (the last two redirect to sign-in), every script had the nonce, the page hydrated and there were 0 CSP violations and 0 console errors. The e2e suite (`--project=chromium`, mocked API, includes the 3D body viewer) passed 35/35 against both the production server and `next dev`.
 
 ## Remaining / follow-ups
-- Web nonce-based CSP (drops script `'unsafe-inline'`): set the CSP with a per-request nonce in `apps/web/src/middleware.ts`. Pages using the nonce must render dynamically. Frontend + security task.
-- `[locale]` segment is not validated: `/robots.txt` and `/sitemap.xml` render the app with `<html lang="robots.txt">` (the middleware matcher skips dotted paths). React escapes it, so not XSS. Call `notFound()` for unsupported locales. Frontend task (Info).
+- Unknown URLs (e.g. `/en/does-not-exist`) fall through to Next's built-in `/_not-found` page, which is prerendered at build time and so has no nonce. Its 404 text still renders, but the browser blocks its 11 framework scripts (CSP console errors). No content or function is lost. Fix: add a `[locale]/[...rest]` catch-all that calls `notFound()` and a `[locale]/not-found.tsx`, which gives a dynamic, localised 404. Frontend task (Low).
+- `[locale]` segment is not validated: `/robots.txt` and `/sitemap.xml` render the app with `<html lang="robots.txt">` (locale routing skips dotted paths). React escapes it, so not XSS. Call `notFound()` for unsupported locales. Frontend task (Info).
 - Owner decision: whether staging should serve `/docs` publicly. Staging has docs on (`env != "prod"`). Restrict with WAF/IP allowlist or turn docs on only for `local`/`dev`.
 
 ## Caveats

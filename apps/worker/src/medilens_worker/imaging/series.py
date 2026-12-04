@@ -59,8 +59,8 @@ def _load(src: Dataset | str | Path) -> Dataset:
         try:
             ds = pydicom.dcmread(src, stop_before_pixels=True)
             ds.walk(lambda *_: None)  # force pydicom's lazy element parsing to fail here
-        except Exception as exc:  # untrusted bytes: any parser error is bad input, not a bug
-            raise SeriesError("unreadable DICOM input") from exc
+        except Exception:  # untrusted bytes: any parser error is bad input, not a bug
+            raise SeriesError("unreadable DICOM input") from None
     ts = getattr(getattr(ds, "file_meta", None), "TransferSyntaxUID", None)
     if ts is not None and ts not in UncompressedTransferSyntaxes:
         raise SeriesError("unsupported transfer syntax")

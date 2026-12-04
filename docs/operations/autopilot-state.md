@@ -366,3 +366,29 @@ Merged this run (squash, each with a B4 review + verdict, re-tested on head merg
 Final verification on main @ 3700d2d (clean worktree): api / worker / ai-gateway / phi-service pytest exit 0 (0 failures), root `uv run pytest` exit 0; lint-imports 12 kept / 0 broken; single alembic head 0010; ruff check clean; ruff format clean with repo ruff and CI ruff 0.17.2; `make governance` PASS; web lint clean, typecheck 0, vitest web 108 + design-system 16 passed, `next build` compiled; main CI success.
 Honest gaps (not claimed done): field F1 / ECE / end-to-end region accuracy need model predictions (Bedrock credentials); region accuracy 1.000 and VietOCR CER 4.18% are synthetic-only; GLBs are stylised placeholders; WebKit/iPhone e2e not run (host libs); semantic cache, quota and rate limits are per-process; regex guardrails (RT-006 open).
 Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-off (docs/gates/G2.md), G2-CS (9 hazard rows draft-pending-CSO, oncology BR-046..051, 20 KnowledgeArticles, D79 kit), D87 usability test, LIC-002/LIC-003; 3) deployment: Terraform apply (staging reviewers, kms_admin_role_arns), pgvector on RDS, `GRANT api_events_consumer`, RESULTS_BUCKET + consumer s3:GetObject extractions/*, API s3:GetObject+kms on pre/* + MEDILENS_S3_PAGES_BUCKET, NEXT_PUBLIC_STORAGE_ORIGIN incl. pages bucket, ship data/terminology in API + worker images, analytics_job definer role (S7-T69b); 4) workflow PRs (human): e2e job with `playwright install --with-deps`, pin ruff in CI and pre-commit to one version, worker image build + Trivy; 5) Bedrock access → run golden-v2 predictions and `extraction_eval run` for G2 F1/ECE; 6) remove finished worktrees under .claude/worktrees (denied to AI). Session is long → /compact before the next run.
+
+# Run 10 — year-2 engineering hardening week (owner: "schedule auto continue in this week", 2026-12-05)
+Started: 2026-12-05 04:50 +07. Stop: backlog done/blocked or 2026-12-11 23:59 +07. Base: main @ a16b78e (CI green). Brief: Run 9 "Engineering next" + `docs/plan/year-2-roadmap.md` §1, no human gate, no AWS, no real data. CT stays behind flags OFF; BR-042 holds.
+Owner PRs #146, #192, #235, #243, #281 untouched. Removed old worktrees state-run6, state-run7, tracker-run8 (no unpushed commits). Memory at start: 5 GB available.
+
+## Run 10 backlog
+| ID | Task | Owner | Model | Effort | Paths | Depends | Status | Branch | PR | Rounds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R10-01 | Burned-in-text OCR for CT de-id, fail closed | imaging+security | opus | high | apps/worker imaging/burned_in*.py, deid.py, ct_intake.py (OCR line only), tests | — | in-progress | | | |
+| R10-02 | Persist CT intake outputs + worker writes mesh manifest | imaging+backend | sonnet | medium | apps/worker jobs/ct_intake.py, worker storage, tests | — | in-progress | | | |
+| R10-03 | Re-presign CT multipart part URLs + owner-only authz test | backend | sonnet | medium | apps/api document module (presign), tests | — | in-progress | | | |
+| R10-04 | Runtime CT viewer flag from API | frontend | sonnet | medium | apps/api flags route, apps/web ct-viewer | — | in-progress | | | |
+| R10-05 | i18n-check ICU plurals + ctMesh.unknown VI/EN | frontend+writer | sonnet | low | technical-writer i18n_check.py, apps/web/messages | — | in-progress | | | |
+| R10-06 | Regenerate authz-matrix with DB | qa | sonnet | medium | docs/qa/authz-matrix.md | R10-03, R10-04 | todo | | | |
+| R10-07 | Shared rate limiter (upload + SSE) across instances | backend | sonnet | medium | document application/rate_limit.py, infra, get_limiter | — | in-progress | | | |
+| R10-08 | Playwright + axe vs local stack, report | qa+frontend | sonnet | medium | docs/qa/, apps/web e2e | stack slot | todo | | | |
+| R10-09 | k6 smoke/load vs local stack, report | qa/sre | sonnet | medium | docs/qa/, tests/load | stack slot | todo | | | |
+| R10-10 | OWASP ZAP baseline vs local stack, triage, fix H/M | security | opus | high | docs/security/, fixes | stack slot | todo | | | |
+| R10-11 | FHIR bundles through HL7 validator, fix profile errors | clinical-informaticist | sonnet | medium | clinical fhir_export, tests, docs | — | todo | | | |
+| R10-12 | terraform fmt + validate on every module/env | devops | sonnet | low | infra/terraform | — | in-progress | | | |
+| R10-13 | Bundle-size measurement script + report | frontend | sonnet | medium | tools/, docs/ | — | todo | | | |
+| R10-14 | Dependency audit, fix High/Critical | security | sonnet | medium | lockfiles, pyproject/package.json | — | in-progress | | | |
+| R10-15 | Risk register R44 + Run 10 risks + roadmap gap table | product | haiku | low | docs/project/risk-register.md, docs/plan/year-2-roadmap.md | end | todo | | | |
+
+## Run 10 batches
+- **Batch 1** (04:55, 5 GB available): R10-01 (opus high), R10-02, R10-03, R10-04, R10-07 (sonnet medium), R10-05, R10-12 (sonnet low), R10-14 (sonnet medium). Heavy: R10-04 (web). R10-11/R10-13 heavy → batch 2; stack tasks R10-08 → R10-09 → R10-10 serialized.

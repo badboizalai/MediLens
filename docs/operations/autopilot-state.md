@@ -644,3 +644,51 @@ Owner actions (in order):
 6. Remove finished worktrees under .claude/worktrees (Run 8 agent-* worktrees remain).
 Session is long → /compact before the next run.
 RUN8: COMPLETE
+
+# Run 9 — Run 8 gaps + S23–S26 AI-doable work, end of year 1 (owner: "auto continue", 2026-12-04 17:40; same standing order as Runs 7–8)
+Started: 2026-12-04 ~18:00 +07. Base: main @ 1d2a2ec. Owner PRs #146, #192, #243, #235 untouched. CT features stay behind flags OFF by default; BR-042 (illustration only, no automated detection/measurement; "illustration, not a radiology read" label on every CT view).
+Memory at start: ~3.2 GB available → at most 1 heavy worker per batch until more frees up.
+
+## Run 9 backlog
+| ID | Task | Owner | Model | Paths | Depends | Status | Branch | PR | Rounds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S21-T202 | #246 round 3: corrupt DICOM → SeriesError; un-skip 4 CT tests | imaging | opus | apps/worker imaging/, tests/ct/ | — | in-progress | feat/S21-T202-dicom-spike | #246 | 2 |
+| R9-F1 | CT upload completion enqueues the extraction job | backend | sonnet | apps/api document module, apps/worker jobs | — | todo | | | |
+| R9-F2a | v1.5 + v2 flags in Terraform AppConfig (no apply) | devops | sonnet | infra/terraform/modules/appconfig, infra/terraform/envs | — | todo | | | |
+| R9-F2b | API reads AppConfig flags (cached, fail-safe defaults) | backend | sonnet | apps/api core/config + flags module, tests | R9-F2a (names) | todo | | | |
+| R9-F3 | Cornerstone3D in slice viewer if bundle budget allows | frontend | sonnet | apps/web ct-viewer, package.json | — | todo | | | |
+| S23-T221 | Landmark detection on synthetic volumes | imaging | sonnet | apps/worker imaging/landmarks.py, tests | — | todo | | | |
+| S23-T222 | Rigid/affine + TPS registration, error metric < 15 mm on synthetic reference set | imaging | sonnet | apps/worker imaging/register.py, tests | T221 (landmark arrays) | todo | | | |
+| S23-T223 | Template vs personal-anatomy compare mode, flag off | frontend | sonnet | apps/web viewer/ct-viewer | — | todo | | | |
+| S23-T224 | Link radiology-report findings to personal mesh as image_derived | backend+clinical-safety | opus | apps/api clinical module, tests | — | todo | | | |
+| S23-T225 | CT radiology-report extraction prompt + synthetic golden set | ai-ml | sonnet | ml/prompts/, ml/eval/golden-ct/ | — | todo | | | |
+| S23-T226 | CSO CT display-review kit | clinical-safety | opus | safety/reviews/ct-display-review-kit.md | — | todo | | | |
+| S23-T227 | CT viewer usability kit | ux | sonnet | docs/ux/ct-usability-kit.md | — | todo | | | |
+| S23-T228 | Visual regression + registration tests | qa | sonnet | tests/ct-registration/, apps/web e2e | T222, T223 | todo | | | |
+| S24-T231 | Distillation pipeline skeleton + synthetic dry run (stub model) | ai-ml | sonnet | ml/distill/ | — | todo | | | |
+| S24-T232 | LLM serving + shadow-mode design (Bedrock CMI vs vLLM), Terraform enabled=false | mlops | sonnet | docs/mlops/llm-serving.md, infra/terraform/modules/llm-serving | — | todo | | | |
+| S24-T233 | Self-host vs API break-even cost model | mlops | sonnet | tools/finops/, docs/mlops/break-even.md | — | todo | | | |
+| S24-T234 | Quarterly model bake-off harness | ai-ml | sonnet | ml/eval/bakeoff/ | — | todo | | | |
+| S24-T235 | Weekly drift job | mlops | sonnet | ml/drift/ | — | todo | | | |
+| S24-T236 | Model supply-chain checks (source, hash, licence) | mlops+security | opus | tools/model_supply_chain.py, ml/registry/ | — | todo | | | |
+| S24-T237 | AI Impact Assessment draft | regulatory | opus | regulatory/ai-impact-assessment.md | — | todo | | | |
+| S24-T238 | Regression on main (v2 code) | qa | sonnet | docs/qa/regression-S24.md | late | todo | | | |
+| S25-T241 | FHIR R4 export Bundle API + authz test + schema validation | backend+clinical-informaticist | opus | apps/api new export endpoint, tests | — | todo | | | |
+| S25-T242 | Delta pentest scope CT/import (kit) | security | opus | docs/security/pentest-scope-v2.md | — | todo | | | |
+| S25-T243 | CT clinical validation protocol, 20 cases (kit) | clinical-safety | opus | safety/validation/ct-validation-protocol.md | — | todo | | | |
+| S25-T244 | GPU pipeline load-test script | sre | sonnet | tests/load/gpu-pipeline/ | — | todo | | | |
+| S25-T245 | DR drill 2 + game-day scripts (kit) | sre | sonnet | docs/runbooks/dr-drill-2.md, tools/dr/ | — | todo | | | |
+| S25-T246 | v2 (CT) user docs VI/EN | technical-writer | haiku | docs/user-guide/ct*.md | — | todo | | | |
+| S25-T247 | Support KB v2 + CT support scripts | support | haiku | docs/support/ | — | todo | | | |
+| S25-T248 | v2 readiness review (NOT READY) | qc-release | opus | docs/qa/readiness-v2.md | late | todo | | | |
+| S26-T251 | v2 release plan (canary) | sre | sonnet | docs/runbooks/canary-release-v2.md | — | todo | | | |
+| S26-T252 | Post-release watch runbook | sre | haiku | docs/runbooks/post-release-watch-v2.md | — | todo | | | |
+| S26-T253 | Lessons learned | product | sonnet | docs/project/lessons-learned.md | — | todo | | | |
+| S26-T254 | Closure report baseline vs actuals (git/PR history) | product | opus | docs/project/closure-report.md | late | todo | | | |
+| S26-T255 | Decommission plan | regulatory+sre | opus | docs/operations/decommission-plan.md | — | todo | | | |
+| S26-T256 | Year-2 maintenance plan + roadmap draft | product+sre | sonnet | docs/plan/year-2-*.md | — | todo | | | |
+| S26-T258 | Portfolio case study (no fabricated metrics) | technical-writer | sonnet | docs/project/case-study.md | late | todo | | | |
+| S26-T259 | G6 evidence pack (NOT READY) | qc-release | opus | docs/gates/G6.md | late | todo | | | |
+| PM-RPT9 | Sprint reports 23–26 | product | haiku | docs/project/reports/ | end | todo | | | |
+
+## Run 9 batches

@@ -65,6 +65,7 @@ ROUTES: dict[Route, str] = {
     ("GET", "/v1/documents/{document_id}/pages/{page_no}/image"): OWNER,
     ("GET", "/v1/documents/{document_id}/events"): OWNER,
     ("POST", "/v1/profiles/{profile_id}/ct-uploads"): OWNER,
+    ("POST", "/v1/ct-uploads/{upload_id}/parts:presign"): OWNER,
     ("POST", "/v1/ct-uploads/{upload_id}/complete"): OWNER,
     ("DELETE", "/v1/ct-uploads/{upload_id}"): OWNER,
     ("GET", "/v1/documents/{document_id}/fields"): OWNER,
@@ -177,6 +178,9 @@ class _Storage:
 
     def presign_part(self, key, upload_id, part_number, size_bytes, expires_in):  # type: ignore[no-untyped-def]
         return f"https://storage.test/{key}?partNumber={part_number}"
+
+    def open_upload_id(self, key: str) -> str | None:
+        return None
 
     def complete_multipart(self, key: str) -> bool:
         return False
@@ -322,6 +326,9 @@ BODIES: dict[Route, dict] = {
     ("POST", "/v1/profiles/{profile_id}/ct-uploads"): {
         "content_type": "application/zip",
         "size_bytes": 1000,
+    },
+    ("POST", "/v1/ct-uploads/{upload_id}/parts:presign"): {
+        "parts": [{"part_number": 1, "size_bytes": 1000}]
     },
     ("PATCH", "/v1/documents/{document_id}/fields/{field_id}"): {"user_value": "synthetic"},
     ("POST", "/v1/profiles/{profile_id}/reported-findings"): {"text": "synthetic note"},

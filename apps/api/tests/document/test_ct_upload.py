@@ -9,6 +9,7 @@ from medilens.modules.document.domain.models import (
     CT_MAX_BYTES,
     CT_MAX_PARTS,
     CT_PART_BYTES,
+    CT_PRESIGN_TTL_SECONDS,
     ct_part_sizes,
 )
 
@@ -203,3 +204,71 @@ def test_zip_is_not_accepted_on_the_regular_upload(env: Env) -> None:
         json={"content_type": "application/zip", "size_bytes": len(ZIP)},
     )
     assert r.status_code == 415
+
+
+# R10-03: re-presign part URLs of a slow upload
+def represign(env: Env, upload_id: Any, *parts: tuple[int, int]) -> Any:
+    body = {"parts": [{"part_number": n, "size_bytes": s} for n, s in parts]}
+    return env.client.post(f"/v1/ct-uploads/{upload_id}/parts:presign", json=body)
+
+
+def test_represign_uses_same_upload_id_and_key(env: Env) -> None:
+    upload_id = create(env, size_bytes=CT_PART_BYTES + 5).json()["upload_id"]
+    r = represign(env, upload_id, (2, 5), (1, CT_PART_BYTES))
+    assert r.status_code == 200, r.text
+    body = r.json()
+    key = f"quarantine/{env.alice_profile}/{upload_id}"
+    assert body["expires_in"] == CT_PRESIGN_TTL_SECONDS and body["method"] == "PUT"
+    assert [p["part_number"] for p in body["parts"]] == [2, 1]
+    assert all(f"{key}?uploadId=mpu-{key}" in p["url"] for p in body["parts"])
+
+
+def test_represign_other_user_and_unknown_are_the_same_404(env: Env) -> None:
+    upload_id = create(env).json()["upload_id"]
+    env.as_user("bob")
+    other = represign(env, upload_id, (1, 5))
+    unknown = represign(env, uuid4(), (1, 5))
+    assert other.status_code == unknown.status_code == 404
+    assert other.json()["detail"] == unknown.json()["detail"]
+
+
+def test_represign_unauthenticated_is_401() -> None:
+    from fastapi.testclient import TestClient
+    from medilens.main import create_app
+
+    r = TestClient(create_app()).post(
+        f"/v1/ct-uploads/{uuid4()}/parts:presign",
+        json={"parts": [{"part_number": 1, "size_bytes": 5}]},
+    )
+    assert r.status_code == 401
+
+
+def test_represign_after_complete_or_abort_is_409(env: Env) -> None:
+    done = uploaded(env)
+    assert env.client.post(f"/v1/ct-uploads/{done}/complete").status_code == 200
+    assert represign(env, done, (1, 5)).status_code == 409
+    aborted = create(env).json()["upload_id"]
+    assert env.client.delete(f"/v1/ct-uploads/{aborted}").status_code == 204
+    assert represign(env, aborted, (1, 5)).status_code == 409
+
+
+@pytest.mark.parametrize(
+    "parts",
+    [
+        [],
+        [{"part_number": 0, "size_bytes": 5}],
+        [{"part_number": CT_MAX_PARTS + 1, "size_bytes": 5}],
+        [{"part_number": 1, "size_bytes": CT_PART_BYTES + 1}],
+        [{"part_number": 1, "size_bytes": 5}, {"part_number": 1, "size_bytes": 5}],
+        [{"part_number": n, "size_bytes": 5} for n in range(1, CT_MAX_PARTS + 2)],
+    ],
+)
+def test_represign_validation_is_400(env: Env, parts: list[dict[str, int]]) -> None:
+    upload_id = create(env).json()["upload_id"]
+    r = env.client.post(f"/v1/ct-uploads/{upload_id}/parts:presign", json={"parts": parts})
+    assert r.status_code == 400
+
+
+def test_represign_flag_off_is_404(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(get_settings(), "ct_enabled", False)
+    assert represign(env, uuid4(), (1, 5)).status_code == 404

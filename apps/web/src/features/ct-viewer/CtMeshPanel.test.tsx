@@ -16,12 +16,13 @@ import { CtMeshPanel, type CtMeshSource } from './CtMeshPanel';
 const rotate = vi.fn();
 // WebGL is unavailable in jsdom; the mock reports one unmapped mesh like Scene3D would.
 vi.mock('../viewer/core3d/Scene3D', () => ({
-  default: function Scene({ alt, cameraRef }: { alt: { url: string; onUnknown: (n: string[]) => void }; cameraRef: { current: unknown } }) {
+  default: function Scene({ alt, cameraRef }: { alt?: { url: string; onUnknown: (n: string[]) => void }; cameraRef?: { current: unknown } }) {
     useEffect(() => {
+      if (!alt || !cameraRef) return; // CompareView panes have no camera ref
       cameraRef.current = { rotate, zoom: vi.fn(), reset: vi.fn() };
       if (alt.url !== '/clean.glb') alt.onUnknown(['mystery_part']);
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
-    return <div data-testid="scene" data-url={alt.url} />;
+    return <div data-testid={cameraRef ? 'scene' : 'cmp'} data-url={alt?.url} />;
   },
 }));
 
@@ -55,6 +56,15 @@ describe('CtMeshPanel', () => {
       cleanup();
       view(src, 'vi');
       expect(screen.getByText('Hình minh họa dựng từ ảnh chụp của bạn — không phải chẩn đoán')).toBeInTheDocument();
+    });
+
+    it('shows the compare section for a real mesh, not for stub output', () => {
+      vi.stubEnv('NEXT_PUBLIC_CT_VIEWER_ENABLED', 'true');
+      view(src);
+      expect(screen.getByRole('region', { name: en.ctCompare.title })).toBeInTheDocument();
+      cleanup();
+      view({ ...src, stub: true });
+      expect(screen.queryByRole('region', { name: en.ctCompare.title })).toBeNull();
     });
 
     it('refuses stub output (HZ-036) but keeps the disclaimer', () => {
@@ -98,7 +108,7 @@ describe('CtMeshPanel', () => {
       await screen.findByTestId('scene');
       fireEvent.click(screen.getByRole('button', { name: 'Rotate left' }));
       fireEvent.click(screen.getByRole('button', { name: 'Rotate right' }));
-      fireEvent.keyDown(screen.getByRole('region'), { key: 'ArrowRight' });
+      fireEvent.keyDown(screen.getByRole('region', { name: '3D model built from your CT scan' }), { key: 'ArrowRight' });
       expect(rotate.mock.calls).toEqual([[-1], [1], [1]]);
     });
 

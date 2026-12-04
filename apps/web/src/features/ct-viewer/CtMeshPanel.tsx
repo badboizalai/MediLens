@@ -6,7 +6,7 @@ import { useRef, useState } from 'react';
 import { CompareView } from '../viewer/CompareView';
 import { keyAction, type CameraApi } from '../viewer/core3d/logic';
 import { KNOWN_REGIONS } from './regions';
-import { ctViewerEnabled } from './flag';
+import { useCtViewerEnabled } from './flag';
 
 export type CtMeshSource = { url: string; studyId: string; studyDate?: string; stub: boolean };
 
@@ -20,7 +20,8 @@ const noop = () => {};
  * Stub output is never rendered (HZ-036). Neutral colour: no severity, no measurement tools.
  */
 export function CtMeshPanel({ source }: { source?: CtMeshSource }) {
-  if (!ctViewerEnabled() || !source) return null;
+  const enabled = useCtViewerEnabled();
+  if (!enabled || !source) return null;
   // Keyed so unknown-part count and camera reset with each study.
   return (
     <>

@@ -58,12 +58,14 @@ with sa.create_engine(url).begin() as c:
     for i in range(a.users):
         sub = f"k6-user-{i}"
         uid = q(c, "INSERT INTO identity.users (external_sub) VALUES (:s) RETURNING id", s=sub)
-        q(
-            c,
-            "INSERT INTO identity.consents (user_id, type, terms_version, given_at) "
-            "VALUES (:u,'ai_processing_overseas','v1',now())",
-            u=uid,
-        )
+        for ctype in ("health_data_processing", "ai_processing_overseas"):  # both gate uploads
+            q(
+                c,
+                "INSERT INTO identity.consents (user_id, type, terms_version, given_at) "
+                "VALUES (:u,:t,'v1',now())",
+                u=uid,
+                t=ctype,
+            )
         pid = q(
             c,
             "INSERT INTO identity.patient_profiles (owner_user_id) VALUES (:u) RETURNING id",

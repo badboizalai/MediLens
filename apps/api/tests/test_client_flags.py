@@ -60,3 +60,10 @@ def test_unreachable_appconfig_is_off(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_requires_authentication() -> None:
     assert make_client(authenticated=False).get("/v1/flags").status_code == 401
+
+
+def test_local_setting_fallback_without_appconfig(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        flags, "get_settings", lambda: SimpleNamespace(appconfig_url="", ct_viewer_enabled=True)
+    )
+    assert make_client().get("/v1/flags").json() == {"ct_viewer": True}

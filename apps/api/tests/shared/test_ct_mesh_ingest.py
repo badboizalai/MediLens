@@ -98,6 +98,14 @@ def test_happy_path_completed_not_confirmed_and_idempotent(admin: Engine, engine
         prof = c.execute(
             text("SELECT profile_id FROM clinical.documents WHERE id=:d"), {"d": doc}
         ).scalar_one()
+        n_fields = c.execute(
+            text(
+                "SELECT count(*) FROM clinical.extraction_fields f JOIN clinical.extraction_runs r "
+                "ON r.id = f.run_id WHERE r.document_id = :d"
+            ),
+            {"d": doc},
+        ).scalar_one()
+    assert n_fields == 0
     assert len(rows) == 1
     assert (rows[0].status, rows[0].raw_output, rows[0].model) == ("completed", MANIFEST, "m")
     assert rows[0].profile_id == prof

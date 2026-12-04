@@ -39,6 +39,9 @@ typecheck: ## Type checks
 test: ## Run all unit tests
 	uv run pytest
 	pnpm test
+bundle-size: ## Per-route first-load JS from a built apps/web (run pnpm --filter @medilens/web build first)
+	python3 tools/web/bundle_size.py
+
 coverage: ## Coverage: API (overall + domain layers) and web
 	uv run pytest apps/api --cov=medilens --cov-report=term --cov-report=json:coverage-api.json
 	python3 -c "import json;f=json.load(open('coverage-api.json'))['files'];d=[v['summary'] for k,v in f.items() if '/domain/' in k.replace(chr(92),'/')];c=sum(x['covered_lines'] for x in d);n=sum(x['num_statements'] for x in d);print(f'API domain layers: {c}/{n} = {100*c/max(n,1):.1f}%')"

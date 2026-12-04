@@ -64,7 +64,7 @@ DECISION: NO-GO   (exit 1)
 
 | RG | Status here | Evidence | Owner / next action |
 | --- | --- | --- | --- |
-| RG-01 | PASS | S1 = 0 in `docs/qa/regression-v2.md`, run on `90996d1`. The v1 S2 items #67-#70 are merged | QA: re-triage when #319 merges |
+| RG-01 | PASS | S1 = 0 in `docs/qa/regression-v2.md`, run on `90996d1`. The v1 S2 items #67-#70 are merged | QA: keep the defect count current |
 | RG-02 | PASS | S2 = 0, same source. Only automated suites ran | QA |
 | RG-03 | NOT RUN | No MUST-tagged pass rate. Playwright e2e was not run in regression-v2 | QA: run e2e incl. the CT viewer in CI or on a browser host |
 | RG-04 | NOT RUN | No v2 coverage run. The last run is v1, in [coverage-v1.md](coverage-v1.md) | QA: `make coverage` on `main` |
@@ -150,7 +150,7 @@ Stale statements found in other documents (owners should refresh them; this task
 
 | # | Action | Owner role | Clears |
 | --- | --- | --- | --- |
-| 1 | Merge PR #319 (regression v2) after review | QA + PM (human merge) | RG-01/02/05 source on `main` |
+| 1 | Re-run the regression after the fixes below land (regression v2 is merged, #319) | QA | RG-01/02/05 stay current |
 | 2 | Fix `ctMesh.unknown`, either in the i18n checker (ICU plural) or in the message | technical-writer | RG-21 |
 | 3 | Add a bundle-size check in CI, then the Cornerstone3D adapter | cloud-devops, frontend | C17 |
 | 4 | Render `image_derived` findings on the personal mesh, with source labelling (BR-044) | frontend | C18 |
@@ -173,7 +173,7 @@ Realistic order: items 1-8 are agent work. Items 9-16 need people, AWS access or
 ## 6. Verification
 
 - Every relative link in this file was checked with `ls` on `docs/S25-T248-readiness-v2` (from `origin/main` @ `f7069bc`). `docs/qa/regression-v2.md` was merged afterwards in #319.
-- PR states were read with `gh pr view` on 2026-12-04: #319 OPEN; #246, #293 MERGED.
+- PR states were read with `gh pr view` on 2026-12-04: #246, #293 MERGED; #319 was OPEN at writing and MERGED on re-check the same day.
 - This file describes release evidence only and holds no medical content (BR-042). `claims_lint.py docs/qa/readiness-v2.md`: BLOCK=0 REVIEW=0 PASS.
 
 ## 7. Sign-off (humans only; leave empty until a person signs via a merged PR)

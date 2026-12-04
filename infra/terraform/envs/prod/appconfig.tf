@@ -18,7 +18,7 @@ module "appconfig" {
     anatomy_templates_enabled = { enabled = false, owner = "3d-medical-artist" }
     units_v15_enabled         = { enabled = false, owner = "frontend-engineer" }
     model_cascade_enabled     = { enabled = false, owner = "mlops-engineer" }
-    # v2 CT: ct_enabled mirrors API ct_enabled / WORKER_CT_ENABLED; ct_viewer_enabled mirrors NEXT_PUBLIC_CT_VIEWER_ENABLED.
+    # v2 CT: ct_enabled mirrors API ct_enabled / WORKER_CT_ENABLED; ct_viewer_enabled is read by the web at runtime via GET /v1/flags (no build-time env).
     ct_enabled        = { enabled = false, owner = "medical-imaging-engineer" }
     ct_viewer_enabled = { enabled = false, owner = "frontend-engineer" }
   }

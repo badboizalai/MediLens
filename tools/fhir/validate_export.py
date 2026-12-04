@@ -20,7 +20,8 @@ from medilens.modules.clinical.application.fhir_export import (
 )
 from medilens.modules.clinical.domain.models import ObservationView
 
-JAR_URL = "https://github.com/hapifhir/org.hl7.fhir.core/releases/latest/download/validator_cli.jar"
+VALIDATOR_VERSION = "7.0.9"  # pinned: the version the 2026-12 report measured
+JAR_URL = f"https://github.com/hapifhir/org.hl7.fhir.core/releases/download/{VALIDATOR_VERSION}/validator_cli.jar"
 AT = datetime(2026, 3, 1, tzinfo=timezone.utc)
 NS = UUID("00000000-0000-4000-8000-000000000000")
 

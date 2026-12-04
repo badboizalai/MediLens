@@ -52,6 +52,11 @@ It also ingests `extraction.completed` (S6-T53d2): env `RESULTS_BUCKET` names th
 - Otherwise `201 {emergency: false, label_key: "you_described", condition_id, region_code?, laterality?}`. A dictionary NER (`infra/location_ner.py`, reads `data/terminology/location-synonyms.v1.yaml`, dir via `MEDILENS_TERMINOLOGY_DIR`) maps the text to a `region_code`; side words trai/phai/left/right; several regions, group nodes or an unknown side on a paired organ -> unmapped (condition kept, no body finding, never guessed).
 - Stored as `clinical.conditions.source = 'patient_reported'` (migration 0007), `icd10_code` and `severity` NULL. `GET .../findings` returns `source` (`record` | `patient_reported`) so the web labels "you described". Text is never logged.
 
+## FHIR R4 export (S25-T241)
+- `GET /v1/profiles/{profile_id}/export/fhir` -> `200 application/fhir+json`, a Bundle of type `collection`; owner-only (401/404), audited as `clinical.fhir_export` (ids only). Grantees use `/v1/shared/...`, not this route.
+- Only confirmed data (rows in `clinical.*` exist only after a review is confirmed or the user reports a finding). Patient = `gender` + `birthDate` (year) only. Internal ids are mapped to UUIDs salted per export (exports are not linkable). Each Condition/Observation has `meta.tag` `https://medilens.app/fhir/CodeSystem/data-source` = `record` | `image_derived` | `patient_reported`. No ICD-10 (LIC-002), no SNOMED CT (not licensed): `bodySite` uses `https://medilens.app/fhir/CodeSystem/region-code`; a suspected finding is `verificationStatus = provisional`.
+- Structural schema subset: `docs/architecture/contracts/fhir-r4-export-bundle.schema.json` (golden example checked by `tools/check_contracts.py`; `tests/clinical/test_fhir_bundle.py` pins the builder to it). Not checked with the HL7 FHIR validator.
+
 ## Upload rate limit and SSE cap (S6-F7, SEC-AP-08)
 
 Per authenticated subject: `UPLOAD_REQUESTS_PER_MINUTE` (10) and `UPLOAD_DAILY_QUOTA` (50) on `POST .../uploads`; `SSE_MAX_STREAMS_PER_USER` (3) concurrent `GET /v1/documents/{id}/events`. Over a limit: `429` problem+json with `Retry-After`; the SSE slot is freed when the stream ends or the client disconnects. State is in-process (`document/application/rate_limit.py`); behind N tasks the effective limit is N x, so move to Redis INCR+EXPIRE when scaled out.

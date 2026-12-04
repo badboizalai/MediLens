@@ -652,29 +652,29 @@ Memory at start: ~3.2 GB available → at most 1 heavy worker per batch until mo
 ## Run 9 backlog
 | ID | Task | Owner | Model | Paths | Depends | Status | Branch | PR | Rounds |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S21-T202 | #246 round 3: corrupt DICOM → SeriesError; un-skip 4 CT tests | imaging | opus | apps/worker imaging/, tests/ct/ | — | in-progress | feat/S21-T202-dicom-spike | #246 | 2 |
+| S21-T202 | #246 round 3: corrupt DICOM → SeriesError; un-skip 4 CT tests | imaging | opus | apps/worker imaging/, tests/ct/ | — | ready-to-merge | feat/S21-T202-dicom-spike | #246 | 3 |
 | R9-F1 | CT upload completion enqueues the extraction job | backend | sonnet | apps/api document module, apps/worker jobs | — | todo | | | |
-| R9-F2a | v1.5 + v2 flags in Terraform AppConfig (no apply) | devops | sonnet | infra/terraform/modules/appconfig, infra/terraform/envs | — | in-progress | | | |
-| R9-F2b | API reads AppConfig flags (cached, fail-safe defaults) | backend | sonnet | apps/api core/config + flags module, tests | R9-F2a (names) | todo | | | |
+| R9-F2a | v1.5 + v2 flags in Terraform AppConfig (no apply) | devops | sonnet | infra/terraform/modules/appconfig, infra/terraform/envs | — | merged | feat/R9-F2a-appconfig-flags | #282 | 1 |
+| R9-F2b | API reads AppConfig flags (cached, fail-safe defaults) | backend | sonnet | apps/api core/config + flags module, tests | R9-F2a (names) | merged | feat/R9-F2b-appconfig-reader | #287 | 1 |
 | R9-F3 | Cornerstone3D in slice viewer if bundle budget allows | frontend | sonnet | apps/web ct-viewer, package.json | — | todo | | | |
-| S23-T221 | Landmark detection on synthetic volumes | imaging | sonnet | apps/worker imaging/landmarks.py, tests | — | in-progress | | | |
-| S23-T222 | Rigid/affine + TPS registration, error metric < 15 mm on synthetic reference set | imaging | sonnet | apps/worker imaging/register.py, tests | T221 (landmark arrays) | todo | | | |
+| S23-T221 | Landmark detection on synthetic volumes | imaging | sonnet | apps/worker imaging/landmarks.py, tests | — | merged | feat/S23-T221-landmarks | #283 | 1 |
+| S23-T222 | Rigid/affine + TPS registration, error metric < 15 mm on synthetic reference set | imaging | sonnet | apps/worker imaging/register.py, tests | T221 (landmark arrays) | merged | feat/S23-T222-registration | #286 | 1 |
 | S23-T223 | Template vs personal-anatomy compare mode, flag off | frontend | sonnet | apps/web viewer/ct-viewer | — | todo | | | |
 | S23-T224 | Link radiology-report findings to personal mesh as image_derived | backend+clinical-safety | opus | apps/api clinical module, tests | — | todo | | | |
-| S23-T225 | CT radiology-report extraction prompt + synthetic golden set | ai-ml | sonnet | ml/prompts/, ml/eval/golden-ct/ | — | in-progress | | | |
+| S23-T225 | CT radiology-report extraction prompt + synthetic golden set | ai-ml | sonnet | ml/prompts/, ml/eval/golden-ct/ | — | merged | feat/S23-T225-ct-report-extraction | #285 | 1 |
 | S23-T226 | CSO CT display-review kit | clinical-safety | opus | safety/reviews/ct-display-review-kit.md | — | in-progress | | | |
-| S23-T227 | CT viewer usability kit | ux | sonnet | docs/ux/ct-usability-kit.md | — | todo | | | |
+| S23-T227 | CT viewer usability kit | ux | sonnet | docs/ux/ct-usability-kit.md | — | merged | docs/S23-T227-ct-usability-kit | #289 | 1 |
 | S23-T228 | Visual regression + registration tests | qa | sonnet | tests/ct-registration/, apps/web e2e | T222, T223 | todo | | | |
 | S24-T231 | Distillation pipeline skeleton + synthetic dry run (stub model) | ai-ml | sonnet | ml/distill/ | — | todo | | | |
 | S24-T232 | LLM serving + shadow-mode design (Bedrock CMI vs vLLM), Terraform enabled=false | mlops | sonnet | docs/mlops/llm-serving.md, infra/terraform/modules/llm-serving | — | todo | | | |
-| S24-T233 | Self-host vs API break-even cost model | mlops | sonnet | tools/finops/, docs/mlops/break-even.md | — | in-progress | | | |
+| S24-T233 | Self-host vs API break-even cost model | mlops | sonnet | tools/finops/, docs/mlops/break-even.md | — | merged | feat/S24-T233-break-even-model | #284 | 1 |
 | S24-T234 | Quarterly model bake-off harness | ai-ml | sonnet | ml/eval/bakeoff/ | — | todo | | | |
 | S24-T235 | Weekly drift job | mlops | sonnet | ml/drift/ | — | todo | | | |
 | S24-T236 | Model supply-chain checks (source, hash, licence) | mlops+security | opus | tools/model_supply_chain.py, ml/registry/ | — | in-progress | | | |
 | S24-T237 | AI Impact Assessment draft | regulatory | opus | regulatory/ai-impact-assessment.md | — | in-progress | | | |
 | S24-T238 | Regression on main (v2 code) | qa | sonnet | docs/qa/regression-S24.md | late | todo | | | |
 | S25-T241 | FHIR R4 export Bundle API + authz test + schema validation | backend+clinical-informaticist | opus | apps/api new export endpoint, tests | — | todo | | | |
-| S25-T242 | Delta pentest scope CT/import (kit) | security | opus | docs/security/pentest-scope-v2.md | — | todo | | | |
+| S25-T242 | Delta pentest scope CT/import (kit) | security | opus | docs/security/pentest-scope-v2.md | — | in-progress | | | |
 | S25-T243 | CT clinical validation protocol, 20 cases (kit) | clinical-safety | opus | safety/validation/ct-validation-protocol.md | — | todo | | | |
 | S25-T244 | GPU pipeline load-test script | sre | sonnet | tests/load/gpu-pipeline/ | — | todo | | | |
 | S25-T245 | DR drill 2 + game-day scripts (kit) | sre | sonnet | docs/runbooks/dr-drill-2.md, tools/dr/ | — | todo | | | |
@@ -693,3 +693,5 @@ Memory at start: ~3.2 GB available → at most 1 heavy worker per batch until mo
 
 ## Run 9 batches
 - **Batch 1** (~18:10, 3.2 GB free, all light): S21-T202 r3 (opus), R9-F2a (sonnet), S23-T221 (sonnet), S23-T226 (opus), S24-T237 (opus), S24-T233 (sonnet), S23-T225 (sonnet), S24-T236 (opus).
+- **Batch 2** (~18:40): R9-F2b, S23-T222, S23-T227 (sonnet), S25-T242 (opus). Merged #282–#287, #289 on green CI. #246 r3: orchestrator one-line fix (`from None`), READY.
+- Note: RAM dropped to < 1 GB available (laya MCP ~3 GB, VS Code terraform-ls ~1 GB) → no new workers until it recovers.

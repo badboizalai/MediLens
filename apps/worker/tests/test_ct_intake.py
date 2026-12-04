@@ -157,9 +157,9 @@ class FakeSegmenter:
         return SegmentationResult(masks, "fake", "1", stub=self.stub)
 
 
-def run(store=None, segmenter=None):
+def run(store=None, segmenter=None, emit=None):
     store = store or store_with(make_zip({"a/1.dcm": slice_bytes(), "a/2.dcm": slice_bytes(1)}))
-    return ct_intake.run_ct_intake(DOC, {"storageKey": KEY}, store, segmenter), store
+    return ct_intake.run_ct_intake(DOC, {"storageKey": KEY}, store, segmenter, emit), store
 
 
 def status_of(store):
@@ -209,3 +209,21 @@ def test_retry_is_idempotent(on, tmp_path):
     first = dict(store.ct)
     run(store, FakeSegmenter(tmp_path))
     assert store.ct == first and f"ct/{DOC}/manifest.json" in first
+
+
+def test_mesh_ready_emitted_only_after_real_segmentation(on, tmp_path):
+    sink = InMemoryEventSink()
+    run(segmenter=FakeSegmenter(tmp_path), emit=sink)
+    assert sink.events == [
+        {
+            "event": "ct.mesh_ready",
+            "version": 1,
+            "documentId": DOC,
+            "manifestKey": f"ct/{DOC}/manifest.json",
+        }
+    ]
+    run(emit=sink)  # no segmenter
+    run(segmenter=FakeSegmenter(tmp_path, stub=True), emit=sink)
+    run(segmenter=FakeSegmenter(tmp_path, fail=True), emit=sink)
+    run(segmenter=FakeSegmenter(tmp_path))  # no emitter: no crash
+    assert len(sink.events) == 1

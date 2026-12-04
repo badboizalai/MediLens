@@ -100,10 +100,15 @@ def extract(ctx: JobContext) -> None:
 @job("ct.intake", DocStatus.UPLOADED, DocStatus.VALIDATED, chain=False)
 def ct_intake(ctx: JobContext) -> None:
     """CT ZIP -> safe extraction -> DICOM read -> de-id (R9-F1). Raises CtDisabledError when off."""
+    from medilens_worker.extraction.deps import get_deps
     from medilens_worker.jobs.ct_intake import run_ct_intake
     from medilens_worker.ocr import service
 
-    run_ct_intake(ctx.document_id, ctx.message, service.get_store())
+    try:
+        emit = get_deps().emit  # the api-events sink shared with extraction
+    except RuntimeError:
+        emit = None  # not configured: no event, no crash
+    run_ct_intake(ctx.document_id, ctx.message, service.get_store(), emit=emit)
 
 
 @job("document.finalize", DocStatus.EXTRACTED, DocStatus.NEEDS_REVIEW)

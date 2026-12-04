@@ -4,7 +4,7 @@ Persists the de-identified slices (R10-02) to `ct/{document_id}/slices/NNNNN.dcm
 bucket (never `quarantine/`; the original upload is untouched). If an injected segmenter yields real
 meshes, `ct/{document_id}/mesh.glb` and `manifest.json` ({"mesh_regions", "provenance":
 "segmentation", "model", "version"}) are stored; stub, failed or absent segmentation writes no
-manifest (HZ-036). The worker never writes the DB; the API ingests the manifest (follow-up). Outcome is `ct/{document_id}/status.json`. Retries overwrite the same keys.
+manifest (HZ-036). The worker never writes the DB; after storing the manifest it emits `ct.mesh_ready` (R10-02b) and the API ingests it. Outcome is `ct/{document_id}/status.json`. Retries overwrite the same keys.
 Failures carry stable reason codes only: no tag values, entry names or messages.
 """
 
@@ -31,6 +31,7 @@ from medilens_worker.imaging.series import SeriesError, read_ct_series
 from medilens_worker.intake.ct_zip import extract_ct_zip
 from medilens_worker.ocr.service import PageStore
 from medilens_worker.pipeline.state import NonRetryable
+from medilens_worker.queue.events import EventSink
 
 # Pixel OCR on every slice when the `ocr` extra is installed; otherwise None -> StubOcr ->
 # deid_ocr_not_checked, so every slice is still rejected (fail closed).
@@ -48,6 +49,7 @@ def _segment(
     spacing: tuple[float, float, float],
     segmenter: Segmenter | None,
     store: PageStore,
+    emit: EventSink | None = None,
 ) -> str:
     """Returns a stable status; only real, mapped segmentation ever writes the manifest."""
     if segmenter is None:
@@ -72,6 +74,15 @@ def _segment(
         "version": res.version,
     }
     store.save_ct(document_id, "manifest.json", json.dumps(manifest).encode())
+    if emit is not None:  # the API ingests the manifest; ids and key only
+        emit(
+            {
+                "event": "ct.mesh_ready",
+                "version": 1,
+                "documentId": document_id,
+                "manifestKey": f"ct/{document_id}/manifest.json",
+            }
+        )
     return "segmented"
 
 
@@ -86,6 +97,7 @@ def run_ct_intake(
     message: Mapping[str, object],
     store: PageStore,
     segmenter: Segmenter | None = None,
+    emit: EventSink | None = None,
 ) -> int:
     """Returns the number of slices that passed de-identification (and were stored)."""
     if os.environ.get("WORKER_CT_ENABLED", "false").lower() != "true":
@@ -126,7 +138,7 @@ def run_ct_intake(
             info.pixel_spacing[0],
             info.pixel_spacing[1],
         )
-        status = _segment(document_id, deid_dir, spacing, segmenter, store)
+        status = _segment(document_id, deid_dir, spacing, segmenter, store, emit)
     store.save_ct(
         document_id,
         "status.json",

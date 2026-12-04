@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medilens.local/contracts/ct-mesh-ready.schema.json",
+  "title": "api-events: ct.mesh_ready",
+  "description": "Pointer to the CT mesh manifest ct/{documentId}/manifest.json written after real, mapped segmentation. Ids and key only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event", "version", "documentId", "manifestKey"],
+  "properties": {
+    "event": { "const": "ct.mesh_ready" },
+    "version": { "const": 1 },
+    "documentId": { "type": "string", "format": "uuid" },
+    "manifestKey": { "type": "string", "pattern": "^ct/[0-9a-f-]{36}/manifest\\.json$" }
+  }
+}

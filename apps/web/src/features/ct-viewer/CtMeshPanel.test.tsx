@@ -13,6 +13,8 @@ import { hideUnknown } from '../viewer/core3d/logic';
 import { KNOWN_REGIONS as KNOWN } from './regions';
 import { CtMeshPanel, type CtMeshSource } from './CtMeshPanel';
 
+const flag = vi.hoisted(() => ({ on: false }));
+vi.mock('./flag', () => ({ useCtViewerEnabled: () => flag.on }));
 const rotate = vi.fn();
 // WebGL is unavailable in jsdom; the mock reports one unmapped mesh like Scene3D would.
 vi.mock('../viewer/core3d/Scene3D', () => ({
@@ -37,7 +39,7 @@ const view = (source?: CtMeshSource, locale: 'en' | 'vi' = 'en') =>
 afterEach(() => {
   cleanup();
   rotate.mockClear();
-  vi.unstubAllEnvs();
+  flag.on = false;
 });
 
 describe('CtMeshPanel', () => {
@@ -48,7 +50,7 @@ describe('CtMeshPanel', () => {
 
   describe('flag on', () => {
     it('shows the disclaimer, study id/date and the scene, EN and VI', async () => {
-      vi.stubEnv('NEXT_PUBLIC_CT_VIEWER_ENABLED', 'true');
+      flag.on = true;
       view(src);
       expect(screen.getByText('Illustration built from your scan — not a diagnosis')).toBeInTheDocument();
       expect(screen.getByText('Study STUDY-A, 2026-01-02')).toBeInTheDocument();
@@ -59,7 +61,7 @@ describe('CtMeshPanel', () => {
     });
 
     it('shows the compare section for a real mesh, not for stub output', () => {
-      vi.stubEnv('NEXT_PUBLIC_CT_VIEWER_ENABLED', 'true');
+      flag.on = true;
       view(src);
       expect(screen.getByRole('region', { name: en.ctCompare.title })).toBeInTheDocument();
       cleanup();
@@ -68,7 +70,7 @@ describe('CtMeshPanel', () => {
     });
 
     it('refuses stub output (HZ-036) but keeps the disclaimer', () => {
-      vi.stubEnv('NEXT_PUBLIC_CT_VIEWER_ENABLED', 'true');
+      flag.on = true;
       view({ ...src, stub: true });
       expect(screen.queryByTestId('scene')).toBeNull();
       expect(screen.getByRole('status')).toHaveTextContent('not available yet');
@@ -76,12 +78,12 @@ describe('CtMeshPanel', () => {
     });
 
     it('renders nothing without a source', () => {
-      vi.stubEnv('NEXT_PUBLIC_CT_VIEWER_ENABLED', 'true');
+      flag.on = true;
       expect(view(undefined).container).toBeEmptyDOMElement();
     });
 
     it('warns in the UI (not the console) about unmapped meshes', async () => {
-      vi.stubEnv('NEXT_PUBLIC_CT_VIEWER_ENABLED', 'true');
+      flag.on = true;
       const warn = vi.spyOn(console, 'warn');
       view(src);
       expect(await screen.findByText(/1 part of the model could not be matched/)).toBeInTheDocument();
@@ -89,7 +91,7 @@ describe('CtMeshPanel', () => {
     });
 
     it('clears the unmatched-parts message when switching to a clean study', async () => {
-      vi.stubEnv('NEXT_PUBLIC_CT_VIEWER_ENABLED', 'true');
+      flag.on = true;
       const ui = (source: CtMeshSource) => (
         <NextIntlClientProvider locale="en" messages={en}>
           <CtMeshPanel source={source} />
@@ -103,7 +105,7 @@ describe('CtMeshPanel', () => {
     });
 
     it('rotates without dragging: buttons and arrow keys (WCAG 2.5.7)', async () => {
-      vi.stubEnv('NEXT_PUBLIC_CT_VIEWER_ENABLED', 'true');
+      flag.on = true;
       view(src);
       await screen.findByTestId('scene');
       fireEvent.click(screen.getByRole('button', { name: 'Rotate left' }));
@@ -113,7 +115,7 @@ describe('CtMeshPanel', () => {
     });
 
     it('has no axe violations', async () => {
-      vi.stubEnv('NEXT_PUBLIC_CT_VIEWER_ENABLED', 'true');
+      flag.on = true;
       const { container } = view(src);
       await screen.findByTestId('scene');
       await act(async () => {});

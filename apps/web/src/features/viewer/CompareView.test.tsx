@@ -7,6 +7,8 @@ import en from '../../../messages/en.json';
 import vi_ from '../../../messages/vi.json';
 import { CompareView } from './CompareView';
 
+const flag = vi.hoisted(() => ({ on: false }));
+vi.mock('../ct-viewer/flag', () => ({ useCtViewerEnabled: () => flag.on }));
 vi.mock('./core3d/Scene3D', () => ({
   default: ({ alt }: { alt?: { url: string } }) => <div data-testid="scene" data-kind={alt ? 'personal' : 'template'} />,
 }));
@@ -21,14 +23,14 @@ const kinds = () => screen.queryAllByTestId('scene').map((e) => e.getAttribute('
 
 afterEach(() => {
   cleanup();
-  vi.unstubAllEnvs();
+  flag.on = false;
 });
 
 describe('CompareView', () => {
   it('renders nothing when the flag is off, without a url, or for stub output', () => {
     expect(view().container).toBeEmptyDOMElement();
     cleanup();
-    vi.stubEnv('NEXT_PUBLIC_CT_VIEWER_ENABLED', 'true');
+    flag.on = true;
     expect(view({}).container).toBeEmptyDOMElement();
     cleanup();
     expect(view({ url: '/x.glb', stub: true }).container).toBeEmptyDOMElement();
@@ -36,7 +38,7 @@ describe('CompareView', () => {
 
   describe('flag on', () => {
     it('defaults to side by side with text labels, disclaimer and approximation notice', async () => {
-      vi.stubEnv('NEXT_PUBLIC_CT_VIEWER_ENABLED', 'true');
+      flag.on = true;
       view();
       expect(await screen.findAllByTestId('scene')).toHaveLength(2);
       expect(kinds()).toEqual(['template', 'personal']);
@@ -47,7 +49,7 @@ describe('CompareView', () => {
     });
 
     it('switches modes with the toggle', async () => {
-      vi.stubEnv('NEXT_PUBLIC_CT_VIEWER_ENABLED', 'true');
+      flag.on = true;
       view();
       fireEvent.click(screen.getByRole('radio', { name: 'Template' }));
       expect(await screen.findAllByTestId('scene')).toHaveLength(1);
@@ -59,7 +61,7 @@ describe('CompareView', () => {
     });
 
     it('has no axe violations (EN and VI)', async () => {
-      vi.stubEnv('NEXT_PUBLIC_CT_VIEWER_ENABLED', 'true');
+      flag.on = true;
       const { container } = view();
       expect((await axe(container)).violations).toEqual([]);
       cleanup();

@@ -6,7 +6,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import en from '../../../messages/en.json';
 import vi_ from '../../../messages/vi.json';
 import { CtSliceViewer } from './CtSliceViewer';
-import { ctViewerEnabled } from './flag';
 import { syntheticStack } from './synthetic';
 import type { LoadStack } from './types';
 
@@ -60,14 +59,5 @@ describe('CtSliceViewer', () => {
     await screen.findByRole('img');
     await act(async () => {});
     expect(await axe(container)).toHaveNoViolations();
-  });
-});
-
-describe('ctViewerEnabled', () => {
-  afterEach(() => vi.unstubAllEnvs());
-  it('is off by default and on only for "true"', () => {
-    expect(ctViewerEnabled()).toBe(false);
-    vi.stubEnv('NEXT_PUBLIC_CT_VIEWER_ENABLED', 'true');
-    expect(ctViewerEnabled()).toBe(true);
   });
 });

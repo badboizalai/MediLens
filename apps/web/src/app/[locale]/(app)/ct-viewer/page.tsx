@@ -1,7 +1,5 @@
-import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { CtViewerLoader } from '@/features/ct-viewer/CtViewerLoader';
-import { ctViewerEnabled } from '@/features/ct-viewer/flag';
 import type { Metadata } from 'next';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,7 +8,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CtViewerPage() {
-  if (!ctViewerEnabled()) notFound();
   const t = await getTranslations('ctViewer');
   return (
     <main className="mx-auto max-w-3xl p-4 md:p-8">

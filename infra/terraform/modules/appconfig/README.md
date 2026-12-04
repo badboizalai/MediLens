@@ -14,4 +14,4 @@ Apps do not read AppConfig yet (`docs/operations/feature-flags.md`); the env/set
 | `units_v15_enabled` | off | none yet (proposed) |
 | `model_cascade_enabled` | off | none yet (proposed; thresholds are `AI_GATEWAY_*`) |
 | `ct_enabled` | off | `ct_enabled` in `apps/api/src/medilens/core/config.py`; `WORKER_CT_ENABLED` in `apps/worker/src/medilens_worker/imaging/mesh.py` |
-| `ct_viewer_enabled` | off | `NEXT_PUBLIC_CT_VIEWER_ENABLED` in `apps/web/src/features/ct-viewer/flag.ts` |
+| `ct_viewer_enabled` | off | Web CT viewer, read at runtime via `GET /v1/flags` (`apps/web/src/features/ct-viewer/flag.ts`); the old build-time `NEXT_PUBLIC_CT_VIEWER_ENABLED` was removed |

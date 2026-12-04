@@ -1,6 +1,6 @@
 # CT slice viewer
 
-Illustration only, not a radiology read (BR-042). Behind `NEXT_PUBLIC_CT_VIEWER_ENABLED`; lazy-loaded by `CtViewerLoader`. Today it draws a synthetic `SliceStack` on a 2D canvas.
+Illustration only, not a radiology read (BR-042). Behind the `ct_viewer_enabled` AppConfig flag, read at runtime from `GET /v1/flags` (off while loading or on error; no build-time env); lazy-loaded by `CtViewerLoader`. Today it draws a synthetic `SliceStack` on a 2D canvas.
 
 ## Cornerstone3D (R9-F3): deferred, not added
 

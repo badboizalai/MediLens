@@ -482,5 +482,18 @@
     "stub": "This 3D model is not available yet, so nothing is shown.",
     "canvas": "3D illustration built from your CT scan. Drag to rotate.",
     "unknown": "{n, plural, one {# part} other {# parts}} of the model could not be matched to a body region and {n, plural, one {is} other {are}} hidden."
+  },
+  "ctCompare": {
+    "title": "Compare: template and your CT-based model",
+    "mode": "View",
+    "template": "Template",
+    "personal": "Your scan",
+    "sideBySide": "Side by side",
+    "templateLabel": "Template body (generic, not you)",
+    "personalLabel": "Your CT-based model",
+    "disclaimer": "Illustration, not a radiology read. It does not show sizes or changes.",
+    "approx": "Placement of your model on the template is approximate.",
+    "canvasTemplate": "3D template body, generic illustration.",
+    "canvasPersonal": "3D illustration built from your CT scan."
   }
 }

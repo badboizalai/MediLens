@@ -18,8 +18,12 @@ ocr = [
   "torch>=2.2",
 ]
 
+# CT mask -> GLB (S22-T215): numpy arrays + scikit-image marching_cubes (0.26 needs py>=3.11).
+imaging = ["numpy>=1.26,<2", "scikit-image>=0.25,<0.27"]
+
 [dependency-groups]
-dev = ["pytest>=8", "alembic>=1.14", "moto[s3]>=5", "testcontainers[postgres]>=4.8"]
+# keep in sync with the `imaging` extra above
+dev = ["pytest>=8", "numpy>=1.26,<2", "scikit-image>=0.25,<0.27", "alembic>=1.14", "moto[s3]>=5", "testcontainers[postgres]>=4.8"]
 
 [build-system]
 requires = ["hatchling"]

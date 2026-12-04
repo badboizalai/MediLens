@@ -133,4 +133,18 @@ describe('ProfileBodyScreen', () => {
     expect((await screen.findByTestId('viewer')).textContent).toBe('1');
     expect(screen.queryByText(/removed/)).toBeNull();
   });
+
+  it('unit selector lists Respiratory and Kidney-Urology, switches viewer, default stays the body', async () => {
+    body = { findings: [f('lung_r', 'd2', '2026-03-01T00:00:00Z')], observations: [], next_cursor: null };
+    const { container } = mount(<ProfileBodyScreen profileId={P} />);
+    const select = await screen.findByLabelText('Choose a view');
+    expect(screen.getByTestId('viewer')).toBeInTheDocument();
+    expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual(['Body view', 'Lungs', 'Kidneys and urinary tract']);
+    await userEvent.selectOptions(select, 'respiratory');
+    expect(screen.getByRole('heading', { name: 'Lungs' })).toBeInTheDocument();
+    expect(screen.queryByTestId('viewer')).toBeNull();
+    await userEvent.selectOptions(select, 'kidney_urology');
+    expect(screen.getByRole('heading', { name: 'Kidneys and urinary tract' })).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
 });

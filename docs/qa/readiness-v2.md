@@ -11,7 +11,7 @@ v2 (CT) is not ready for users. Reasons:
 3. **Open engineering conditions for real CT**: CT-O01 (defacing) and CT-O03 (DSR across imaging stores) are Open in the CT threat model. The malware scanner is a stub. Strict de-identification still returns `OCR_NOT_CHECKED`. The AppConfig sidecar and the GPU worker are not deployed. Cornerstone3D is deferred. The VI/EN i18n check fails on one CT key.
 4. **The operations activities have not run.** The v2 canary, DR drill 2 and post-release watch are plans or kits only. v1.0 itself has not launched (G4, G5-H), and G5 (v1.5) is NOT READY.
 
-What is green: the automated regression on `main` (PR #319 pending, numbers below). CT code paths exist behind flags, and every flag is off by default.
+What is green: the automated regression on `main` (#319, numbers below). CT code paths exist behind flags, and every flag is off by default.
 
 Status vocabulary in this file: `PASS` (evidence on `main` supports the row, no human approval implied), `FAIL` (a check ran and failed), `NOT RUN` (an engineering activity with no v2 evidence yet), `HUMAN-PENDING` (only a named person can close it, and nothing is recorded). A human gate is never `PASS` here.
 
@@ -125,7 +125,7 @@ Counts: PASS 2 (C15, C19 engineering only), NOT RUN 9, HUMAN-PENDING 17.
 
 ## 3. Engineering evidence that exists
 
-- **Regression v2** (`docs/qa/regression-v2.md`, PR #319 pending), on `90996d1`. pytest: 1341 collected, 1332 passed, 9 skipped (OpenCV missing on the host), 0 failed, 301.2 s. `make api-lint`: 12 contracts kept, 0 broken. Runbook check exit 0. Model supply chain OK (2 entries). Claims lint BLOCK=0. Web vitest: 35 files, 248 tests passed. Web lint clean. Defects S1-S4: 0. Not run: Playwright/axe, k6, ZAP, real CT/GPU, extraction quality, human sign-offs.
+- **Regression v2** (`docs/qa/regression-v2.md`, #319), on `90996d1`. pytest: 1341 collected, 1332 passed, 9 skipped (OpenCV missing on the host), 0 failed, 301.2 s. `make api-lint`: 12 contracts kept, 0 broken. Runbook check exit 0. Model supply chain OK (2 entries). Claims lint BLOCK=0. Web vitest: 35 files, 248 tests passed. Web lint clean. Defects S1-S4: 0. Not run: Playwright/axe, k6, ZAP, real CT/GPU, extraction quality, human sign-offs.
 - **Run for this task** on `f7069bc`: `make governance` PASS (claims lint BLOCK=0 REVIEW=3; LIC-014..017 WARN unclear). `make i18n-check` FAIL (1 error, `ctMesh.unknown`).
 - **CT code on `main`, behind flags and on synthetic data**: safe ZIP intake, PS3.15 de-identification that fails closed, `ct.intake` job enqueued on upload completion (#298), segmentation step with stub refusal, mask-to-GLB mesh, landmark registration chain, compare mode, CT findings link API (#302), CT test suites (`tests/ct`, `tests/ct-mesh`, `tests/ct-registration`), and the GPU load-test script against a stub (#299).
 - **Kits and plans** (documents only, nothing run): canary, post-release watch, DR drill 2, decommission plan, pentest scope v2, CT display review kit, CT validation protocol, CT usability kit, AIIA, user guide, KB v2.
@@ -172,7 +172,7 @@ Realistic order: items 1-8 are agent work. Items 9-16 need people, AWS access or
 
 ## 6. Verification
 
-- Every relative link in this file was checked with `ls` on `docs/S25-T248-readiness-v2` (from `origin/main` @ `f7069bc`). `docs/qa/regression-v2.md` does not exist on `main`: it is written in code style and marked "PR #319 pending".
+- Every relative link in this file was checked with `ls` on `docs/S25-T248-readiness-v2` (from `origin/main` @ `f7069bc`). `docs/qa/regression-v2.md` was merged afterwards in #319.
 - PR states were read with `gh pr view` on 2026-12-04: #319 OPEN; #246, #293 MERGED.
 - This file describes release evidence only and holds no medical content (BR-042). `claims_lint.py docs/qa/readiness-v2.md`: BLOCK=0 REVIEW=0 PASS.
 

@@ -6,16 +6,16 @@ import zipfile
 import pytest
 import synthetic_ct as sc
 from medilens_worker.imaging.deid import DeidRejected, Reason, deidentify
+from medilens_worker.imaging.series import SeriesError, read_ct_series
 from medilens_worker.intake.ct_zip import CtZipRejected, extract_ct_zip
 from pydicom import dcmread
 
 SALT = b"test-salt-not-a-secret"
-ORDERING = "slice ordering needs the series reader (S21-T202, PR #246 blocked)"
 
 
 def run(slices, tmp_path):
     out = tmp_path / "x"
-    out.mkdir()
+    out.mkdir(parents=True)
     return [dcmread(p) for p in extract_ct_zip(sc.to_zip(slices), out)]
 
 
@@ -59,7 +59,7 @@ def test_burned_in_missing_not_passed(tmp_path):
 
 def test_non_ct_modality_survives_intake(tmp_path):
     (ds,) = run(sc.series(1, modality="MR"), tmp_path)
-    assert ds.Modality == "MR"  # intake does not filter; selection is pending (S21-T202)
+    assert ds.Modality == "MR"  # intake does not filter; the series reader rejects it
 
 
 def test_mixed_series_in_one_zip_keeps_both_series(tmp_path):
@@ -113,21 +113,33 @@ def test_zip_bomb_rejected(tmp_path):
     assert e.value.reason == "ct_zip_bomb"
 
 
-@pytest.mark.skip(reason=ORDERING)
-def test_shuffled_slices_sorted_by_position():
-    """Pending: reader sorts shuffled input by ImagePositionPatient projected on the normal."""
+def _z_order(dss):
+    info = read_ct_series(dss)
+    return info, [float(dss[i].ImagePositionPatient[2]) for i in info.ordered_indices]
 
 
-@pytest.mark.skip(reason=ORDERING)
-def test_reversed_normal_keeps_left_right():
-    """Pending (HZ-031): reversed normal must not flip L/R."""
+def test_shuffled_slices_sorted_by_position(tmp_path):
+    info, z = _z_order(run(sc.shuffled(), tmp_path))
+    assert z == [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]
+    assert (info.ordered_by, info.duplicates, info.missing) == ("position", 0, 0)
 
 
-@pytest.mark.skip(reason=ORDERING)
-def test_duplicate_and_missing_slices_flagged():
-    """Pending: duplicate position rejected/deduped; gap > 1.5x spacing flagged."""
+def test_reversed_normal_keeps_left_right(tmp_path):
+    # HZ-031: order follows the slice normal (here -z), never raw z, so L/R is not flipped
+    info, z = _z_order(run(sc.reversed_normal(), tmp_path))
+    assert z == [3.0, 2.0, 1.0, 0.0]
+    assert info.slice_spacing == 1.0
 
 
-@pytest.mark.skip(reason=ORDERING)
-def test_mixed_series_and_non_ct_selection():
-    """Pending (HZ-032): reader asks the user to pick a series; non-CT modality excluded."""
+def test_duplicate_and_missing_slices_flagged(tmp_path):
+    dup = read_ct_series(run(sc.duplicate_slice(), tmp_path / "d"))
+    assert (dup.count, dup.duplicates) == (3, 1)
+    gap = read_ct_series(run(sc.missing_slice(), tmp_path / "m"))
+    assert (gap.count, gap.missing) == (4, 1)
+
+
+@pytest.mark.parametrize("builder", [sc.mixed_series, lambda: sc.series(2, modality="MR")])
+def test_mixed_series_and_non_ct_selection(builder, tmp_path):
+    # HZ-032: the reader refuses; the worker asks the user to pick one CT series
+    with pytest.raises(SeriesError):
+        read_ct_series(run(builder(), tmp_path))

@@ -11,7 +11,7 @@ from typing import Literal
 
 import pydicom
 from pydicom.dataset import Dataset
-from pydicom.errors import InvalidDicomError
+from pydicom.uid import UncompressedTransferSyntaxes
 
 MAX_SLICES = 2000
 SPACING_TOL = 0.1  # relative; per-slice spacing beyond this from the median is inconsistent
@@ -54,11 +54,17 @@ def require_ct_enabled() -> None:
 
 def _load(src: Dataset | str | Path) -> Dataset:
     if isinstance(src, Dataset):
-        return src
-    try:
-        return pydicom.dcmread(src, stop_before_pixels=True)
-    except (InvalidDicomError, OSError, ValueError, EOFError):
-        raise SeriesError("unreadable DICOM input") from None
+        ds = src
+    else:
+        try:
+            ds = pydicom.dcmread(src, stop_before_pixels=True)
+            ds.walk(lambda *_: None)  # force pydicom's lazy element parsing to fail here
+        except Exception as exc:  # untrusted bytes: any parser error is bad input, not a bug
+            raise SeriesError("unreadable DICOM input") from exc
+    ts = getattr(getattr(ds, "file_meta", None), "TransferSyntaxUID", None)
+    if ts is not None and ts not in UncompressedTransferSyntaxes:
+        raise SeriesError("unsupported transfer syntax")
+    return ds
 
 
 def _projection(ds: Dataset) -> float:

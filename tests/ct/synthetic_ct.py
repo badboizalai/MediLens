@@ -44,6 +44,7 @@ def make_slice(
     # column cosine sign flips the normal: -1 is a reversed stack (HZ-031 ordering tests)
     ds.ImageOrientationPatient = [1, 0, 0, 0, normal_z, 0]
     ds.Rows = ds.Columns = 2
+    ds.PixelSpacing = [0.8, 0.8]
     ds.PixelData = b"\x00\x01\x02\x03"
     ds.BitsAllocated, ds.BitsStored, ds.HighBit = 16, 16, 15
     ds.SamplesPerPixel, ds.PhotometricInterpretation, ds.PixelRepresentation = 1, "MONOCHROME2", 0

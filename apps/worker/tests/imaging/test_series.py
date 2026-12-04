@@ -1,4 +1,6 @@
+import io
 import random
+import struct
 
 import pytest
 from medilens_worker.imaging.series import CtDisabledError, SeriesError, read_ct_series
@@ -124,3 +126,41 @@ def test_missing_instance_number_in_fallback_raises_series_error(ct_on):
     del s[1].InstanceNumber
     with pytest.raises(SeriesError):
         read_ct_series(s)
+
+
+def _slice_bytes() -> bytes:
+    p = make_ct_series(1)[0]
+    buf = io.BytesIO()
+    p.save_as(buf, enforce_file_format=True)
+    return buf.getvalue()
+
+
+@pytest.mark.parametrize("keep", [141, 152, 300])
+def test_truncated_file_raises_series_error(ct_on, tmp_path, keep):
+    # 141/152 hit pydicom's BytesLengthException / struct.error on lazy element parsing
+    f = tmp_path / "t.dcm"
+    f.write_bytes(_slice_bytes()[:keep])
+    with pytest.raises(SeriesError) as e:
+        read_ct_series([f])
+    assert "Nguyen" not in str(e.value)  # no file content in the message
+
+
+def test_corrupt_element_length_raises_series_error(ct_on, tmp_path):
+    raw = _slice_bytes()
+    i = raw.find(b"\x28\x00\x30\x00DS")  # PixelSpacing, explicit VR: 2-byte length follows
+    f = tmp_path / "c.dcm"
+    f.write_bytes(raw[: i + 6] + struct.pack("<H", 0xFFF0) + raw[i + 8 :])
+    with pytest.raises(SeriesError):
+        read_ct_series([f])
+
+
+@pytest.mark.parametrize(
+    "ts",
+    [b"1.2.840.10008.1.2.5\x00", b"1.2.3.4.5.6.7.8.9.10"],  # RLE (compressed), unknown/private
+)
+def test_unsupported_transfer_syntax_raises_series_error(ct_on, tmp_path, ts):
+    raw = _slice_bytes().replace(b"1.2.840.10008.1.2.1\x00", ts, 1)
+    f = tmp_path / "ts.dcm"
+    f.write_bytes(raw)
+    with pytest.raises(SeriesError, match="transfer syntax"):
+        read_ct_series([f])

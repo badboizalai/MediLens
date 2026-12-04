@@ -32,3 +32,5 @@ Extraction adds `region: {region_code, confidence}` to each located item (dental
 
 ## CT burned-in text check (R10-01)
 `ct.intake` runs `imaging/burned_in.py` `PixelBurnedInOcr` on every slice whose `BurnedInAnnotation` is `NO` (`YES` rejects without OCR). Pixels are rescaled, windowed to the slice's full range, inverted for MONOCHROME1, then sent to the PaddleOCR adapter; any box with confidence >= `MIN_TEXT_CONFIDENCE` (or no score) rejects the series. Missing/unreadable PixelData, engine import error, exception, timeout (`OCR_TIMEOUT_S`) or malformed output give `not_checked`, which strict de-id rejects. Without the `ocr` extra, `BURNED_IN_OCR` stays `None`, so every CT is rejected (`deid_ocr_not_checked`). Detected text is never logged or stored; logs carry reason codes only. De-identification only (BR-042).
+
+`ct.intake` emits `ct.mesh_ready {event, version, documentId, manifestKey}` through the api-events sink only after real, mapped segmentation stored `ct/{documentId}/manifest.json` (no sink configured: no event); the API ingests it (R10-02b).

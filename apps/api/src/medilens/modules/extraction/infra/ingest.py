@@ -6,7 +6,7 @@ clinical.ingest_extraction, which derives profile_id from the document row.
 
 import json
 from typing import Any, Protocol
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -77,3 +77,24 @@ def ingest(session: Session, doc: dict[str, Any]) -> str:
             "fields": json.dumps(flatten(doc["result"])),
         },
     ).scalar_one()
+
+
+def ct_manifest_key(document_id: UUID) -> str:
+    return f"ct/{document_id}/manifest.json"
+
+
+def ingest_ct_manifest(session: Session, document_id: UUID, manifest: dict[str, Any]) -> str:
+    """One 'completed' (never confirmed) run per document: the id is derived, so redelivery is a no-op."""
+    return ingest(
+        session,
+        {
+            "documentId": str(document_id),
+            "runId": str(uuid5(document_id, "ct.mesh_ready")),
+            "pipelineVersion": None,
+            "model": manifest.get("model"),
+            "promptVersion": manifest.get("version"),
+            "confidence": None,
+            "costUsd": None,
+            "result": manifest,
+        },
+    )

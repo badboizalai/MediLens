@@ -4,7 +4,9 @@ Run: python -m medilens.shared.api_events_consumer  (env DATABASE_URL, API_EVENT
 optional AWS_ENDPOINT_URL). A message is deleted only after its transaction commits; an invalid
 one is left on the queue so the redrive policy moves it to the DLQ. `extraction.completed`
 (S6-T53d2) reads the result object from S3 (env RESULTS_BUCKET) and ingests it through the definer
-function clinical.ingest_extraction; an unknown document is a permanent error (DLQ).
+function clinical.ingest_extraction; an unknown document is a permanent error (DLQ). `ct.mesh_ready`
+(R10-02b) reads `ct/{documentId}/manifest.json` from the same bucket and ingests it the same way as a
+'completed' run (never confirmed).
 """
 
 import json
@@ -21,9 +23,12 @@ from medilens.modules.document.infra.sql_repository import SqlDocumentRepository
 from medilens.modules.extraction.infra.ingest import (
     ResultReader,
     S3ResultReader,
+    ct_manifest_key,
     ingest,
+    ingest_ct_manifest,
     result_key,
 )
+from medilens.modules.patient.infra.regions import region_codes
 
 log = logging.getLogger(__name__)
 
@@ -90,14 +95,38 @@ class ExtractionResult(BaseModel):
     result: dict[str, Any]
 
 
-def parse(body: str) -> StatusChanged | ExtractionCompleted:
+class CtMeshReady(BaseModel):
+    """Mirrors docs/architecture/contracts/ct-mesh-ready.schema.json (v1)."""
+
+    model_config = ConfigDict(extra="forbid")
+    event: Literal["ct.mesh_ready"]
+    version: Literal[1]
+    documentId: UUID  # noqa: N815
+    manifestKey: str  # noqa: N815
+
+
+class CtManifest(BaseModel):
+    """The worker's ct/{documentId}/manifest.json."""
+
+    model_config = ConfigDict(extra="forbid")
+    mesh_regions: list[str] = Field(min_length=1)
+    provenance: Literal["segmentation"]
+    model: str = Field(min_length=1)
+    version: str = Field(min_length=1)
+
+
+def parse(body: str) -> StatusChanged | ExtractionCompleted | CtMeshReady:
     try:
         data: Any = json.loads(body)
     except ValueError:
         raise InvalidEvent("bad_json") from None
     if not isinstance(data, dict):
         raise InvalidEvent("bad_json")
-    kinds = {"document.status_changed": StatusChanged, "extraction.completed": ExtractionCompleted}
+    kinds = {
+        "document.status_changed": StatusChanged,
+        "extraction.completed": ExtractionCompleted,
+        "ct.mesh_ready": CtMeshReady,
+    }
     kind = kinds.get(data.get("event"))  # type: ignore[arg-type]
     if kind is None:
         raise InvalidEvent("unsupported_event")
@@ -123,13 +152,36 @@ def _ingest(ev: ExtractionCompleted, factory: sessionmaker[Session], reader: Res
     return outcome
 
 
+def _ingest_ct(ev: CtMeshReady, factory: sessionmaker[Session], reader: ResultReader) -> str:
+    if ev.manifestKey != ct_manifest_key(ev.documentId):
+        raise InvalidEvent("bad_manifest_key")
+    raw = reader.read(ev.manifestKey)  # S3 errors propagate: SQS redelivers
+    try:
+        manifest = CtManifest.model_validate_json(raw)
+    except ValidationError:
+        raise InvalidEvent("manifest_schema_violation") from None
+    if not set(manifest.mesh_regions) <= region_codes():
+        raise InvalidEvent("manifest_unknown_region")
+    with factory.begin() as session:
+        outcome = ingest_ct_manifest(session, ev.documentId, manifest.model_dump())
+    if outcome == "unknown":
+        log.error("api-events: CT manifest for unknown document id=%s", ev.documentId)
+        raise InvalidEvent("unknown_document")
+    log.info("api-events: ct manifest id=%s regions=%d", ev.documentId, len(manifest.mesh_regions))
+    return outcome
+
+
 def handle(body: str, factory: sessionmaker[Session], reader: ResultReader | None = None) -> str:
     """Parse and apply one message in one transaction. Raises InvalidEvent; returns the outcome."""
     ev = parse(body)
-    if isinstance(ev, ExtractionCompleted):
+    if isinstance(ev, ExtractionCompleted | CtMeshReady):
         if reader is None:
-            raise RuntimeError("extraction.completed needs a result reader (RESULTS_BUCKET)")
-        return _ingest(ev, factory, reader)
+            raise RuntimeError(f"{ev.event} needs a result reader (RESULTS_BUCKET)")
+        return (
+            _ingest(ev, factory, reader)
+            if isinstance(ev, ExtractionCompleted)
+            else _ingest_ct(ev, factory, reader)
+        )
     with factory.begin() as session:
         outcome = StatusService(SqlDocumentRepository(session)).apply(ev.documentId, ev.status)
     if outcome == "unknown":

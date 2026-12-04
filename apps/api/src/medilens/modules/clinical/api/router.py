@@ -9,7 +9,9 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session, sessionmaker
 
 from medilens.core.db import make_engine, make_session_factory
+from medilens.core.flags import flag_enabled
 from medilens.modules.clinical.application.service import MAX_LIMIT, ClinicalService
+from medilens.modules.clinical.domain.models import CT_DISCLAIMER_KEY, ProfileNotFound
 from medilens.modules.clinical.infra.location_ner import locate
 from medilens.modules.clinical.infra.sql_repository import SqlClinicalRepository
 from medilens.shared.auth import Principal, get_current_user
@@ -79,6 +81,27 @@ class ReportOut(BaseModel):
     laterality: str | None = None
 
 
+class CtFindingOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    region_code: str
+    laterality: str | None
+    label: str | None
+    document_id: UUID
+    source: Literal["image_derived"]
+    mesh_ref: str | None  # null: show on the template region, stated as a general model
+
+
+class CtFindingsOut(BaseModel):
+    disclaimer_key: Literal["ct_illustration_not_radiology_read"] = CT_DISCLAIMER_KEY
+    findings: list[CtFindingOut]
+    resected_regions: list[str]  # hide these organs, even if the CT mesh has them
+
+
+def require_ct_enabled() -> None:
+    if not flag_enabled("ct_enabled"):
+        raise ProfileNotFound  # same body as any unknown resource: the feature is not revealed
+
+
 @lru_cache
 def get_session_factory() -> sessionmaker[Session]:
     return make_session_factory(make_engine())
@@ -137,4 +160,26 @@ def report_finding(
         condition_id=r.condition_id,
         region_code=r.region_code,
         laterality=r.laterality,
+    )
+
+
+@router.get(
+    "/profiles/{profile_id}/ct-findings",
+    response_model=CtFindingsOut,
+    responses=_PROBLEMS,
+    dependencies=[Depends(require_ct_enabled)],
+)
+def list_ct_findings(
+    profile_id: UUID,
+    user: Annotated[Principal, Depends(get_current_user)],
+    service: Annotated[ClinicalService, Depends(get_service)],
+    report_id: UUID | None = None,
+    series_id: UUID | None = None,
+) -> CtFindingsOut:
+    """Confirmed CT radiology-report findings as illustrations (BR-042, BR-044 image_derived).
+    `report_id` limits to one report; `series_id` is the CT series of the same study whose
+    mesh the findings are placed on. Absent findings are not returned."""
+    findings, resected = service.ct_findings(user.sub, profile_id, report_id, series_id)
+    return CtFindingsOut(
+        findings=[CtFindingOut.model_validate(f) for f in findings], resected_regions=resected
     )

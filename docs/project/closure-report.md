@@ -1,12 +1,12 @@
 # Year-1 closure report: baseline vs actuals (S26-T254)
 
-> Prepared by AI (owner skill: medilens-product-manager). Data cut: 2026-12-04, `origin/main` @ `f7069bc` (#318). Every number below names its source command or file. Where a number cannot be computed from the repo, the report says so and gives no estimate. This report records facts. It signs no gate and makes no GO decision (RULES A3).
+> Prepared by AI (owner skill: medilens-product-manager). Data cut: 2026-12-04, `origin/main` @ `ed49856` (last commit 2026-12-04 23:03 +07). Every number below names its source command or file. Where a number cannot be computed from the repo, the report says so and gives no estimate. This report records facts. It signs no gate and makes no GO decision (RULES A3).
 
 ## 1. Summary
 
-- **Scope:** all 26 planned sprints (S01-S26) have merged PRs (245 sprint-tagged). In total, 312 PRs merged and 319 commits landed on `main`. These cover the AI-doable part of the plan: code, Terraform code, kits, drafts and evidence packs.
+- **Scope:** all 26 planned sprints (S01-S26) have merged PRs (247 sprint-tagged). In total, 314 PRs merged and 321 commits landed on `main`. These cover the AI-doable part of the plan: code, Terraform code, kits, drafts and evidence packs.
 - **Human and real-system work: none happened.** No interviews, beta, UAT, external pentest, clinical validation, usability test, deployment, launch, hypercare or retro took place. No model was called on real predictions and no `terraform apply` was run.
-- **Gates:** all 14 planned gates (G0-G6) are open. No human has signed any gate. G1 and G6 have no evidence pack at all.
+- **Gates:** all 14 planned gates (G0-G6) are open. No human has signed any gate. G1 has no evidence pack. The G6 pack (#322, merged with this closure set) has verdict NOT READY.
 - **Releases:** v1.0, v1.5 and v2.0 were **not released**. The release gate script returns NO-GO.
 - **Schedule:** the plan is 52 weeks (2026-10-19 → 2027-11-01). The actual work ran in 9 compressed AI-driven runs on 6 calendar days between 2026-10-22 and 2026-12-04. No commits landed from 2026-10-24 to 2026-12-02.
 - **Cost:** actual cloud spend is **unknown** (nothing was ever deployed to real AWS). Token cost and effort hours were **not measured**.
@@ -21,9 +21,9 @@
 | S-PLAN | Plan baseline | [project-plan.en.md](../plan/project-plan.en.md) §1, §5, §12; `MediLens_Sprint_Plan_52w.xlsx` sheets Settings, Roadmap, Sprints, Gates, Daily Plan (`uv run --with openpyxl python`) |
 | S-TRK | Autopilot tracker, Runs 1-9 | `git show origin/chore/autopilot-state-run9:docs/operations/autopilot-state.md` (PR #281, open) |
 | S-GATE | Gate packs | [docs/gates/](../gates/README.md) `*.md` decision and readiness lines |
-| S-REG | Regression reports | [regression-S11.md](../qa/regression-S11.md), [regression-S19.md](../qa/regression-S19.md), [regression-v1.5.md](../qa/regression-v1.5.md), `docs/qa/regression-v2.md` (PR #319, open, read with `gh pr diff 319`) |
+| S-REG | Regression reports | [regression-S11.md](../qa/regression-S11.md), [regression-S19.md](../qa/regression-S19.md), [regression-v1.5.md](../qa/regression-v1.5.md), [regression-v2.md](../qa/regression-v2.md) (#319, merged) |
 | S-LL | Lessons learned | [lessons-learned.md](lessons-learned.md) (#308). It was written at 299 commits and 292 merged PRs, so the counts in this report are later and supersede it |
-| S-RPT | Sprint reports | [reports/](reports/): sprint-01 and sprint-06..22 on `main`; 23-26 in PR #317 (open); no reports exist for sprints 02-05 |
+| S-RPT | Sprint reports | [reports/](reports/): sprint-01 and sprint-06..22 on `main`; 23-26 in PR #317 (merged with this closure set); no reports exist for sprints 02-05 |
 
 To classify PRs, this report takes the last `[...]` tag in each merged PR title and uses its prefix (S1..S26, R7-R9, BUG, CHORE, PM, other). The PR type is the Conventional Commit word at the start of the title.
 
@@ -31,16 +31,16 @@ To classify PRs, this report takes the last `[...]` tag in each merged PR title 
 
 | Metric | Value | Source |
 | --- | --- | --- |
-| Commits on main | 319 (312 squash-merged PRs, plus 7 bootstrap commits on 2026-10-22/23 that have no PR) | S-GIT |
-| First / last commit | 2026-10-22 22:57 +07 (`90dbb29`) / 2026-12-04 22:50 +07 (`f7069bc`) | S-GIT |
-| Commits per month | 2026-10: 150; 2026-11: 0; 2026-12: 169 | S-GIT |
-| Commits per day | 10-22: 2; 10-23: 101; 10-24: 47; 12-02: 42; 12-03: 78; 12-04: 49 | S-GIT |
-| PRs total / merged / open / closed unmerged | 319 / 312 / 7 / 0 | S-PRALL |
-| Merged PRs per day (+07) | 10-23: 96; 10-24: 47; 12-02: 42; 12-03: 78; 12-04: 49 | S-PR (`mergedAt` shifted to +07) |
-| Merged PRs by type | feat 141, docs 112, fix 39, test 14, chore 3, ci 3 | S-PR |
-| Merged PRs by prefix | S01-S26: 245 (incl. 16 `Sn-Fnn` follow-ups); R7: 13, R8: 7, R9: 8; BUG: 17; PM: 5; CHORE: 2; other tags (AUTH, AUTHZ, CLAIMS, CONSENT x3, COV, DSR, INFRA, rules): 10; untagged: 5 | S-PR |
-| Distinct sprint task ids (`Sn-Tnn`) in merged titles | 202 | S-PR |
-| Open PRs | #146, #192, #243, #281 (trackers, owner merge); #235 (CSO kit, needs owner); #317 (sprint reports 23-26); #319 (v2 regression) | S-PRALL |
+| Commits on main | 321 (314 squash-merged PRs, plus 7 bootstrap commits on 2026-10-22/23 that have no PR) | S-GIT |
+| First / last commit | 2026-10-22 22:57 +07 (`90dbb29`) / 2026-12-04 23:03 +07 (`ed49856`) | S-GIT |
+| Commits per month | 2026-10: 150; 2026-11: 0; 2026-12: 171 | S-GIT |
+| Commits per day | 10-22: 2; 10-23: 101; 10-24: 47; 12-02: 42; 12-03: 78; 12-04: 51 | S-GIT |
+| PRs total / merged / open / closed unmerged | 322 / 314 / 8 / 0 | S-PRALL |
+| Merged PRs per day (+07) | 10-23: 96; 10-24: 47; 12-02: 42; 12-03: 78; 12-04: 51 | S-PR (`mergedAt` shifted to +07) |
+| Merged PRs by type | feat 141, docs 114, fix 39, test 14, chore 3, ci 3 | S-PR |
+| Merged PRs by prefix | S01-S26: 247 (incl. 16 `Sn-Fnn` follow-ups); R7: 13, R8: 7, R9: 8; BUG: 17; PM: 5; CHORE: 2; other tags (AUTH, AUTHZ, CLAIMS, CONSENT x3, COV, DSR, INFRA, rules): 10; untagged: 5 | S-PR |
+| Distinct sprint task ids (`Sn-Tnn`) in merged titles | 204 | S-PR |
+| Open PRs | #146, #192, #243, #281 (trackers, owner merge); #235 (CSO kit, needs owner); #317 (sprint reports 23-26, merged with this closure set); #320 (this report); #322 (G6 pack, merged with this closure set) | S-PRALL |
 | Autopilot runs | 9 | S-TRK |
 
 Per-day completion against the Daily Plan (D01-D260) **cannot be computed**. Task numbers in PR titles do not map 1:1 to plan days: for example, the case study is D259 in the plan but S26-T258 (#318) in the PR title. The per-sprint PR count is used instead.
@@ -64,9 +64,9 @@ None of these labels means approved, deployed or released.
 | P3 Hardening | S12-S14, 2027-03-31 → 05-13 | G2-CS, G3, G3-P | 31 | Partially | DAST/k6 local only; no clinician validation, no usability study, no external pentest, no UAT |
 | P4 Beta & Launch v1.0 | S15-S16, 05-14 → 06-10 | G4 | 10 | Partially (kits only) | No beta; **v1.0 not released** |
 | P5 Hypercare & v1.5 | S17-S20, 06-11 → 08-05 | G5-H, G5 | 33 | Partially | No hypercare; **v1.5 not released**; no partner data or real labelling |
-| P6 v2.0 CT | S21-S26, 08-06 → 11-01 | G0-R (CT), G1-D r2, G6 | 48 | Partially | No real CT, no GPU run, RDR-002 unsigned; **v2.0 not released**; G6 pack not written |
+| P6 v2.0 CT | S21-S26, 08-06 → 11-01 | G0-R (CT), G1-D r2, G6 | 50 | Partially | No real CT, no GPU run, RDR-002 unsigned; **v2.0 not released**; G6 pack NOT READY |
 
-Sources: S-PLAN (Roadmap sheet), S-PR, S-GATE, S-TRK. The phase counts sum to 245, all S-prefixed PRs, including the 16 `Sn-Fnn` follow-ups counted under their sprint.
+Sources: S-PLAN (Roadmap sheet), S-PR, S-GATE, S-TRK. The phase counts sum to 247, all S-prefixed PRs, including the 16 `Sn-Fnn` follow-ups counted under their sprint.
 
 ### 4.2 Per sprint
 
@@ -95,11 +95,11 @@ Sources: S-PLAN (Roadmap sheet), S-PR, S-GATE, S-TRK. The phase counts sum to 24
 | S21 | Regulatory re-assessment for CT + safe DICOM intake | 11 | #245, #246, #258, #266, #273 | Partially | RDR-002 unsigned draft; G0-R (CT) NOT READY |
 | S22 | Slice viewer, segmentation, mesh from CT | 9 | #264, #265, #271, #278, #259 | Partially | Segmentation is a stub; no real TotalSegmentator or GPU run |
 | S23 | Template registration + CT report linking | 8 | #286, #296, #302, #285, #316 | Partially | Synthetic landmarks only; no real CT |
-| S24 | Distillation + model cost optimisation | 7 | #295, #284, #301, #294 | Partially | No small model run in shadow mode; v2 regression S24-T238 in open PR #319 |
-| S25 | FHIR export, v2 hardening, CT clinical validation | 7 | #304, #291, #311, #300 | Partially | CT validation is a protocol kit; S25-T248 readiness v2 **not done** |
-| S26 | Release v2.0 + year-1 closure → G6 | 6 | #306, #307, #308, #309, #310, #318 | Partially | **v2.0 not released**; G6 pack S26-T259 **not done**; this report is S26-T254 |
+| S24 | Distillation + model cost optimisation | 8 | #295, #284, #301, #294, #319 | Partially | No small model run in shadow mode; v2 regression merged (#319) |
+| S25 | FHIR export, v2 hardening, CT clinical validation | 8 | #304, #291, #311, #300, #321 | Partially | CT validation is a protocol kit; readiness v2 (#321) is NOT READY / NO-GO |
+| S26 | Release v2.0 + year-1 closure → G6 | 6 | #306, #307, #308, #309, #310, #318 | Partially | **v2.0 not released**; G6 pack (#322) NOT READY; this report is S26-T254 |
 
-Not done at the data cut (from the Run 9 backlog in S-TRK): S25-T248 (readiness review v2) and S26-T259 (G6 evidence pack). The v2 regression S24-T238 (#319) and sprint reports 23-26 (#317) were open, not merged.
+Run 9 closing items: the v2 regression (#319, 1341 collected, 1332 passed, 9 skipped, 0 failed) and readiness review v2 (#321, NOT READY / NO-GO) are merged. Sprint reports 23-26 (#317) and the G6 pack (#322) merge with this closure set.
 
 Work outside the sprint plan (67 PRs): 17 BUG PRs (#60-#188), 28 Run 7-9 follow-ups (R7/R8/R9), 5 PM report PRs, 2 CHORE, 10 other tagged and 5 untagged PRs (S-PR). Follow-up and BUG volume per run is in the S-TRK handovers.
 
@@ -132,7 +132,7 @@ All 14 planned gates (Gates sheet) are **open**. No human has signed any of them
 | G5 Release v1.5 | 2027-08-05 | QC | [G5.md](../gates/G5.md) | NOT READY |
 | G0-R (CT) | 2027-08-19 | REG + CSO | [G0-R-CT.md](../gates/G0-R-CT.md) | NOT READY; RDR-002 unsigned |
 | G1-D r2 | 2027-09-06 | DC + REG | kit [data/G1-D-r2.md](../../data/G1-D-r2.md) (#259) | NOT READY |
-| G6 Release v2.0 | 2027-11-01 | QC + steering | none | No pack (S26-T259 not done) |
+| G6 Release v2.0 | 2027-11-01 | QC + steering | [G6.md](../gates/G6.md) (#322, merged with this closure set) | NOT READY; v2.0 not released |
 
 Most of these gates fall due after the data cut, so their dates are not yet missed. Only G0 and G0-R are past their planned date (2026-11-13). Their evidence was all merged by 2026-10-23, but every gate is waiting on human sign-off.
 
@@ -172,13 +172,13 @@ The workbook's planned-vs-actual hours cannot be compared. The plan has 1,040 ho
 | S11 (D107) | API 221 passed; worker 240 passed, 8 skipped | not in table | see report | [regression-S11.md](../qa/regression-S11.md) |
 | S19 (T189) | 906 passed, 9 skipped | web vitest 136, design-system 16 | 0 S1/S2 | [regression-S19.md](../qa/regression-S19.md) |
 | v1.5 (S20-T197) | 1108 passed, 9 skipped, 0 failed (1117 collected) | web vitest 232, design-system 16 | S1-S4: 0 | [regression-v1.5.md](../qa/regression-v1.5.md) |
-| v2 (S24-T238, PR #319 open) | 1332 passed, 9 skipped, 0 failed (1341 collected) | web vitest 248 | S1-S4: 0 | `docs/qa/regression-v2.md` in #319 |
+| v2 (S24-T238, #319) | 1332 passed, 9 skipped, 0 failed (1341 collected) | web vitest 248 | S1-S4: 0 | [regression-v2.md](../qa/regression-v2.md) |
 
 Other quality evidence:
 - All 9 skips need OpenCV, which is not installed on the host (S-REG v2).
 - Import-linter: 12 contracts kept, 0 broken (S-REG v2).
 - Coverage: API 95 % and web 76.08 % against a 70 % target ([coverage-v1.md](../qa/coverage-v1.md)).
-- 39 of 312 merged PRs are `fix` (S-PR). Neither the PR titles nor the tracker separate review follow-ups from defects, so no defect rate is claimed.
+- 39 of 314 merged PRs are `fix` (S-PR). Neither the PR titles nor the tracker separate review follow-ups from defects, so no defect rate is claimed.
 
 Never run on any build (S-REG v2 "Not run", S-TRK Runs 6-8):
 - Playwright e2e and axe in CI against staging.
@@ -210,7 +210,7 @@ Open risks (S-TRK Run 8 and 9 handovers, [year-2-roadmap.md](../plan/year-2-road
 6. **Process.** Tracker PRs need an owner merge, workflow and settings edits are denied to agents, and usage-limit stops interrupted workers (S-LL §2).
 
 Owner actions, in order (consolidated from the S-TRK Run 5-9 handovers):
-1. Merge or close the open PRs: #146, #192, #243 and #281 (trackers), #235 (fix the skill test pin first, as the Run 7 handover describes), #317 and #319.
+1. Merge or close the open PRs: #146, #192, #243 and #281 (trackers), and #235 (fix the skill test pin first, as the Run 7 handover describes). #317, #320 and #322 merge with this set.
 2. Recruit a clinical advisor and a REG/legal reviewer. Then run the human items in [G0.md](../gates/G0.md) and [G0-R.md](../gates/G0-R.md) first: interviews, prototype test and RDR-001 verification.
 3. Provide AWS credentials, remote state and environment reviewers. Then run `terraform plan`/`apply` for staging and the deploy items in the Run 5-8 handovers.
 4. Grant Bedrock access and run golden-v2/v3 predictions. This yields F1, ECE and the Tier-L thresholds for G2.

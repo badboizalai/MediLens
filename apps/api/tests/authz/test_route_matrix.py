@@ -85,6 +85,7 @@ ROUTES: dict[Route, str] = {
     ("GET", "/v1/admin/stats"): ADMIN,
     ("POST", "/v1/admin/break-glass"): ADMIN,
     ("GET", "/v1/admin/break-glass/{grant_id}/documents"): GLASS,
+    ("GET", "/v1/flags"): SELF,
 }
 
 ACTORS = ("anonymous", "other", "grantee", "admin", "owner", "admin+break-glass")

@@ -47,6 +47,7 @@ from medilens.modules.patient.api.router import router as patient_router
 from medilens.modules.sharing.api.router import router as sharing_router
 from medilens.modules.sharing.infra.dsr import SqlSharingDsr
 from medilens.shared.auth import register_token_validator
+from medilens.shared.client_flags import router as flags_router
 
 API_PREFIX = "/v1"  # every module router mounts under this prefix
 
@@ -146,6 +147,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     v1.include_router(knowledge_router)
     v1.include_router(sharing_router)
     v1.include_router(patient_router)
+    v1.include_router(flags_router)
     app.dependency_overrides[extraction_api.get_confirm_hook] = clinical_confirm_hook
     app.dependency_overrides[identity_api.get_dsr_stores] = dsr_stores
     app.dependency_overrides[document_api.get_consent_gate] = consent_gate

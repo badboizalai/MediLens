@@ -31,8 +31,8 @@ ZIP_MAGIC = b"PK\x03\x04"
 CT_MAX_BYTES = 1024 * 1024 * 1024  # 1 GiB
 CT_PART_BYTES = 64 * 1024 * 1024  # S3: parts 5 MiB..5 GiB (the last may be smaller)
 CT_MAX_PARTS = CT_MAX_BYTES // CT_PART_BYTES  # 16, far below S3's 10 000
-# 1 GiB at ~10 Mbit/s takes ~15 min, so the 5-minute PRESIGN_TTL is too short for parts
-CT_PRESIGN_TTL_SECONDS = 3600
+# SEC-DP-05 / threat C-03: part URLs expire in 5 min, like every other presigned URL
+CT_PRESIGN_TTL_SECONDS = 300
 
 
 def ct_part_sizes(size_bytes: int) -> list[int]:

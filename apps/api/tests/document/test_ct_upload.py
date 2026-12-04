@@ -203,3 +203,8 @@ def test_zip_is_not_accepted_on_the_regular_upload(env: Env) -> None:
         json={"content_type": "application/zip", "size_bytes": len(ZIP)},
     )
     assert r.status_code == 415
+
+
+def test_ct_part_urls_expire_after_five_minutes(env: Env) -> None:
+    assert create(env).status_code == 201
+    assert env.storage.part_ttls == [300]  # SEC-DP-05 / C-03

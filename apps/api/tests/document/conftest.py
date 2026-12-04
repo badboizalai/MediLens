@@ -30,6 +30,7 @@ class FakeStorage:
         self.sizes: dict[str, int] = {}  # override reported size without allocating bytes
         self.presigned: list[dict[str, object]] = []
         self.parts: dict[str, dict[int, bytes]] = {}
+        self.part_ttls: list[int] = []
 
     def presign_put(
         self, key: str, content_type: str, size_bytes: int, expires_in: int
@@ -64,6 +65,7 @@ class FakeStorage:
     def presign_part(
         self, key: str, upload_id: str, part_number: int, size_bytes: int, expires_in: int
     ) -> str:
+        self.part_ttls.append(expires_in)
         return f"https://storage.test/{key}?uploadId={upload_id}&partNumber={part_number}"
 
     def complete_multipart(self, key: str) -> bool:

@@ -374,21 +374,35 @@ Owner PRs #146, #192, #235, #243, #281 untouched. Removed old worktrees state-ru
 ## Run 10 backlog
 | ID | Task | Owner | Model | Effort | Paths | Depends | Status | Branch | PR | Rounds |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| R10-01 | Burned-in-text OCR for CT de-id, fail closed | imaging+security | opus | high | apps/worker imaging/burned_in*.py, deid.py, ct_intake.py (OCR line only), tests | — | in-progress | | | |
-| R10-02 | Persist CT intake outputs + worker writes mesh manifest | imaging+backend | sonnet | medium | apps/worker jobs/ct_intake.py, worker storage, tests | — | in-progress | | | |
-| R10-03 | Re-presign CT multipart part URLs + owner-only authz test | backend | sonnet | medium | apps/api document module (presign), tests | — | in-progress | | | |
-| R10-04 | Runtime CT viewer flag from API | frontend | sonnet | medium | apps/api flags route, apps/web ct-viewer | — | in-progress | | | |
-| R10-05 | i18n-check ICU plurals + ctMesh.unknown VI/EN | frontend+writer | sonnet | low | technical-writer i18n_check.py, apps/web/messages | — | in-progress | | | |
+| R10-01 | Burned-in-text OCR for CT de-id, fail closed | imaging+security | opus | high | apps/worker imaging/burned_in.py, ct_intake.py OCR line, tests | — | merged | feat/R10-01-burned-in-ocr | #326 | 1 |
+| R10-02 | Persist CT intake outputs + manifest.json (worker never writes clinical tables) | imaging+backend | sonnet | medium (r2 sonnet low) | apps/worker jobs/ct_intake.py, storage, tests | — | ready-to-merge (CI) | feat/R10-02-ct-persist-manifest | #328 | 2 |
+| R10-03 | Re-presign CT multipart part URLs + owner-only authz test | backend | sonnet | medium | apps/api document module (presign), tests | — | in-progress | feat/R10-03-ct-part-represign | | |
+| R10-04 | Runtime CT viewer flag (GET /v1/flags → AppConfig ct_viewer_enabled) | frontend | sonnet | medium | apps/api shared/client_flags.py, apps/web ct-viewer, CompareView | — | merged | feat/R10-04-runtime-ct-flag | #329 | 1 |
+| R10-05 | i18n-check ICU plurals (ctMesh.unknown already existed; checker was wrong) | frontend+writer | sonnet | low | technical-writer i18n_check.py + test, SKILL.md 1.0.1 | — | merged | fix/R10-05-i18n-check-icu | #324 | 1 |
 | R10-06 | Regenerate authz-matrix with DB | qa | sonnet | medium | docs/qa/authz-matrix.md | R10-03, R10-04 | todo | | | |
-| R10-07 | Shared rate limiter (upload + SSE) across instances | backend | sonnet | medium | document application/rate_limit.py, infra, get_limiter | — | in-progress | | | |
-| R10-08 | Playwright + axe vs local stack, report | qa+frontend | sonnet | medium | docs/qa/, apps/web e2e | stack slot | todo | | | |
+| R10-07 | Shared Redis rate limiter (upload fail-open, SSE fail-closed) | backend | sonnet | medium (r2 sonnet low) | document rate_limit.py, infra/redis_limiter.py, get_limiter, config | — | merged | feat/R10-07-shared-rate-limiter | #325 | 2 |
+| R10-08 | Playwright + axe vs local stack, report | qa+frontend | sonnet | medium | docs/qa/, tests/e2e harness | stack slot | in-progress | test/R10-08-e2e-axe-local | | |
 | R10-09 | k6 smoke/load vs local stack, report | qa/sre | sonnet | medium | docs/qa/, tests/load | stack slot | todo | | | |
 | R10-10 | OWASP ZAP baseline vs local stack, triage, fix H/M | security | opus | high | docs/security/, fixes | stack slot | todo | | | |
-| R10-11 | FHIR bundles through HL7 validator, fix profile errors | clinical-informaticist | sonnet | medium | clinical fhir_export, tests, docs | — | todo | | | |
-| R10-12 | terraform fmt + validate on every module/env | devops | sonnet | low | infra/terraform | — | in-progress | | | |
-| R10-13 | Bundle-size measurement script + report | frontend | sonnet | medium | tools/, docs/ | — | todo | | | |
-| R10-14 | Dependency audit, fix High/Critical | security | sonnet | medium | lockfiles, pyproject/package.json | — | in-progress | | | |
+| R10-11 | FHIR bundles through HL7 validator, fix profile errors | clinical-informaticist | sonnet | medium | clinical fhir_export, tests, tools/fhir, docs | — | in-progress | fix/R10-11-fhir-validator | | |
+| R10-12 | terraform fmt + validate on every module/env (all clean; `make tf-check`) | devops | sonnet | low | Makefile, infra/terraform/README.md | — | merged | chore/R10-12-terraform-validate | #327 | 1 |
+| R10-13 | Bundle-size measurement script + report | frontend | sonnet | medium | tools/web, docs/qa | — | in-progress | perf/R10-13-bundle-size | | |
+| R10-14 | Dependency audit: minor/patch fixes; majors = owner decisions | security | sonnet | medium | lockfiles, package.json pins, docs/security report | — | ready-to-merge (CI) | fix/R10-14-dependency-audit | #330 | 1 |
+| R10-02b | API ingests CT manifest via ct.mesh_ready event (row stays unconfirmed) | backend+imaging | sonnet | medium | contracts, api_events_consumer, ingest, worker emit | R10-02 (stacked) | in-progress | feat/R10-02b-ct-manifest-ingest | | |
+| R10-04b | Docs sweep: NEXT_PUBLIC_CT_VIEWER_ENABLED → runtime flag | technical-writer | haiku | low | docs/, safety/, regulatory/, prod appconfig.tf comment | R10-04 | in-progress | docs/R10-04b-ct-flag-docs | | |
 | R10-15 | Risk register R44 + Run 10 risks + roadmap gap table | product | haiku | low | docs/project/risk-register.md, docs/plan/year-2-roadmap.md | end | todo | | | |
 
 ## Run 10 batches
 - **Batch 1** (04:55, 5 GB available): R10-01 (opus high), R10-02, R10-03, R10-04, R10-07 (sonnet medium), R10-05, R10-12 (sonnet low), R10-14 (sonnet medium). Heavy: R10-04 (web). R10-11/R10-13 heavy → batch 2; stack tasks R10-08 → R10-09 → R10-10 serialized.
+- Merged #324, #326 (05:20), #325, #327, #329 (05:45) on green python + web CI. #325 r2: denied SSE acquires no longer refresh the slot TTL (lockout bug), structlog. #328 r1 CHANGES REQUESTED: worker wrote clinical.extraction_runs directly (bypasses the S3 + event + definer ingest boundary) → r2 stores manifest.json; orchestrator merged main (README conflict).
+- **Batch 2** (05:40, 4–5 GB available): R10-08 (stack slot), R10-11, R10-13 (heavy); R10-02b stacked on #328; R10-04b (haiku low).
+
+## Run 10 decisions
+- R10-02: CT segmentation manifest is stored by the worker (`ct/{doc}/manifest.json`) and ingested by the API through an event (R10-02b), never written by the worker into clinical tables (ADR-0005/0006 pattern). The ingested run stays `completed`, not `confirmed`.
+- R10-07: Redis backend opt-in (`RATE_LIMIT_BACKEND=redis`); upload limit fails open, SSE cap fails closed when Redis is down.
+- R10-14: only patch/minor bumps; majors listed for the owner.
+
+## Run 10 blockers / owner decisions
+- **CSO/owner**: must a segmentation mesh manifest be confirmed by the user before CT findings move from the template to the personal mesh? Until decided, `mesh_regions()` reads only `confirmed` runs, so findings keep the template fallback even when a manifest exists (R10-02 goal only partly met).
+- **Owner (deps)**: replace/drop vietocr + imgaug (pillow ==10.2.0 pin, 4 Critical), paddlepaddle 3 migration, vitest 3 / vite 6 / zod 4 majors (#330 report).
+- **Deploy**: set `RATE_LIMIT_BACKEND=redis` when >1 API task; run the skipped real-PaddleOCR test in the worker image before CT leaves the flag; validate burned-in OCR on licensed public CT (single full-range window may miss mid-grey text).

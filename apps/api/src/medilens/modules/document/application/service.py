@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from uuid import UUID
 
 from medilens.modules.document.domain.models import (
@@ -167,6 +168,27 @@ class UploadService:
         if doc.mime != CT_ZIP:  # a regular document is not a CT upload
             raise DocumentNotFound
         return doc
+
+    def represign_ct_parts(
+        self, subject: str, document_id: UUID, parts: Sequence[tuple[int, int]]
+    ) -> list[tuple[int, int, str]]:
+        """Fresh (part_number, size_bytes, url) for parts of the same open multipart upload."""
+        doc = self._get_ct(subject, document_id)
+        if doc.status != STATUS_PENDING:
+            raise UploadAlreadyCompleted("This CT upload is no longer open.")
+        upload_id = self._storage.open_upload_id(doc.storage_key)
+        if upload_id is None:
+            raise UploadAlreadyCompleted("This CT upload is no longer open.")
+        return [
+            (
+                n,
+                size,
+                self._storage.presign_part(
+                    doc.storage_key, upload_id, n, size, CT_PRESIGN_TTL_SECONDS
+                ),
+            )
+            for n, size in parts
+        ]
 
     def complete_ct(self, subject: str, document_id: UUID) -> Document:
         doc = self._get_ct(subject, document_id)

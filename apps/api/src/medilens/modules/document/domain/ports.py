@@ -29,6 +29,9 @@ class ObjectStorage(Protocol):
     ) -> str:
         """PUT URL for one part, signed for its exact size."""
 
+    def open_upload_id(self, key: str) -> str | None:
+        """Storage upload id of the open multipart upload of this key, or None."""
+
     def complete_multipart(self, key: str) -> bool:
         """Assemble the uploaded parts into the object; False when no upload or no parts."""
 

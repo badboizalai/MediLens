@@ -12,7 +12,7 @@ In scope: what a user sees on four CT screens.
 
 | Screen | On `main` today | Kit section |
 | --- | --- | --- |
-| S1 Slice viewer | Built behind `NEXT_PUBLIC_CT_VIEWER_ENABLED` (default off). Renders a synthetic in-memory stack only; the Cornerstone3D adapter is not built. | 3.1 |
+| S1 Slice viewer | Built behind runtime flag `ct_viewer_enabled` (AppConfig, served by `GET /v1/flags`; default off). Renders a synthetic in-memory stack only; the Cornerstone3D adapter is not built. | 3.1 |
 | S2 CT-derived mesh panel | `CtMeshPanel` component built behind the same flag; not mounted on any route yet (tests only). | 3.2 |
 | S3 Template vs personal compare mode | **Not built.** No compare UI exists in `apps/web/src`. Review against the checklist when the screen lands. | 3.3 |
 | S4 Findings linked to the personal mesh (`sourceType = image_derived` display) | **Not built.** No web code renders `image_derived`; report-to-study linking is S23 work (HZ-034 notes). | 3.4 |
@@ -25,7 +25,7 @@ Out of scope: DICOM intake, de-identification internals (HZ-033 is reviewed only
 3. A Fail on any row linked to HZ-028 or HZ-030 (initial risk 12, unacceptable) blocks turning the CT flag on (CS-056).
 4. "Evidence today" is what the code and tests on `main` show. It is input for the reviewer, not a result.
 
-Screenshots are not attached (no browser here). Capture locally with `NEXT_PUBLIC_CT_VIEWER_ENABLED=true pnpm --filter @medilens/web dev`, open `/{vi,en}/ct-viewer`. `CtMeshPanel` has no route yet: render it in a throwaway local page (not committed) with a synthetic `source`, or ask the frontend engineer for a Storybook story. Synthetic data only; never real DICOM.
+Screenshots are not attached (no browser here). Capture locally with the flag on for your local API (see `docs/operations/feature-flags.md`), `pnpm --filter @medilens/web dev`, open `/{vi,en}/ct-viewer`. `CtMeshPanel` has no route yet: render it in a throwaway local page (not committed) with a synthetic `source`, or ask the frontend engineer for a Storybook story. Synthetic data only; never real DICOM.
 
 ## 3. Per-screen checklists
 

@@ -28,7 +28,7 @@ No stage starts until a human has signed every row. AI prepares evidence and nev
 | 11 | CT alarms exist (GPU queue age, ct_intake rejects, GPU cost) with runbook links | planned; see section 4 gaps | Cloud-devops | BLOCKING: not built |
 
 ## 2. Flags and order
-Flags exist in `infra/terraform/envs/prod/appconfig.tf`, both default **off**: `ct_enabled` (owner imaging engineer; API `ct_enabled`, worker `WORKER_CT_ENABLED`) and `ct_viewer_enabled` (owner frontend; `NEXT_PUBLIC_CT_VIEWER_ENABLED`). The API reads AppConfig via `medilens.core.flags.flag_enabled` (60 s cache, error means settings default, i.e. off). See `docs/operations/feature-flags.md` and `infra/terraform/modules/appconfig/README.md`. Confirm the web build reads its flag at runtime; if it is baked at build time, the viewer lever is a redeploy.
+Flags exist in `infra/terraform/envs/prod/appconfig.tf`, both default **off**: `ct_enabled` (owner imaging engineer; API `ct_enabled`, worker `WORKER_CT_ENABLED`) and `ct_viewer_enabled` (owner frontend; web reads it at runtime via `GET /v1/flags`). The API reads AppConfig via `medilens.core.flags.flag_enabled` (60 s cache, error means settings default, i.e. off). See `docs/operations/feature-flags.md` and `infra/terraform/modules/appconfig/README.md`. The viewer is toggled by flipping the AppConfig flag; no redeploy, allow the API cache TTL (60 s) to pass.
 
 Order, one flag per step, never during a CodeDeploy canary:
 1. Worker (`WORKER_CT_ENABLED` via `ct_enabled`): intake and GPU pipeline run; nothing user-visible.

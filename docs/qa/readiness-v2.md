@@ -64,11 +64,11 @@ DECISION: NO-GO   (exit 1)
 
 | RG | Status here | Evidence | Owner / next action |
 | --- | --- | --- | --- |
-| RG-01 | PASS | S1 = 0 in `docs/qa/regression-v2.md` (PR #319 pending), run on `90996d1`. The v1 S2 items #67-#70 are merged | QA: re-triage when #319 merges |
-| RG-02 | PASS | S2 = 0, same source (PR #319 pending). Only automated suites ran | QA |
-| RG-03 | NOT RUN | No MUST-tagged pass rate. Playwright e2e was not run in regression-v2 (PR #319 pending) | QA: run e2e incl. the CT viewer in CI or on a browser host |
+| RG-01 | PASS | S1 = 0 in `docs/qa/regression-v2.md`, run on `90996d1`. The v1 S2 items #67-#70 are merged | QA: re-triage when #319 merges |
+| RG-02 | PASS | S2 = 0, same source. Only automated suites ran | QA |
+| RG-03 | NOT RUN | No MUST-tagged pass rate. Playwright e2e was not run in regression-v2 | QA: run e2e incl. the CT viewer in CI or on a browser host |
 | RG-04 | NOT RUN | No v2 coverage run. The last run is v1, in [coverage-v1.md](coverage-v1.md) | QA: `make coverage` on `main` |
-| RG-05 | PASS | `apps/api/tests/authz` route classification passed inside the green pytest run (PR #319 pending). CT finding and FHIR rows in [authz-matrix.md](authz-matrix.md) (#312) | QA: keep in CI |
+| RG-05 | PASS | `apps/api/tests/authz` route classification passed inside the green pytest run. CT finding and FHIR rows in [authz-matrix.md](authz-matrix.md) (#312) | QA: keep in CI |
 | RG-06 | NOT RUN | No model predictions exist. CT report extraction has a prompt and a synthetic golden set only (#285) | AI-ML: real-model eval (Bedrock) |
 | RG-07 | NOT RUN | No v2 guardrail run. v1 was rules-level only ([readiness-v1.md](readiness-v1.md)) | AI-ML |
 | RG-08 | NOT RUN | Hallucination not measured | AI-ML |

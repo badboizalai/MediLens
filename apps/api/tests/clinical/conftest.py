@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from medilens.core.db import make_engine, make_session_factory
 from medilens.core.errors import AppError, app_error_handler, validation_error_handler
 from medilens.main import clinical_confirm_hook
+from medilens.modules.clinical.api import fhir_router
 from medilens.modules.clinical.api import router as cl_router
 from medilens.modules.extraction.api import router as ex_router
 from medilens.shared.auth import Principal, get_current_user, get_token_validator
@@ -147,6 +148,7 @@ def env(migrated_url: str) -> Iterator[Env]:  # noqa: F811
         app.add_exception_handler(RequestValidationError, validation_error_handler)
         app.include_router(ex_router.router, prefix="/v1")
         app.include_router(cl_router.router, prefix="/v1")
+        app.include_router(fhir_router.router, prefix="/v1")
         for mod in (ex_router, cl_router):
             app.dependency_overrides[mod.get_session_factory] = lambda: factory
         app.dependency_overrides[ex_router.get_confirm_hook] = clinical_confirm_hook

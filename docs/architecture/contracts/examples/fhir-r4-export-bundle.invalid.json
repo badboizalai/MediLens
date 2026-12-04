@@ -1,0 +1,15 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:5dd23085-75c1-5dbb-9520-e9114bf01cd4",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "5dd23085-75c1-5dbb-9520-e9114bf01cd4",
+        "name": [{ "text": "SYNTHETIC PATIENT" }],
+        "birthDate": "1970-05-04"
+      }
+    }
+  ]
+}

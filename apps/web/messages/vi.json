@@ -482,5 +482,18 @@
     "stub": "Mô hình 3D này chưa sẵn sàng nên chưa hiển thị.",
     "canvas": "Hình minh họa 3D dựng từ ảnh CT của bạn. Kéo để xoay.",
     "unknown": "{n} phần của mô hình không khớp với vùng cơ thể nào và đã được ẩn."
+  },
+  "ctCompare": {
+    "title": "So sánh: mô hình mẫu và mô hình từ ảnh CT của bạn",
+    "mode": "Chế độ xem",
+    "template": "Mô hình mẫu",
+    "personal": "Ảnh chụp của bạn",
+    "sideBySide": "Cạnh nhau",
+    "templateLabel": "Cơ thể mẫu (chung, không phải của bạn)",
+    "personalLabel": "Mô hình dựng từ ảnh CT của bạn",
+    "disclaimer": "Hình minh họa, không phải kết quả đọc phim của bác sĩ. Không thể hiện kích thước hay thay đổi.",
+    "approx": "Vị trí mô hình của bạn trên mô hình mẫu chỉ mang tính tương đối.",
+    "canvasTemplate": "Mô hình 3D cơ thể mẫu, hình minh họa chung.",
+    "canvasPersonal": "Hình minh họa 3D dựng từ ảnh CT của bạn."
   }
 }

@@ -24,6 +24,7 @@ from medilens.core.errors import (
 from medilens.core.logging import configure_logging
 from medilens.core.middleware import RequestIdMiddleware, SecurityHeadersMiddleware
 from medilens.modules.admin.api.router import router as admin_router
+from medilens.modules.clinical.api.fhir_router import router as fhir_router
 from medilens.modules.clinical.api.router import router as clinical_router
 from medilens.modules.clinical.application.service import ClinicalService
 from medilens.modules.clinical.infra.dsr import SqlClinicalDsr
@@ -140,6 +141,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     v1.include_router(document_router)
     v1.include_router(extraction_api.router)
     v1.include_router(clinical_router)
+    v1.include_router(fhir_router)
     v1.include_router(admin_router)
     v1.include_router(knowledge_router)
     v1.include_router(sharing_router)

@@ -38,7 +38,7 @@ def _personal(warp: bool) -> dict[str, np.ndarray]:
     for code, p in TEMPLATE.items():
         q = 1.08 * rot @ (np.asarray(p, float) - centre) + centre + (12.0, -10.0, 15.0)
         if warp:
-            q = q + 6.0 * np.sin(q[::-1] / 70.0) + rng.normal(0, 1.0, 3)
+            q = q + 10.0 * np.sin(q[::-1] / 60.0) + rng.normal(0, 1.0, 3)
         out[code] = q
     return out
 
@@ -49,19 +49,29 @@ def _chain(warp: bool, drop: tuple[str, ...] = ()):
     return common_landmarks(tpl, organ_landmarks(_volume(pers), SPACING))
 
 
+def _loo(fit, src, dst):
+    """Mean TRE (mm) on each landmark held out of its own fit."""
+    errs = []
+    for i in range(len(src)):
+        m = np.arange(len(src)) != i
+        errs.append(tre_mm(fit(src[m], dst[m]), src[i : i + 1], dst[i : i + 1])[1])
+    return float(np.mean(errs))
+
+
 @pytest.mark.parametrize("warp", [False, True])
 def test_affine_and_tps_under_15mm(warp):
     keys, src, dst = _chain(warp)
     assert len(keys) == len(TEMPLATE)
-    aff_mean = tre_mm(fit_affine(src, dst), src, dst)[1]
-    tps_mean = tre_mm(fit_tps(src, dst), src, dst)[1]
+    aff_mean = _loo(fit_affine, src, dst)
+    tps_mean = _loo(fit_tps, src, dst)
+    print(f"LOO warp={warp} affine={aff_mean:.2f} tps={tps_mean:.2f}")  # held-out mm
     assert aff_mean < 15 and tps_mean < 15
-    assert tps_mean <= aff_mean + 1e-9
 
 
 def test_tps_strictly_better_on_warped_case():
     _, src, dst = _chain(True)
-    assert tre_mm(fit_tps(src, dst), src, dst)[1] < tre_mm(fit_affine(src, dst), src, dst)[1]
+    # LOO on exactly-affine data favours affine (TPS interpolates centroid quantisation noise), so only the warped case is compared.
+    assert _loo(fit_tps, src, dst) < _loo(fit_affine, src, dst)
 
 
 def test_deterministic():
@@ -73,7 +83,7 @@ def test_deterministic():
 def test_missing_organs_still_register_above_minimum():
     keys, src, dst = _chain(True, drop=("spleen", "pancreas", "stomach"))
     assert len(keys) == 7 and "spleen" not in keys
-    assert tre_mm(fit_tps(src, dst), src, dst)[1] < 15
+    assert _loo(fit_tps, src, dst) < 15
 
 
 def test_below_minimum_raises():

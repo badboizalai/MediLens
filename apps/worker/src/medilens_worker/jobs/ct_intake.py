@@ -14,10 +14,12 @@ import os
 import struct
 import tempfile
 from collections.abc import Mapping
+from importlib.util import find_spec
 from pathlib import Path
 
 from pydicom import dcmread
 
+from medilens_worker.imaging.burned_in import PixelBurnedInOcr
 from medilens_worker.imaging.deid import BurnedInOcr, DeidRejected, deidentify
 from medilens_worker.imaging.segment import (
     CtDisabledError,
@@ -30,9 +32,9 @@ from medilens_worker.intake.ct_zip import extract_ct_zip
 from medilens_worker.ocr.service import PageStore
 from medilens_worker.pipeline.state import NonRetryable
 
-# shortcut: no burned-in OCR engine yet, so deid's strict mode rejects every slice with
-# deid_ocr_not_checked (fails closed); plug a real BurnedInOcr in here before CT leaves the flag.
-BURNED_IN_OCR: BurnedInOcr | None = None
+# Pixel OCR on every slice when the `ocr` extra is installed; otherwise None -> StubOcr ->
+# deid_ocr_not_checked, so every slice is still rejected (fail closed).
+BURNED_IN_OCR: BurnedInOcr | None = PixelBurnedInOcr() if find_spec("paddleocr") else None
 
 
 def _glb_regions(glb: bytes) -> list[str]:

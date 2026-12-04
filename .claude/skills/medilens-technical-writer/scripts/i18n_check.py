@@ -15,7 +15,38 @@ import re
 import sys
 import unicodedata
 
-PH_RX = re.compile(r"\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*(?:,|\})")
+ICU_BRANCH_TYPES = {"plural", "select", "selectordinal"}
+
+
+def _close(s, i):
+    """Index of the '}' matching the '{' at s[i] (or len(s) if unbalanced)."""
+    depth = 0
+    for j in range(i, len(s)):
+        depth += (s[j] == "{") - (s[j] == "}")
+        if depth == 0:
+            return j
+    return len(s)
+
+
+def placeholders(s):
+    """Argument names in an ICU message; plural/select branch text is not a name."""
+    names, i = set(), 0
+    while (i := s.find("{", i)) != -1:
+        j = _close(s, i)
+        parts = s[i + 1 : j].split(",", 2)
+        m = re.fullmatch(r"\s*([A-Za-z_][A-Za-z0-9_]*)\s*", parts[0])
+        if m:
+            names.add(m.group(1))
+            if len(parts) == 3 and parts[1].strip() in ICU_BRANCH_TYPES:
+                k = 0
+                while (k := parts[2].find("{", k)) != -1:
+                    e = _close(parts[2], k)
+                    names |= placeholders(parts[2][k + 1 : e])
+                    k = e + 1
+        i = j + 1
+    return names
+
+
 CLAIM_RX = [
     re.compile(p)
     for p in (
@@ -71,7 +102,7 @@ def main(argv):
         if not va.strip() or not vb.strip():
             errors.append(f"empty value: {k}")
             continue
-        pa, pb = set(PH_RX.findall(va)), set(PH_RX.findall(vb))
+        pa, pb = placeholders(va), placeholders(vb)
         if pa != pb:
             errors.append(f"placeholder mismatch {k}: {sorted(pa)} vs {sorted(pb)}")
         if va == vb and k not in allow_same and not SAME_OK.match(va):

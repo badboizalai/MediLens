@@ -5,7 +5,7 @@ Keys are `medilens:rl:<key>` where <key> is built from the authenticated subject
 - hit: fixed window per key (INCR; the first hit sets EXPIRE). A rejected hit is rolled back with
   DECR so, like InMemoryLimiter, denied attempts are not recorded. A fixed window can allow up to
   2x the limit across a window boundary; acceptable for abuse control.
-- acquire/release: INCR/DECR slot counter. TTL safety net: every acquire refreshes SLOT_TTL (600 s,
+- acquire/release: INCR/DECR slot counter. TTL safety net: every successful acquire refreshes SLOT_TTL (600 s,
   2x the 300 s max stream), so slots leaked by a crashed instance vanish 10 min after the user's
   last stream start. release never leaves a negative count.
 - Redis down: `hit` fails OPEN (uploads stay available; auth, size and malware checks still apply),
@@ -13,13 +13,13 @@ Keys are `medilens:rl:<key>` where <key> is built from the authenticated subject
   is swallowed (the TTL cleans up).
 """
 
-import logging
 import math
 
+import structlog
 from redis import Redis
 from redis.exceptions import RedisError
 
-log = logging.getLogger(__name__)
+log = structlog.get_logger()
 
 PREFIX = "medilens:rl:"
 SLOT_TTL = 600
@@ -41,21 +41,23 @@ class RedisLimiter:
                 return None
             self._r.decr(k)
             return max(1.0, math.ceil(ttl_ms / 1000))
-        except RedisError:
-            log.warning("rate limiter unavailable; failing open", exc_info=True)
+        except RedisError as exc:
+            log.warning("rate_limiter_unavailable", mode="fail_open", error=type(exc).__name__)
             return None
 
     def acquire(self, key: str, limit: int) -> bool:
         k = PREFIX + key
         try:
             n = self._r.incr(k)
-            self._r.expire(k, SLOT_TTL)
             if n <= limit:
+                self._r.expire(k, SLOT_TTL)
                 return True
             self._r.decr(k)
+            if self._r.pttl(k) < 0:  # denied calls never push the expiry forward
+                self._r.expire(k, SLOT_TTL)
             return False
-        except RedisError:
-            log.warning("rate limiter unavailable; failing closed", exc_info=True)
+        except RedisError as exc:
+            log.warning("rate_limiter_unavailable", mode="fail_closed", error=type(exc).__name__)
             return False
 
     def release(self, key: str) -> None:
@@ -63,5 +65,5 @@ class RedisLimiter:
         try:
             if self._r.decr(k) < 0:
                 self._r.delete(k)
-        except RedisError:
-            log.warning("rate limiter unavailable; slot expires via TTL", exc_info=True)
+        except RedisError as exc:
+            log.warning("rate_limiter_unavailable", mode="ttl_cleanup", error=type(exc).__name__)

@@ -60,6 +60,16 @@ def test_slots_ttl_refresh_and_never_negative() -> None:
     assert lim.acquire("s", 1)
 
 
+def test_denied_acquire_does_not_refresh_ttl() -> None:
+    r = FakeRedis()
+    lim = RedisLimiter(r)  # type: ignore[arg-type]
+    assert [lim.acquire("s", 2) for _ in range(2)] == [True, True]
+    r.ttl["medilens:rl:s"] = 1234  # remaining TTL of the leaked slots
+    assert [lim.acquire("s", 2) for _ in range(5)] == [False] * 5
+    assert r.ttl["medilens:rl:s"] == 1234
+    assert r.v["medilens:rl:s"] == 2
+
+
 def test_redis_down_hit_fails_open_acquire_fails_closed() -> None:
     lim = RedisLimiter(DownRedis())  # type: ignore[arg-type]
     assert lim.hit("k", 1, MINUTE) is None

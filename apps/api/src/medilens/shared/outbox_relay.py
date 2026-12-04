@@ -28,6 +28,13 @@ def _to_job(event_type: str, p: dict[str, Any]) -> dict[str, Any] | None:
             "mime": p["mime"],
             "attempt": 1,
         }
+    if event_type == "CtUploaded":  # ids and key only, like document.validate
+        return {
+            "type": "ct.intake",
+            "documentId": p["document_id"],
+            "storageKey": p["storage_key"],
+            "attempt": 1,
+        }
     return None
 
 

@@ -19,7 +19,7 @@ S = DocStatus
 
 def reg(**handlers):
     return {
-        t: JobSpec(handlers.get(t, lambda c: None), r.src, r.dst, r.skips)
+        t: JobSpec(handlers.get(t, lambda c: None), r.src, r.dst, r.skips, r.chain)
         for t, r in REGISTRY.items()
     }
 
@@ -47,7 +47,7 @@ def test_full_chain_and_events_match_schemas():
     assert drain(q, st, store, ev, reg()) == ["done"] * 6
     assert st.get(DOC) == S.NEEDS_REVIEW
     assert [e["status"] for e in ev.events] == [
-        s.dst.value for s in REGISTRY.values()
+        s.dst.value for s in REGISTRY.values() if s.chain
     ]  # registry order == pipeline order
     for e in ev.events:
         EVT.validate(e)

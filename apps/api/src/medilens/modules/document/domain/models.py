@@ -11,6 +11,7 @@ STATUS_PENDING = "uploaded-pending"
 STATUS_UPLOADED = "uploaded"
 STATUS_REJECTED = "rejected"  # BR-010/BR-016: API-only terminal status
 EVENT_DOCUMENT_UPLOADED = "DocumentUploaded"
+EVENT_CT_UPLOADED = "CtUploaded"  # relay -> worker job `ct.intake`
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 FHIR_JSON = "application/fhir+json"
 # digital records (BR-045): DOCX and FHIR are parsed fail-closed by the worker importers

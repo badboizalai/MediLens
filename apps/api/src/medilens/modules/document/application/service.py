@@ -7,6 +7,7 @@ from medilens.modules.document.domain.models import (
     CT_MAX_BYTES,
     CT_PRESIGN_TTL_SECONDS,
     CT_ZIP,
+    EVENT_CT_UPLOADED,
     EVENT_DOCUMENT_UPLOADED,
     MAX_BYTES,
     MAX_PENDING_UPLOADS,
@@ -186,7 +187,9 @@ class UploadService:
             raise UnsupportedFileType("File content is not a ZIP archive.")
         # No sha256 here: hashing 1 GiB in a request is too slow; dedup is not enforced for CT.
         self._repo.mark_uploaded(doc.id, "")
-        # No outbox event yet: enqueueing the worker's ct_zip intake job is a follow-up task.
+        self._outbox.add(  # same transaction as mark_uploaded; a repeat complete returned early
+            EVENT_CT_UPLOADED, {"document_id": str(doc.id), "storage_key": doc.storage_key}
+        )
         return Document(doc.id, doc.profile_id, doc.storage_key, doc.mime, STATUS_UPLOADED)
 
     def abort_ct(self, subject: str, document_id: UUID) -> None:

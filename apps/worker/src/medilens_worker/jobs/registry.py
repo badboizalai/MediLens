@@ -23,16 +23,21 @@ class JobSpec:
     src: DocStatus
     dst: DocStatus
     skips: tuple[DocStatus, ...] = ()
+    chain: bool = True  # False: a side pipeline (CT) that must not start the next document step
 
 
 REGISTRY: dict[str, JobSpec] = {}
 
 
 def job(
-    job_type: str, src: DocStatus, dst: DocStatus, skips: tuple[DocStatus, ...] = ()
+    job_type: str,
+    src: DocStatus,
+    dst: DocStatus,
+    skips: tuple[DocStatus, ...] = (),
+    chain: bool = True,
 ) -> Callable[[Handler], Handler]:
     def deco(fn: Handler) -> Handler:
-        REGISTRY[job_type] = JobSpec(fn, src, dst, skips)
+        REGISTRY[job_type] = JobSpec(fn, src, dst, skips, chain)
         return fn
 
     return deco
@@ -90,6 +95,15 @@ def extract(ctx: JobContext) -> None:
             ctx.document_id, d.load_pages(ctx.document_id), d.client, d.unit_for(ctx.document_id)
         )
     )
+
+
+@job("ct.intake", DocStatus.UPLOADED, DocStatus.VALIDATED, chain=False)
+def ct_intake(ctx: JobContext) -> None:
+    """CT ZIP -> safe extraction -> DICOM read -> de-id (R9-F1). Raises CtDisabledError when off."""
+    from medilens_worker.jobs.ct_intake import run_ct_intake
+    from medilens_worker.ocr import service
+
+    run_ct_intake(ctx.document_id, ctx.message, service.get_store())
 
 
 @job("document.finalize", DocStatus.EXTRACTED, DocStatus.NEEDS_REVIEW)

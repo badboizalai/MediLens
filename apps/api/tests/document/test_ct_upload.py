@@ -87,8 +87,7 @@ def test_happy_path(env: Env) -> None:
         "status": "uploaded",
     }
     assert rows(env) == [("application/zip", "uploaded")]
-    # worker wiring is a follow-up: nothing is enqueued yet
-    assert env.query("SELECT count(*) FROM clinical.outbox") == [(0,)]
+    assert env.query("SELECT event_type FROM clinical.outbox") == [("CtUploaded",)]
 
 
 def test_complete_is_idempotent(env: Env) -> None:
@@ -96,6 +95,12 @@ def test_complete_is_idempotent(env: Env) -> None:
     assert env.client.post(f"/v1/ct-uploads/{upload_id}/complete").status_code == 200
     again = env.client.post(f"/v1/ct-uploads/{upload_id}/complete")
     assert again.status_code == 200 and again.json()["status"] == "uploaded"
+    assert env.query("SELECT count(*) FROM clinical.outbox") == [(1,)]  # exactly one ct.intake
+
+
+def test_rejected_complete_enqueues_nothing(env: Env) -> None:
+    assert env.client.post(f"/v1/ct-uploads/{uploaded(env, PDF)}/complete").status_code == 415
+    assert env.query("SELECT count(*) FROM clinical.outbox") == [(0,)]
 
 
 def test_complete_after_lost_commit_succeeds(env: Env) -> None:

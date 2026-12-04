@@ -93,7 +93,8 @@ def handle(
     if store.seen(key) or reached:
         if reached:  # a crash may have lost the event or the next step
             _emit(events, doc_id, statuses.get(doc_id))
-            _chain(queue, registry, doc_id, statuses.get(doc_id))
+            if spec.chain:
+                _chain(queue, registry, doc_id, statuses.get(doc_id))
         queue.ack(msg)
         _event("duplicate", step=step, document_id=doc_id, attempt=attempt)
         return "duplicate"
@@ -128,7 +129,8 @@ def _run(queue, msg, d, spec, statuses, store, policy, registry, events, key) ->
         dst = dst if dst in spec.skips else spec.dst
         statuses.set(doc_id, dst)
         _emit(events, doc_id, dst)
-        _chain(queue, registry, doc_id, dst)
+        if spec.chain:
+            _chain(queue, registry, doc_id, dst)
     except NonRetryable as out:
         statuses.set(doc_id, out.status)
         statuses.reasons[doc_id] = out.reason

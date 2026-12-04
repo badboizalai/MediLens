@@ -467,6 +467,7 @@
   "ctViewer": {
     "title": "CT slices (illustration)",
     "disclaimer": "Illustration only — not a medical image reading.",
+    "ct_illustration_not_radiology_read": "Illustration only — not a medical image reading.",
     "loading": "Loading slices...",
     "error": "The slices could not be loaded.",
     "empty": "There are no slices to show.",

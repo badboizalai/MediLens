@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from medilens.core.config import get_settings
 from medilens.core.db import make_engine, make_session_factory
+from medilens.core.flags import flag_enabled
 from medilens.modules.document.application.rate_limit import (
     InMemoryLimiter,
     TooManyRequests,
@@ -216,7 +217,7 @@ def get_page_image(
 
 
 def require_ct_enabled() -> None:
-    if not get_settings().ct_enabled:
+    if not flag_enabled("ct_enabled"):
         raise DocumentNotFound  # same body as any unknown resource: the feature is not revealed
 
 

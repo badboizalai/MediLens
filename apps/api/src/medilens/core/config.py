@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     sse_max_streams_per_user: int = 3
     ct_enabled: bool = False  # S21-T206b: v2 CT series upload; routes answer 404 while off
 
+    # AppConfig Agent sidecar URL of the feature-flags profile; empty = disabled (settings defaults only)
+    appconfig_url: str = ""
+
     @model_validator(mode="after")
     def _prod_is_strict(self) -> "Settings":
         if "*" in self.cors_origins:

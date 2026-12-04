@@ -1,0 +1,12 @@
+{"doc_id": "syn-000", "fields": {"diagnoses": [{"text": "caries"}], "encounter": {"department": "dental"}}}
+{"doc_id": "syn-001", "fields": {"diagnoses": [{"text": "mild murmur"}], "encounter": {"department": "cardiology"}}}
+{"doc_id": "syn-002", "fields": {"diagnoses": [{"text": "infiltrate"}], "encounter": {"department": "respiratory"}}}
+{"doc_id": "syn-003", "fields": {"diagnoses": [{"text": "other"}], "encounter": {"department": "dental"}}}
+{"doc_id": "syn-004", "fields": {"diagnoses": [{"text": "mild murmur"}], "encounter": {"department": "cardiology"}}}
+{"doc_id": "syn-005", "fields": {"diagnoses": [{"text": "infiltrate"}], "encounter": {"department": "respiratory"}}}
+{"doc_id": "syn-006", "fields": {"diagnoses": [{"text": "caries"}], "encounter": {"department": "dental"}}}
+{"doc_id": "syn-007", "fields": {"diagnoses": [{"text": "other"}], "encounter": {"department": "cardiology"}}}
+{"doc_id": "syn-008", "fields": {"diagnoses": [{"text": "infiltrate"}], "encounter": {"department": "respiratory"}}}
+{"doc_id": "syn-009", "fields": {"diagnoses": [{"text": "caries"}], "encounter": {"department": "dental"}}}
+{"doc_id": "syn-010", "fields": {"diagnoses": [{"text": "mild murmur"}], "encounter": {"department": "cardiology"}}}
+{"doc_id": "syn-011", "fields": {"diagnoses": [{"text": "other"}], "encounter": {"department": "respiratory"}}}

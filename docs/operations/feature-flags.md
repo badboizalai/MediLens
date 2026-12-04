@@ -26,3 +26,6 @@ New features ship with the flag off. The repo had no flag names in code yet; the
 
 ## Cost budget
 `modules/budget`: monthly USD budget `monthly_budget_usd`, default 100 (plan s12.2: cloud <= 50 + LLM <= 30 + headroom). Alerts: 80% actual and 100% forecasted, emailed to `alert_email`. The alarms SNS topic is not used yet because its CMK/policy do not allow `budgets.amazonaws.com`; wire it as a follow-up.
+
+## CT viewer flag (web)
+Locally set `CT_VIEWER_ENABLED=true` (env) for the API; prod uses AppConfig flag `ct_viewer_enabled`.

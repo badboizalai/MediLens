@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     sse_max_streams_per_user: int = 3
     rate_limit_backend: Literal["memory", "redis"] = "memory"  # "redis" once >1 API task (R10-07)
     ct_enabled: bool = False  # S21-T206b: v2 CT series upload; routes answer 404 while off
+    ct_viewer_enabled: bool = False  # R10-D05: web CT viewer flag; local dev only (prod: AppConfig)
 
     # AppConfig Agent sidecar URL of the feature-flags profile; empty = disabled (settings defaults only)
     appconfig_url: str = ""

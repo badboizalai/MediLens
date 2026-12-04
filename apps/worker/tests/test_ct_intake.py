@@ -4,8 +4,13 @@ import io
 import json
 import zipfile
 
+import numpy as np
 import pytest
-from medilens_worker.imaging.segment import CtDisabledError
+from medilens_worker.imaging.segment import (
+    CtDisabledError,
+    SegmentationResult,
+    SegmenterUnavailableError,
+)
 from medilens_worker.imaging.synthetic import make_ct_slice
 from medilens_worker.jobs import ct_intake
 from medilens_worker.jobs.registry import REGISTRY
@@ -129,3 +134,78 @@ def test_runner_marks_failed_with_reason_and_does_not_chain(on):
 def test_job_is_registered_and_does_not_chain():
     spec = REGISTRY["ct.intake"]
     assert spec.src == DocStatus.UPLOADED and spec.chain is False
+
+
+# --- R10-02: persisted outputs and the mesh manifest (fake segmenter) ---
+
+
+class FakeSegmenter:
+    def __init__(self, tmp_path, stub=False, fail=False, labels=("liver", "unknown_label")):
+        self.tmp, self.stub, self.fail, self.labels = tmp_path, stub, fail, labels
+        self.dirs = []
+
+    def segment(self, volume, task="total"):
+        if self.fail:
+            raise SegmenterUnavailableError("TotalSegmentator not found on PATH")
+        self.dirs.append(sorted(p.name for p in volume.iterdir()))
+        z, y, x = np.indices((12, 12, 12))
+        masks = {}
+        for label in self.labels:
+            f = self.tmp / f"{label}.npy"
+            np.save(f, ((z - 6) ** 2 + (y - 6) ** 2 + (x - 6) ** 2) <= 16)
+            masks[label] = str(f)
+        return SegmentationResult(masks, "fake", "1", stub=self.stub)
+
+
+def run(store=None, segmenter=None):
+    store = store or store_with(make_zip({"a/1.dcm": slice_bytes(), "a/2.dcm": slice_bytes(1)}))
+    return ct_intake.run_ct_intake(DOC, {"storageKey": KEY}, store, segmenter), store
+
+
+def status_of(store):
+    return json.loads(store.ct[f"ct/{DOC}/status.json"])["segmentation"]
+
+
+def test_slices_persisted_deidentified_under_document_prefix_without_segmenter(on):
+    n, store = run()
+    assert n == 2
+    assert sorted(store.ct) == [
+        f"ct/{DOC}/slices/00000.dcm",
+        f"ct/{DOC}/slices/00001.dcm",
+        f"ct/{DOC}/status.json",
+    ]
+    assert all(NAME.encode() not in v for v in store.ct.values())
+    assert status_of(store) == "segmentation_unavailable"
+    assert KEY in store.uploads  # quarantine original untouched
+
+
+def test_real_segmentation_writes_validated_manifest_and_glb(on, tmp_path):
+    seg = FakeSegmenter(tmp_path)
+    _, store = run(segmenter=seg)
+    assert seg.dirs == [["00000.dcm", "00001.dcm"]]  # segmenter sees de-identified slices only
+    assert json.loads(store.ct[f"ct/{DOC}/manifest.json"]) == {
+        "mesh_regions": ["liver"],
+        "provenance": "segmentation",
+        "model": "fake",
+        "version": "1",
+    }
+    assert f"ct/{DOC}/mesh.glb" in store.ct
+    assert status_of(store) == "segmented"
+
+
+@pytest.mark.parametrize("kind", ["stub", "fail", "unmapped"])
+def test_stub_failed_or_unmapped_segmentation_never_writes_manifest(on, tmp_path, kind):
+    labels = ("unknown_label",) if kind == "unmapped" else ("liver",)
+    seg = FakeSegmenter(tmp_path, stub=kind == "stub", fail=kind == "fail", labels=labels)
+    n, store = run(segmenter=seg)
+    assert n == 2 and f"ct/{DOC}/manifest.json" not in store.ct
+    assert status_of(store) == "segmentation_failed"
+    assert f"ct/{DOC}/mesh.glb" not in store.ct
+    assert f"ct/{DOC}/slices/00000.dcm" in store.ct  # slices still persisted
+
+
+def test_retry_is_idempotent(on, tmp_path):
+    _, store = run(segmenter=FakeSegmenter(tmp_path))
+    first = dict(store.ct)
+    run(store, FakeSegmenter(tmp_path))
+    assert store.ct == first and f"ct/{DOC}/manifest.json" in first

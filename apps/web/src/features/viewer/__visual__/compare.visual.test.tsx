@@ -7,14 +7,18 @@ import en from '../../../../messages/en.json';
 import vi_ from '../../../../messages/vi.json';
 import { CompareView } from '../CompareView';
 
+const flag = vi.hoisted(() => ({ on: false }));
+vi.mock('../../ct-viewer/flag', () => ({ useCtViewerEnabled: () => flag.on }));
 vi.mock('../core3d/Scene3D', () => ({
   default: ({ alt }: { alt?: { url: string } }) => <div data-testid="scene" data-kind={alt ? 'personal' : 'template'} />,
 }));
 
-beforeEach(() => vi.stubEnv('NEXT_PUBLIC_CT_VIEWER_ENABLED', 'true'));
+beforeEach(() => {
+  flag.on = true;
+});
 afterEach(() => {
   cleanup();
-  vi.unstubAllEnvs();
+  flag.on = false;
 });
 
 describe('CompareView snapshots (flag on)', () => {

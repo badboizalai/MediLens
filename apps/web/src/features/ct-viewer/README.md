@@ -14,3 +14,5 @@ Decision date 2026-12-04. Not added, because the gate this task depends on does 
 ### To unblock
 1. Add a bundle-size check (for example `@next/bundle-analyzer` or `size-limit` in CI, owner: cloud-devops) with a main first-load limit and a separate lazy-chunk limit.
 2. Then add Cornerstone3D behind a dynamic import inside `CtSliceViewer`, with a `SliceStack` adapter (S22-T211), and record main-bundle before/after and lazy-chunk numbers here.
+
+Measured bundle sizes and Cornerstone3D lazy-chunk experiment: `docs/qa/bundle-size-2026-12.md` (script: `make bundle-size`).

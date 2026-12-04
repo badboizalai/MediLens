@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://medilens.local/contracts/job-message.schema.json",
   "title": "Worker job message (queue: jobs)",
-  "description": "Ids only, never PHI. Producers: API outbox relay and worker runner (chaining). Consumer: worker runner (_parse). storageKey and mime are sent with document.validate only (BUG-05a).",
+  "description": "Ids only, never PHI. Producers: API outbox relay and worker runner (chaining). Consumer: worker runner (_parse). storageKey and mime are sent with document.validate only (BUG-05a); ct.intake also carries storageKey (R9-F1).",
   "type": "object",
   "additionalProperties": false,
   "required": ["type", "documentId"],
@@ -15,7 +15,8 @@
         "document.classify",
         "document.ocr",
         "document.extract",
-        "document.finalize"
+        "document.finalize",
+        "ct.intake"
       ]
     },
     "documentId": { "type": "string", "format": "uuid" },
@@ -32,6 +33,8 @@
       ]
     }
   },
-  "if": { "properties": { "type": { "not": { "const": "document.validate" } } } },
+  "if": {
+    "properties": { "type": { "not": { "enum": ["document.validate", "ct.intake"] } } }
+  },
   "then": { "not": { "anyOf": [{ "required": ["storageKey"] }, { "required": ["mime"] }] } }
 }

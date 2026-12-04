@@ -467,6 +467,7 @@
   "ctViewer": {
     "title": "Lát cắt CT (minh họa)",
     "disclaimer": "Chỉ để minh họa — không phải kết quả đọc ảnh y khoa.",
+    "ct_illustration_not_radiology_read": "Chỉ để minh họa — không phải kết quả đọc ảnh y khoa.",
     "loading": "Đang tải các lát cắt...",
     "error": "Không thể tải các lát cắt.",
     "empty": "Không có lát cắt nào để hiển thị.",

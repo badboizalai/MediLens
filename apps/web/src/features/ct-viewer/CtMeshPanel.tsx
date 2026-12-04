@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
+import { CompareView } from '../viewer/CompareView';
 import { keyAction, type CameraApi } from '../viewer/core3d/logic';
 import { KNOWN_REGIONS } from './regions';
 import { ctViewerEnabled } from './flag';
@@ -21,7 +22,12 @@ const noop = () => {};
 export function CtMeshPanel({ source }: { source?: CtMeshSource }) {
   if (!ctViewerEnabled() || !source) return null;
   // Keyed so unknown-part count and camera reset with each study.
-  return <Panel key={source.studyId} source={source} />;
+  return (
+    <>
+      <Panel key={source.studyId} source={source} />
+      <CompareView url={source.url} stub={source.stub} />
+    </>
+  );
 }
 
 function Panel({ source }: { source: CtMeshSource }) {

@@ -11,10 +11,10 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from pydicom import dcmread
-from pydicom.errors import InvalidDicomError
 
 from medilens_worker.imaging.deid import BurnedInOcr, DeidRejected, deidentify
 from medilens_worker.imaging.segment import CtDisabledError
+from medilens_worker.imaging.series import SeriesError, read_ct_series
 from medilens_worker.intake.ct_zip import extract_ct_zip
 from medilens_worker.ocr.service import PageStore
 from medilens_worker.pipeline.state import NonRetryable
@@ -44,12 +44,17 @@ def run_ct_intake(document_id: str, message: Mapping[str, object], store: PageSt
     source = io.BytesIO(store.read_upload(key))
     with tempfile.TemporaryDirectory() as tmp:
         paths = extract_ct_zip(source, Path(tmp))  # CtZipRejected: stable ct_* reason
+        if paths:
+            try:
+                read_ct_series(paths)
+            except SeriesError:
+                raise CtIntakeRejected("ct_invalid_series") from None
         try:
             slices = [deidentify(dcmread(p), salt, BURNED_IN_OCR) for p in paths]
-        except InvalidDicomError:
-            raise CtIntakeRejected("ct_not_dicom") from None
         except DeidRejected as e:
             raise CtIntakeRejected(f"deid_{e.reason.value.lower()}") from None
+        except Exception:  # truncated/garbled files: never echo parser messages
+            raise CtIntakeRejected("ct_not_dicom") from None
     if not slices:
         raise CtIntakeRejected("ct_empty_series")
     return len(slices)

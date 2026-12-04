@@ -72,3 +72,6 @@ Per authenticated subject: `UPLOAD_REQUESTS_PER_MINUTE` (10) and `UPLOAD_DAILY_Q
 - `POST /v1/me/consents/{type}/withdraw`: sets `consents.withdrawn_at`. Processing stops because every consent check only counts rows with `withdrawn_at IS NULL`; already-stored data stays until `DELETE /v1/me`.
 - `DELETE /v1/me` `{"confirmation": "DELETE MY ACCOUNT"}`: hard-deletes clinical rows per profile, S3 objects (quarantine/raw/pre/ocr/extractions prefixes), knowledge chunks, shares and identity rows in ONE transaction; audit actor ids are pseudonymised (legal retention). `verify_erased` runs before commit; leftovers roll everything back. Idempotent: a repeat returns the original receipt id. Wrong phrase: 400.
 - Owner-only (caller's own account): 401 unauthenticated, 404 unknown account. Modules plug in through `ProfileStore` adapters wired in `main.py:dsr_stores`. Inventory: `docs/data/dsr-store-inventory.md`.
+
+## Rate limiter backend (R10-07)
+- Set `RATE_LIMIT_BACKEND=redis` (plus `REDIS_URL`) when running more than one API instance so upload/SSE limits are shared; the default `memory` is per-process.

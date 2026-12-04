@@ -8,6 +8,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
+from redis import Redis
 from sqlalchemy.orm import Session, sessionmaker
 
 from medilens.core.config import get_settings
@@ -35,6 +36,7 @@ from medilens.modules.document.domain.ports import (
     ObjectStorage,
     PageImages,
 )
+from medilens.modules.document.infra.redis_limiter import RedisLimiter
 from medilens.modules.document.infra.s3_storage import (
     S3DsrStorage,
     S3PageImages,
@@ -119,6 +121,9 @@ def get_dsr_storage() -> DsrStorage:
 
 @lru_cache
 def get_limiter() -> UsageLimiter:
+    cfg = get_settings()
+    if cfg.rate_limit_backend == "redis":
+        return RedisLimiter(Redis.from_url(cfg.redis_url, socket_timeout=0.5))
     return InMemoryLimiter()
 
 

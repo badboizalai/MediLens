@@ -1,0 +1,12 @@
+{
+  "_note": "Every number is an ASSUMPTION for modelling, not a quoted price. Replace with the provider price page value (and set verify=false) before any decision.",
+  "api_in_usd_per_mtok":  {"value": 1.0,  "source": "placeholder; provider price page for the Tier S model, region/date at decision time", "date": "2026-12-04", "verify": true},
+  "api_out_usd_per_mtok": {"value": 5.0,  "source": "placeholder; same page as above", "date": "2026-12-04", "verify": true},
+  "tokens_in_per_doc":    {"value": 3000, "source": "placeholder; measure from clinical.extraction_runs (docs/mlops/cost-dashboard.md)", "date": "2026-12-04", "verify": true},
+  "tokens_out_per_doc":   {"value": 600,  "source": "placeholder; same as above", "date": "2026-12-04", "verify": true},
+  "gpu_usd_per_hour":     {"value": 1.0,  "source": "placeholder; EC2 GPU Spot/on-demand price in ap-southeast-1 (docs/mlops/gpu-serving.md says VERIFY)", "date": "2026-12-04", "verify": true},
+  "gpu_seconds_per_doc":  {"value": 6.0,  "source": "placeholder; benchmark of the self-hosted model on the target GPU", "date": "2026-12-04", "verify": true},
+  "utilisation":          {"value": 0.5,  "source": "assumption; share of billed GPU time doing useful work (boot, batching gaps)", "date": "2026-12-04", "verify": true},
+  "idle_hours_per_month": {"value": 100,  "source": "assumption; warm/idle GPU hours per month (0 = perfect scale-to-zero)", "date": "2026-12-04", "verify": true},
+  "ops_usd_per_month":    {"value": 200,  "source": "assumption; monitoring, patching, on-call time, storage, valued in USD", "date": "2026-12-04", "verify": true}
+}

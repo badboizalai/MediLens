@@ -57,8 +57,10 @@ def flatten(result: Any) -> list[dict[str, Any]]:
     return rows
 
 
-def ingest(session: Session, doc: dict[str, Any]) -> str:
-    """doc: a validated extraction-result object. Returns unknown | duplicate | ingested."""
+def ingest(
+    session: Session, doc: dict[str, Any], fields: list[dict[str, Any]] | None = None
+) -> str:
+    """doc: a validated extraction-result object; fields overrides flatten(). Returns unknown | duplicate | ingested."""
     return session.execute(
         text(
             "SELECT clinical.ingest_extraction(CAST(:doc AS uuid), CAST(:run AS uuid), :pv, :model, :prompt, "
@@ -74,7 +76,7 @@ def ingest(session: Session, doc: dict[str, Any]) -> str:
             "conf": doc["confidence"],
             "cost": doc["costUsd"],
             "raw": json.dumps(doc["result"]),
-            "fields": json.dumps(flatten(doc["result"])),
+            "fields": json.dumps(flatten(doc["result"]) if fields is None else fields),
         },
     ).scalar_one()
 
@@ -97,4 +99,5 @@ def ingest_ct_manifest(session: Session, document_id: UUID, manifest: dict[str, 
             "costUsd": None,
             "result": manifest,
         },
+        fields=[],  # the manifest is not extracted data: no reviewable field rows
     )

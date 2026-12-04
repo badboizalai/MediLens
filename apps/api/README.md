@@ -57,6 +57,12 @@ It also ingests `extraction.completed` (S6-T53d2): env `RESULTS_BUCKET` names th
 - Only confirmed data (rows in `clinical.*` exist only after a review is confirmed or the user reports a finding). Patient = `gender` + `birthDate` (year) only. Internal ids are mapped to UUIDs salted per export (exports are not linkable). Each Condition/Observation has `meta.tag` `https://medilens.app/fhir/CodeSystem/data-source` = `record` | `image_derived` | `patient_reported`. No ICD-10 (LIC-002), no SNOMED CT (not licensed): `bodySite` uses `https://medilens.app/fhir/CodeSystem/region-code`; a suspected finding is `verificationStatus = provisional`.
 - Structural schema subset: `docs/architecture/contracts/fhir-r4-export-bundle.schema.json` (golden example checked by `tools/check_contracts.py`; `tests/clinical/test_fhir_bundle.py` pins the builder to it). Not checked with the HL7 FHIR validator.
 
+## CT report findings on the personal mesh (S23-T224, BR-042/044)
+- `GET /v1/profiles/{profile_id}/ct-findings?report_id=&series_id=`, owner-only (401/404), **404 while `ct_enabled` is off**.
+- Reads confirmed CT report runs (`ct_report.v1`, `provenance: "report"`); user edits win. Returns `{disclaimer_key: "ct_illustration_not_radiology_read", findings: [{region_code, laterality, label, document_id, source: "image_derived", mesh_ref}], resected_regions}`.
+- Location comes only from the region_code the report names, never from voxels. `absent` is not returned; `resected` goes to `resected_regions` (hide the organ even if the mesh has it).
+- `mesh_ref = region_code` only when that region is in the confirmed mesh of `series_id` (pass the series of the same study as `report_id`, CS-066); otherwise `null` = template region. Mesh manifest: confirmed run on the series document with `raw_output = {mesh_regions: [...], provenance: "segmentation"}`; stub/template meshes never count (HZ-036).
+
 ## Upload rate limit and SSE cap (S6-F7, SEC-AP-08)
 
 Per authenticated subject: `UPLOAD_REQUESTS_PER_MINUTE` (10) and `UPLOAD_DAILY_QUOTA` (50) on `POST .../uploads`; `SSE_MAX_STREAMS_PER_USER` (3) concurrent `GET /v1/documents/{id}/events`. Over a limit: `429` problem+json with `Retry-After`; the SSE slot is freed when the stream ends or the client disconnects. State is in-process (`document/application/rate_limit.py`); behind N tasks the effective limit is N x, so move to Redis INCR+EXPIRE when scaled out.

@@ -6,10 +6,12 @@ from uuid import UUID
 from medilens.modules.clinical.domain.models import (
     EMERGENCY,
     ClinicalRepository,
+    CtFindingView,
     FindingView,
     ObservationView,
     ProfileNotFound,
     ReportResult,
+    link_ct_findings,
     merge_sources,
     norm,
     project,
@@ -68,3 +70,15 @@ class ClinicalService:
         nxt = rows[limit - 1].id if len(rows) > limit else None
         obs = self._repo.observations(profile_id, MAX_LIMIT) if cursor is None else []
         return merge_sources(rows[:limit]), obs, nxt
+
+    def ct_findings(
+        self, subject: str, profile_id: UUID, report_id: UUID | None, series_id: UUID | None
+    ) -> tuple[list[CtFindingView], list[str]]:
+        """S23-T224. Pass the report and the series of the same study (CS-066); without a series
+        every finding falls back to the template region."""
+        user = self._repo.resolve(subject)
+        if user is None or not self._repo.owns(user, profile_id):
+            raise ProfileNotFound
+        reports = self._repo.ct_reports(profile_id, report_id)
+        meshed = self._repo.mesh_regions(profile_id, series_id) if series_id else frozenset()
+        return link_ct_findings(reports, meshed)

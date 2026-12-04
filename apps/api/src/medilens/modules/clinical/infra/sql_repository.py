@@ -234,3 +234,38 @@ class SqlClinicalRepository:
             )
             for r in rows
         ]
+
+    def ct_reports(
+        self, profile_id: UUID, report_id: UUID | None
+    ) -> list[tuple[UUID, dict[str, Any], dict[str, str]]]:
+        runs = self._s.execute(
+            text(
+                "SELECT id, document_id FROM clinical.extraction_runs "
+                "WHERE profile_id = :p AND status = 'confirmed' AND deleted_at IS NULL "
+                "AND jsonb_typeof(raw_output -> 'findings') = 'array' "
+                "AND (CAST(:d AS uuid) IS NULL OR document_id = CAST(:d AS uuid)) ORDER BY id"
+            ),
+            {"p": profile_id, "d": report_id},
+        ).all()
+        out = []
+        for run_id, doc_id in runs:
+            loaded = self.load_run(run_id)
+            if loaded is not None:
+                out.append((doc_id, loaded[1], loaded[2]))
+        return out
+
+    def mesh_regions(self, profile_id: UUID, series_id: UUID) -> frozenset[str]:
+        # shortcut: the confirmed mesh run on the CT series document carries
+        # {"mesh_regions": [...], "provenance": "segmentation"}; move to a table when meshes get
+        # versions. Stub or template output never counts as the user's scan (HZ-036).
+        raw = self._s.execute(
+            text(
+                "SELECT raw_output FROM clinical.extraction_runs "
+                "WHERE profile_id = :p AND document_id = :d AND status = 'confirmed' "
+                "AND deleted_at IS NULL AND raw_output ->> 'provenance' = 'segmentation' "
+                "AND jsonb_typeof(raw_output -> 'mesh_regions') = 'array' "
+                "ORDER BY id DESC LIMIT 1"
+            ),
+            {"p": profile_id, "d": series_id},
+        ).scalar()
+        return frozenset(c for c in (raw or {}).get("mesh_regions", []) if isinstance(c, str))

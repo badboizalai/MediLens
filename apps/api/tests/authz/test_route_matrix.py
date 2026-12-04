@@ -73,6 +73,7 @@ ROUTES: dict[Route, str] = {
     ("GET", "/v1/profiles/{profile_id}/findings"): OWNER,
     ("POST", "/v1/profiles/{profile_id}/reported-findings"): OWNER,
     ("GET", "/v1/profiles/{profile_id}/export/fhir"): OWNER,
+    ("GET", "/v1/profiles/{profile_id}/ct-findings"): OWNER,
     ("POST", "/v1/profiles/{profile_id}/knowledge/search"): OWNER,
     ("GET", "/v1/profiles/{profile_id}/anatomy"): OWNER,
     ("PUT", "/v1/profiles/{profile_id}/anatomy"): OWNER,

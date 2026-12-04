@@ -376,23 +376,24 @@ Owner PRs #146, #192, #235, #243, #281 untouched. Removed old worktrees state-ru
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | R10-01 | Burned-in-text OCR for CT de-id, fail closed | imaging+security | opus | high | apps/worker imaging/burned_in.py, ct_intake.py OCR line, tests | — | merged | feat/R10-01-burned-in-ocr | #326 | 1 |
 | R10-02 | Persist CT intake outputs + manifest.json (worker never writes clinical tables) | imaging+backend | sonnet | medium (r2 sonnet low) | apps/worker jobs/ct_intake.py, storage, tests | — | merged | feat/R10-02-ct-persist-manifest | #328 | 2 |
-| R10-03 | Re-presign CT multipart part URLs (POST /v1/ct-uploads/{id}/parts:presign) | backend | sonnet | medium | apps/api document module, tests | — | ready-to-merge (CI; orchestrator merged main) | feat/R10-03-ct-part-represign | #331 | 1 |
+| R10-03 | Re-presign CT multipart part URLs (POST /v1/ct-uploads/{id}/parts:presign) | backend | sonnet | medium | apps/api document module, tests | — | merged | feat/R10-03-ct-part-represign | #331 | 1 |
 | R10-04 | Runtime CT viewer flag (GET /v1/flags → AppConfig ct_viewer_enabled) | frontend | sonnet | medium | apps/api shared/client_flags.py, apps/web ct-viewer, CompareView | — | merged | feat/R10-04-runtime-ct-flag | #329 | 1 |
 | R10-05 | i18n-check ICU plurals (ctMesh.unknown already existed; checker was wrong) | frontend+writer | sonnet | low | technical-writer i18n_check.py + test, SKILL.md 1.0.1 | — | merged | fix/R10-05-i18n-check-icu | #324 | 1 |
-| R10-06 | Regenerate authz-matrix with DB | qa | sonnet | medium | docs/qa/authz-matrix.md | R10-03, R10-04 | todo | | | |
+| R10-06 | Authz matrix measured with Testcontainers DB: 34/34 routes, 0 deviations | qa | sonnet | medium | docs/qa/authz-matrix.md, pentest-scope-v2 | R10-03, R10-04 | merged | test/R10-06-authz-matrix-db | #339 | 1 |
 | R10-07 | Shared Redis rate limiter (upload fail-open, SSE fail-closed) | backend | sonnet | medium (r2 sonnet low) | document rate_limit.py, infra/redis_limiter.py, get_limiter, config | — | merged | feat/R10-07-shared-rate-limiter | #325 | 2 |
 | R10-08 | Playwright + axe (chromium 33/35, axe 24/24 clean; suite mocks API) | qa+frontend | sonnet | medium | docs/qa/e2e-a11y-run-2026-12.md | — | merged | test/R10-08-e2e-axe-local | #334 | 1 |
-| R10-09 | k6 smoke/load vs local stack, report | qa/sre | sonnet | medium | docs/qa/load-run-2026-12.md, tests/load | stack slot | in-progress | test/R10-09-k6-local | | |
-| R10-10 | OWASP ZAP baseline vs local stack, triage, fix H/M | security | opus | high | docs/security/, fixes | stack slot | todo | | | |
+| R10-09 | k6 local: smoke p95 5 ms; read 200/s p95 162 ms but 166.7 rps < 190 (single host); NFR-04 not measured | qa/sre | sonnet | medium | docs/qa/load-run-2026-12.md, tests/load/seed.py | stack slot | merged | test/R10-09-k6-local | #340 | 1 |
+| R10-10 | OWASP ZAP baseline vs local stack, triage, fix H/M | security | opus | high | docs/security/, header fixes | stack slot | in-progress | test/R10-10-zap-baseline | | |
 | R10-11 | FHIR bundles through HL7 validator 7.0.9: 0 errors, no fix needed | clinical-informaticist | sonnet | medium | tools/fhir, docs/interop | — | merged | fix/R10-11-fhir-validator | #332 | 1 |
 | R10-12 | terraform fmt + validate on every module/env (all clean; `make tf-check`) | devops | sonnet | low | Makefile, infra/terraform/README.md | — | merged | chore/R10-12-terraform-validate | #327 | 1 |
-| R10-13 | Bundle-size script + report (worst route 162.9 KB gz; Cornerstone3D +869 KB gz lazy) | frontend | sonnet | medium | tools/web, tools/tests, docs/qa, Makefile | — | ready-to-merge (CI) | perf/R10-13-bundle-size | #337 | 1 |
+| R10-13 | Bundle-size script + report (worst route 162.9 KB gz; Cornerstone3D +869 KB gz lazy) | frontend | sonnet | medium | tools/web, tools/tests, docs/qa, Makefile | — | merged | perf/R10-13-bundle-size | #337 | 1 |
 | R10-14 | Dependency audit: minor/patch fixes; majors = owner decisions | security | sonnet | medium | lockfiles, package.json pins, docs/security report | — | merged | fix/R10-14-dependency-audit | #330 | 1 |
-| R10-02b | API ingests CT manifest via ct.mesh_ready (completed, no extraction_fields) | backend+imaging | sonnet | medium (r2 sonnet low) | contracts, api_events_consumer, ingest, worker emit | R10-02 | ready-to-merge (CI) | feat/R10-02b-ct-manifest-ingest | #335 | 2 |
+| R10-02b | API ingests CT manifest via ct.mesh_ready (completed, no extraction_fields) | backend+imaging | sonnet | medium (r2 sonnet low) | contracts, api_events_consumer, ingest, worker emit | R10-02 | merged | feat/R10-02b-ct-manifest-ingest | #335 | 2 |
 | R10-04b | Docs sweep: NEXT_PUBLIC_CT_VIEWER_ENABLED → runtime flag | technical-writer | haiku | low | docs/, safety/, regulatory/, prod appconfig.tf comment | R10-04 | merged | docs/R10-04b-ct-flag-docs | #333 | 1 |
-| R10-D01 | TC-E2E-01/03 stale copy (test drift, not product) | qa | sonnet | medium | tests/e2e | R10-08 | ready-to-merge (CI) | fix/R10-D01-e2e-upload-specs | #338 | 1 |
+| R10-D01 | TC-E2E-01/03 stale copy (test drift, not product); chromium 35/35 | qa | sonnet | medium | tests/e2e | R10-08 | merged | fix/R10-D01-e2e-upload-specs | #338 | 1 |
 | R10-D03 | Host lacks browser libs (firefox/webkit) | — | — | — | host | — | blocked: owner (`playwright install-deps` or CI runner) | | | |
-| R10-D04 | make up/down fail without .env; R10-D05 local ct_viewer_enabled setting | devops+backend | sonnet | low | Makefile, core/config.py, feature-flags.md | — | ready-to-merge (CI) | fix/R10-D04-local-dev-flags | #336 | 1 |
+| R10-D04 | make up/down fail without .env; R10-D05 local ct_viewer_enabled setting | devops+backend | sonnet | low | Makefile, core/config.py, feature-flags.md | — | merged | fix/R10-D04-local-dev-flags | #336 | 1 |
+| R10-D06 | Load seed granted only one of the two upload-gating consents (harness) | qa | sonnet | medium | tests/load/seed.py | R10-09 | merged (in #340) | test/R10-09-k6-local | #340 | 1 |
 | R10-15 | Risk register R44 + Run 10 risks + roadmap gap table | product | haiku | low | docs/project/risk-register.md, docs/plan/year-2-roadmap.md | end | todo | | | |
 
 ## Run 10 batches
@@ -401,6 +402,7 @@ Owner PRs #146, #192, #235, #243, #281 untouched. Removed old worktrees state-ru
 - **Batch 2** (05:40, 4–5 GB available): R10-08 (stack slot), R10-11, R10-13 (heavy); R10-02b stacked on #328; R10-04b (haiku low).
 - Merged #328, #330, #332–#334 (06:30). #335 r1 CHANGES REQUESTED (manifest flattened into reviewable extraction_fields) → r2 fields=[]. #331 had no CI because of a router.py import conflict with #325 → orchestrator merged main. #332: orchestrator pinned the validator jar to 7.0.9.
 - **Batch 3** (06:15): R10-09 (stack slot), R10-D01/D02, R10-D04/D05.
+- Merged #331, #335–#340 (07:00–08:00) on green python + web CI. **Batch 4**: R10-06 (sonnet medium), then R10-10 ZAP (opus high, stack slot).
 
 ## Run 10 decisions
 - R10-02: CT segmentation manifest is stored by the worker (`ct/{doc}/manifest.json`) and ingested by the API through an event (R10-02b), never written by the worker into clinical tables (ADR-0005/0006 pattern). The ingested run stays `completed`, not `confirmed`.

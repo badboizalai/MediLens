@@ -8,6 +8,7 @@ JSON Schema (draft 2020-12, `additionalProperties: false`) for the messages betw
 | `document-status-changed.schema.json` | `api-events`: `document.status_changed` | worker to API |
 | `extraction-completed.schema.json` | `api-events`: `extraction.completed` (ids only) | worker to API |
 | `extraction-result.schema.json` | S3 object `extractions/{documentId}/{runId}.json` (PHI) | worker writes, API reads |
+| `fhir-r4-export-bundle.schema.json` | FHIR R4 Bundle subset from `GET /v1/profiles/{profile_id}/export/fhir` (PHI, S25-T241); the valid example is the API's golden test output | API to the user |
 
 Rules: messages hold ids and enums only (no PHI, no free text). `reason` codes match `^[a-z0-9_:]+$`. The `result` field of the extraction result is validated against `ml/schemas/<unit>.v1.json` (not duplicated here). Examples in `examples/` are synthetic: `<schema>.valid*.json` must validate, `<schema>.invalid*.json` must be rejected.
 

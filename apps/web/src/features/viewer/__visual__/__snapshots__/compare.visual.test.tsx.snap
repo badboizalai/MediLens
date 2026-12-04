@@ -1,0 +1,147 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`CompareView snapshots (flag on) > en: personal 1`] = `
+"<section aria-label="Compare: template and your CT-based model" class="max-w-3xl">
+<h2 class="text-lg font-semibold">Compare: template and your CT-based model</h2>
+<p role="note" class="text-sm font-medium">Illustration, not a radiology read. It does not show sizes or changes.</p>
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">Placement of your model on the template is approximate.</p>
+<div role="radiogroup" aria-label="View" class="mt-2 flex gap-2">
+<button type="button" role="radio" aria-checked="false" class="min-h-target min-w-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)] ">Template</button>
+<button type="button" role="radio" aria-checked="true" class="min-h-target min-w-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)] font-semibold underline">Your scan</button>
+<button type="button" role="radio" aria-checked="false" class="min-h-target min-w-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)] ">Side by side</button>
+</div>
+<div class="mt-2 flex flex-col gap-2 sm:flex-row">
+<figure class="min-w-0 flex-1">
+<div role="img" aria-label="3D illustration built from your CT scan." class="h-80 w-full rounded-lg bg-[var(--ml-color-brand-surface)] ring-1 ring-[var(--ml-color-brand-border)]">
+<div data-testid="scene" data-kind="personal">
+</div>
+</div>
+<figcaption class="mt-1 text-sm font-medium">Your CT-based model</figcaption>
+</figure>
+</div>
+</section>"
+`;
+
+exports[`CompareView snapshots (flag on) > en: side-by-side 1`] = `
+"<section aria-label="Compare: template and your CT-based model" class="max-w-3xl">
+<h2 class="text-lg font-semibold">Compare: template and your CT-based model</h2>
+<p role="note" class="text-sm font-medium">Illustration, not a radiology read. It does not show sizes or changes.</p>
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">Placement of your model on the template is approximate.</p>
+<div role="radiogroup" aria-label="View" class="mt-2 flex gap-2">
+<button type="button" role="radio" aria-checked="false" class="min-h-target min-w-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)] ">Template</button>
+<button type="button" role="radio" aria-checked="false" class="min-h-target min-w-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)] ">Your scan</button>
+<button type="button" role="radio" aria-checked="true" class="min-h-target min-w-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)] font-semibold underline">Side by side</button>
+</div>
+<div class="mt-2 flex flex-col gap-2 sm:flex-row">
+<figure class="min-w-0 flex-1">
+<div role="img" aria-label="3D template body, generic illustration." class="h-80 w-full rounded-lg bg-[var(--ml-color-brand-surface)] ring-1 ring-[var(--ml-color-brand-border)]">
+<div data-testid="scene" data-kind="template">
+</div>
+</div>
+<figcaption class="mt-1 text-sm font-medium">Template body (generic, not you)</figcaption>
+</figure>
+<figure class="min-w-0 flex-1">
+<div role="img" aria-label="3D illustration built from your CT scan." class="h-80 w-full rounded-lg bg-[var(--ml-color-brand-surface)] ring-1 ring-[var(--ml-color-brand-border)]">
+<div data-testid="scene" data-kind="personal">
+</div>
+</div>
+<figcaption class="mt-1 text-sm font-medium">Your CT-based model</figcaption>
+</figure>
+</div>
+</section>"
+`;
+
+exports[`CompareView snapshots (flag on) > en: template 1`] = `
+"<section aria-label="Compare: template and your CT-based model" class="max-w-3xl">
+<h2 class="text-lg font-semibold">Compare: template and your CT-based model</h2>
+<p role="note" class="text-sm font-medium">Illustration, not a radiology read. It does not show sizes or changes.</p>
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">Placement of your model on the template is approximate.</p>
+<div role="radiogroup" aria-label="View" class="mt-2 flex gap-2">
+<button type="button" role="radio" aria-checked="true" class="min-h-target min-w-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)] font-semibold underline">Template</button>
+<button type="button" role="radio" aria-checked="false" class="min-h-target min-w-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)] ">Your scan</button>
+<button type="button" role="radio" aria-checked="false" class="min-h-target min-w-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)] ">Side by side</button>
+</div>
+<div class="mt-2 flex flex-col gap-2 sm:flex-row">
+<figure class="min-w-0 flex-1">
+<div role="img" aria-label="3D template body, generic illustration." class="h-80 w-full rounded-lg bg-[var(--ml-color-brand-surface)] ring-1 ring-[var(--ml-color-brand-border)]">
+<div data-testid="scene" data-kind="template">
+</div>
+</div>
+<figcaption class="mt-1 text-sm font-medium">Template body (generic, not you)</figcaption>
+</figure>
+</div>
+</section>"
+`;
+
+exports[`CompareView snapshots (flag on) > vi: personal 1`] = `
+"<section aria-label="So sánh: mô hình mẫu và mô hình từ ảnh CT của bạn" class="max-w-3xl">
+<h2 class="text-lg font-semibold">So sánh: mô hình mẫu và mô hình từ ảnh CT của bạn</h2>
+<p role="note" class="text-sm font-medium">Hình minh họa, không phải kết quả đọc phim của bác sĩ. Không thể hiện kích thước hay thay đổi.</p>
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">Vị trí mô hình của bạn trên mô hình mẫu chỉ mang tính tương đối.</p>
+<div role="radiogroup" aria-label="Chế độ xem" class="mt-2 flex gap-2">
+<button type="button" role="radio" aria-checked="false" class="min-h-target min-w-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)] ">Mô hình mẫu</button>
+<button type="button" role="radio" aria-checked="true" class="min-h-target min-w-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)] font-semibold underline">Ảnh chụp của bạn</button>
+<button type="button" role="radio" aria-checked="false" class="min-h-target min-w-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)] ">Cạnh nhau</button>
+</div>
+<div class="mt-2 flex flex-col gap-2 sm:flex-row">
+<figure class="min-w-0 flex-1">
+<div role="img" aria-label="Hình minh họa 3D dựng từ ảnh CT của bạn." class="h-80 w-full rounded-lg bg-[var(--ml-color-brand-surface)] ring-1 ring-[var(--ml-color-brand-border)]">
+<div data-testid="scene" data-kind="personal">
+</div>
+</div>
+<figcaption class="mt-1 text-sm font-medium">Mô hình dựng từ ảnh CT của bạn</figcaption>
+</figure>
+</div>
+</section>"
+`;
+
+exports[`CompareView snapshots (flag on) > vi: side-by-side 1`] = `
+"<section aria-label="So sánh: mô hình mẫu và mô hình từ ảnh CT của bạn" class="max-w-3xl">
+<h2 class="text-lg font-semibold">So sánh: mô hình mẫu và mô hình từ ảnh CT của bạn</h2>
+<p role="note" class="text-sm font-medium">Hình minh họa, không phải kết quả đọc phim của bác sĩ. Không thể hiện kích thước hay thay đổi.</p>
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">Vị trí mô hình của bạn trên mô hình mẫu chỉ mang tính tương đối.</p>
+<div role="radiogroup" aria-label="Chế độ xem" class="mt-2 flex gap-2">
+<button type="button" role="radio" aria-checked="false" class="min-h-target min-w-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)] ">Mô hình mẫu</button>
+<button type="button" role="radio" aria-checked="false" class="min-h-target min-w-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)] ">Ảnh chụp của bạn</button>
+<button type="button" role="radio" aria-checked="true" class="min-h-target min-w-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)] font-semibold underline">Cạnh nhau</button>
+</div>
+<div class="mt-2 flex flex-col gap-2 sm:flex-row">
+<figure class="min-w-0 flex-1">
+<div role="img" aria-label="Mô hình 3D cơ thể mẫu, hình minh họa chung." class="h-80 w-full rounded-lg bg-[var(--ml-color-brand-surface)] ring-1 ring-[var(--ml-color-brand-border)]">
+<div data-testid="scene" data-kind="template">
+</div>
+</div>
+<figcaption class="mt-1 text-sm font-medium">Cơ thể mẫu (chung, không phải của bạn)</figcaption>
+</figure>
+<figure class="min-w-0 flex-1">
+<div role="img" aria-label="Hình minh họa 3D dựng từ ảnh CT của bạn." class="h-80 w-full rounded-lg bg-[var(--ml-color-brand-surface)] ring-1 ring-[var(--ml-color-brand-border)]">
+<div data-testid="scene" data-kind="personal">
+</div>
+</div>
+<figcaption class="mt-1 text-sm font-medium">Mô hình dựng từ ảnh CT của bạn</figcaption>
+</figure>
+</div>
+</section>"
+`;
+
+exports[`CompareView snapshots (flag on) > vi: template 1`] = `
+"<section aria-label="So sánh: mô hình mẫu và mô hình từ ảnh CT của bạn" class="max-w-3xl">
+<h2 class="text-lg font-semibold">So sánh: mô hình mẫu và mô hình từ ảnh CT của bạn</h2>
+<p role="note" class="text-sm font-medium">Hình minh họa, không phải kết quả đọc phim của bác sĩ. Không thể hiện kích thước hay thay đổi.</p>
+<p class="text-xs text-[var(--ml-color-brand-textMuted)]">Vị trí mô hình của bạn trên mô hình mẫu chỉ mang tính tương đối.</p>
+<div role="radiogroup" aria-label="Chế độ xem" class="mt-2 flex gap-2">
+<button type="button" role="radio" aria-checked="true" class="min-h-target min-w-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)] font-semibold underline">Mô hình mẫu</button>
+<button type="button" role="radio" aria-checked="false" class="min-h-target min-w-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)] ">Ảnh chụp của bạn</button>
+<button type="button" role="radio" aria-checked="false" class="min-h-target min-w-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)] ">Cạnh nhau</button>
+</div>
+<div class="mt-2 flex flex-col gap-2 sm:flex-row">
+<figure class="min-w-0 flex-1">
+<div role="img" aria-label="Mô hình 3D cơ thể mẫu, hình minh họa chung." class="h-80 w-full rounded-lg bg-[var(--ml-color-brand-surface)] ring-1 ring-[var(--ml-color-brand-border)]">
+<div data-testid="scene" data-kind="template">
+</div>
+</div>
+<figcaption class="mt-1 text-sm font-medium">Cơ thể mẫu (chung, không phải của bạn)</figcaption>
+</figure>
+</div>
+</section>"
+`;

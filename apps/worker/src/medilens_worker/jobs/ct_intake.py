@@ -2,9 +2,9 @@
 
 Persists the de-identified slices (R10-02) to `ct/{document_id}/slices/NNNNN.dcm` in the processed
 bucket (never `quarantine/`; the original upload is untouched). If an injected segmenter yields real
-meshes, `ct/{document_id}/mesh.glb` is stored and the manifest sink gets
-{"mesh_regions", "provenance": "segmentation"}; stub, failed or absent segmentation writes no
-manifest (HZ-036). Outcome is `ct/{document_id}/status.json`. Retries overwrite the same keys.
+meshes, `ct/{document_id}/mesh.glb` and `manifest.json` ({"mesh_regions", "provenance":
+"segmentation", "model", "version"}) are stored; stub, failed or absent segmentation writes no
+manifest (HZ-036). The worker never writes the DB; the API ingests the manifest (follow-up). Outcome is `ct/{document_id}/status.json`. Retries overwrite the same keys.
 Failures carry stable reason codes only: no tag values, entry names or messages.
 """
 
@@ -13,7 +13,7 @@ import json
 import os
 import struct
 import tempfile
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from pathlib import Path
 
 from pydicom import dcmread
@@ -35,9 +35,6 @@ from medilens_worker.pipeline.state import NonRetryable
 BURNED_IN_OCR: BurnedInOcr | None = None
 
 
-ManifestSink = Callable[[str, dict], None]  # (document_id, manifest) -> idempotent write
-
-
 def _glb_regions(glb: bytes) -> list[str]:
     n = struct.unpack("<I", glb[12:16])[0]  # first chunk is JSON
     return sorted(node["name"] for node in json.loads(glb[20 : 20 + n])["nodes"])
@@ -48,10 +45,9 @@ def _segment(
     deid_dir: Path,
     spacing: tuple[float, float, float],
     segmenter: Segmenter | None,
-    sink: ManifestSink | None,
     store: PageStore,
 ) -> str:
-    """Returns a stable status; only real, mapped segmentation ever reaches the manifest sink."""
+    """Returns a stable status; only real, mapped segmentation ever writes the manifest."""
     if segmenter is None:
         return "segmentation_unavailable"
     try:
@@ -65,19 +61,15 @@ def _segment(
         return "segmentation_failed"
     if not regions:
         return "segmentation_failed"
-    if sink is None:
-        raise RuntimeError("ct_manifest_sink_missing")  # config error: retried, then DLQ
     store.save_ct(document_id, "mesh.glb", glb)
     # Not confirmed here: the user confirms the run in review before findings link to it (BR-044).
-    sink(
-        document_id,
-        {
-            "mesh_regions": regions,
-            "provenance": "segmentation",
-            "model": res.model,
-            "version": res.version,
-        },
-    )
+    manifest = {
+        "mesh_regions": regions,
+        "provenance": "segmentation",
+        "model": res.model,
+        "version": res.version,
+    }
+    store.save_ct(document_id, "manifest.json", json.dumps(manifest).encode())
     return "segmented"
 
 
@@ -92,7 +84,6 @@ def run_ct_intake(
     message: Mapping[str, object],
     store: PageStore,
     segmenter: Segmenter | None = None,
-    sink: ManifestSink | None = None,
 ) -> int:
     """Returns the number of slices that passed de-identification (and were stored)."""
     if os.environ.get("WORKER_CT_ENABLED", "false").lower() != "true":
@@ -133,7 +124,7 @@ def run_ct_intake(
             info.pixel_spacing[0],
             info.pixel_spacing[1],
         )
-        status = _segment(document_id, deid_dir, spacing, segmenter, sink, store)
+        status = _segment(document_id, deid_dir, spacing, segmenter, store)
     store.save_ct(
         document_id,
         "status.json",

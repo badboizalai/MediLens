@@ -136,7 +136,7 @@ def test_job_is_registered_and_does_not_chain():
     assert spec.src == DocStatus.UPLOADED and spec.chain is False
 
 
-# --- R10-02: persisted outputs and the mesh manifest (fake segmenter and sink) ---
+# --- R10-02: persisted outputs and the mesh manifest (fake segmenter) ---
 
 
 class FakeSegmenter:
@@ -157,9 +157,9 @@ class FakeSegmenter:
         return SegmentationResult(masks, "fake", "1", stub=self.stub)
 
 
-def run(store=None, segmenter=None, sink=None):
+def run(store=None, segmenter=None):
     store = store or store_with(make_zip({"a/1.dcm": slice_bytes(), "a/2.dcm": slice_bytes(1)}))
-    return ct_intake.run_ct_intake(DOC, {"storageKey": KEY}, store, segmenter, sink), store
+    return ct_intake.run_ct_intake(DOC, {"storageKey": KEY}, store, segmenter), store
 
 
 def status_of(store):
@@ -167,8 +167,7 @@ def status_of(store):
 
 
 def test_slices_persisted_deidentified_under_document_prefix_without_segmenter(on):
-    sunk = []
-    n, store = run(sink=lambda d, m: sunk.append(m))
+    n, store = run()
     assert n == 2
     assert sorted(store.ct) == [
         f"ct/{DOC}/slices/00000.dcm",
@@ -177,17 +176,19 @@ def test_slices_persisted_deidentified_under_document_prefix_without_segmenter(o
     ]
     assert all(NAME.encode() not in v for v in store.ct.values())
     assert status_of(store) == "segmentation_unavailable"
-    assert sunk == []
     assert KEY in store.uploads  # quarantine original untouched
 
 
 def test_real_segmentation_writes_validated_manifest_and_glb(on, tmp_path):
-    sunk = []
     seg = FakeSegmenter(tmp_path)
-    _, store = run(segmenter=seg, sink=lambda d, m: sunk.append((d, m)))
+    _, store = run(segmenter=seg)
     assert seg.dirs == [["00000.dcm", "00001.dcm"]]  # segmenter sees de-identified slices only
-    manifest = {"mesh_regions": ["liver"], "provenance": "segmentation"}
-    assert sunk == [(DOC, {**manifest, "model": "fake", "version": "1"})]
+    assert json.loads(store.ct[f"ct/{DOC}/manifest.json"]) == {
+        "mesh_regions": ["liver"],
+        "provenance": "segmentation",
+        "model": "fake",
+        "version": "1",
+    }
     assert f"ct/{DOC}/mesh.glb" in store.ct
     assert status_of(store) == "segmented"
 
@@ -196,22 +197,15 @@ def test_real_segmentation_writes_validated_manifest_and_glb(on, tmp_path):
 def test_stub_failed_or_unmapped_segmentation_never_writes_manifest(on, tmp_path, kind):
     labels = ("unknown_label",) if kind == "unmapped" else ("liver",)
     seg = FakeSegmenter(tmp_path, stub=kind == "stub", fail=kind == "fail", labels=labels)
-    sunk = []
-    n, store = run(segmenter=seg, sink=lambda d, m: sunk.append(m))
-    assert n == 2 and sunk == []
+    n, store = run(segmenter=seg)
+    assert n == 2 and f"ct/{DOC}/manifest.json" not in store.ct
     assert status_of(store) == "segmentation_failed"
     assert f"ct/{DOC}/mesh.glb" not in store.ct
     assert f"ct/{DOC}/slices/00000.dcm" in store.ct  # slices still persisted
 
 
 def test_retry_is_idempotent(on, tmp_path):
-    sunk = {}  # keyed by document: the Pg sink inserts one row per document
-    _, store = run(segmenter=FakeSegmenter(tmp_path), sink=sunk.__setitem__)
+    _, store = run(segmenter=FakeSegmenter(tmp_path))
     first = dict(store.ct)
-    run(store, FakeSegmenter(tmp_path), sunk.__setitem__)
-    assert store.ct == first and len(sunk) == 1
-
-
-def test_missing_sink_after_real_segmentation_is_a_config_error(on, tmp_path):
-    with pytest.raises(RuntimeError, match="ct_manifest_sink_missing"):
-        run(segmenter=FakeSegmenter(tmp_path))
+    run(store, FakeSegmenter(tmp_path))
+    assert store.ct == first and f"ct/{DOC}/manifest.json" in first

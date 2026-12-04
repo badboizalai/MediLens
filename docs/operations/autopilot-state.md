@@ -652,41 +652,41 @@ Memory at start: ~3.2 GB available → at most 1 heavy worker per batch until mo
 ## Run 9 backlog
 | ID | Task | Owner | Model | Effort | Paths | Depends | Status | Branch | PR | Rounds |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S21-T202 | #246 round 3: corrupt DICOM → SeriesError; un-skip 4 CT tests | imaging | opus | high | apps/worker imaging/, tests/ct/ | — | ready-to-merge | feat/S21-T202-dicom-spike | #246 | 3 |
-| R9-F1 | CT upload completion enqueues the extraction job | backend | sonnet | medium | apps/api document module, apps/worker jobs | — | in-progress | feat/R9-F1-ct-complete-enqueue | | |
+| S21-T202 | #246 round 3: corrupt DICOM → SeriesError; un-skip 4 CT tests | imaging | opus | high | apps/worker imaging/, tests/ct/ | — | merged | feat/S21-T202-dicom-spike | #246 | 3 |
+| R9-F1 | CT upload completion enqueues the extraction job | backend | sonnet | medium | apps/api document module, apps/worker jobs | — | merged | feat/R9-F1-ct-complete-enqueue | #298 | 2 |
 | R9-F2a | v1.5 + v2 flags in Terraform AppConfig (no apply) | devops | sonnet | medium | infra/terraform/modules/appconfig, infra/terraform/envs | — | merged | feat/R9-F2a-appconfig-flags | #282 | 1 |
 | R9-F2b | API reads AppConfig flags (cached, fail-safe defaults) | backend | sonnet | medium | apps/api core/config + flags module, tests | R9-F2a (names) | merged | feat/R9-F2b-appconfig-reader | #287 | 1 |
-| R9-F3 | Cornerstone3D in slice viewer if bundle budget allows | frontend | sonnet | medium | apps/web ct-viewer, package.json | — | in-progress | feat/R9-F3-cornerstone3d | | |
+| R9-F3 | Cornerstone3D in slice viewer if bundle budget allows | frontend | sonnet | medium | apps/web ct-viewer, package.json | — | merged (docs-only: no bundle gate) | feat/R9-F3-cornerstone3d | #293 | 1 |
 | S23-T221 | Landmark detection on synthetic volumes | imaging | sonnet | medium | apps/worker imaging/landmarks.py, tests | — | merged | feat/S23-T221-landmarks | #283 | 1 |
 | S23-T222 | Rigid/affine + TPS registration, error metric < 15 mm on synthetic reference set | imaging | sonnet | medium | apps/worker imaging/register.py, tests | T221 (landmark arrays) | merged | feat/S23-T222-registration | #286 | 1 |
-| S23-T223 | Template vs personal-anatomy compare mode, flag off | frontend | sonnet | medium | apps/web viewer/ct-viewer | — | in-progress | feat/S23-T223-compare-mode | | |
-| S23-T224 | Link radiology-report findings to personal mesh as image_derived | backend+clinical-safety | opus | high | apps/api clinical module, tests | — | in-progress | feat/S23-T224-findings-to-mesh | | |
+| S23-T223 | Template vs personal-anatomy compare mode, flag off | frontend | sonnet | medium | apps/web viewer/ct-viewer | — | ready-to-merge | feat/S23-T223-compare-mode | #296 | 1 |
+| S23-T224 | Link radiology-report findings to personal mesh as image_derived | backend+clinical-safety | opus | high | apps/api clinical module, tests | — | ready-to-merge | feat/S23-T224-findings-to-mesh | #302 | 1 |
 | S23-T225 | CT radiology-report extraction prompt + synthetic golden set | ai-ml | sonnet | medium | ml/prompts/, ml/eval/golden-ct/ | — | merged | feat/S23-T225-ct-report-extraction | #285 | 1 |
-| S23-T226 | CSO CT display-review kit | clinical-safety | opus | high | safety/reviews/ct-display-review-kit.md | — | ready-to-merge | docs/S23-T226-cso-ct-display-kit | #292 | 1 |
+| S23-T226 | CSO CT display-review kit | clinical-safety | opus | high | safety/reviews/ct-display-review-kit.md | — | merged | docs/S23-T226-cso-ct-display-kit | #292 | 1 |
 | S23-T227 | CT viewer usability kit | ux | sonnet | medium | docs/ux/ct-usability-kit.md | — | merged | docs/S23-T227-ct-usability-kit | #289 | 1 |
 | S23-T228 | Visual regression + registration tests | qa | sonnet | medium | tests/ct-registration/, apps/web e2e | T222, T223 | todo | | | |
-| S24-T231 | Distillation pipeline skeleton + synthetic dry run (stub model) | ai-ml | sonnet | medium | ml/distill/ | — | in-progress | feat/S24-T231-distill-skeleton | | |
-| S24-T232 | LLM serving + shadow-mode design (Bedrock CMI vs vLLM), Terraform enabled=false | mlops | sonnet | medium | docs/mlops/llm-serving.md, infra/terraform/modules/llm-serving | — | todo | | | |
+| S24-T231 | Distillation pipeline skeleton + synthetic dry run (stub model) | ai-ml | sonnet | medium | ml/distill/ | — | ready-to-merge | feat/S24-T231-distill-skeleton | #295 | 1 |
+| S24-T232 | LLM serving + shadow-mode design (Bedrock CMI vs vLLM), Terraform enabled=false | mlops | sonnet | medium | docs/mlops/llm-serving.md, infra/terraform/modules/llm-serving | — | ready-to-merge | feat/S24-T232-llm-serving-design | #301 | 1 |
 | S24-T233 | Self-host vs API break-even cost model | mlops | sonnet | medium | tools/finops/, docs/mlops/break-even.md | — | merged | feat/S24-T233-break-even-model | #284 | 1 |
-| S24-T234 | Quarterly model bake-off harness | ai-ml | sonnet | medium | ml/eval/bakeoff/ | — | in-progress | feat/S24-T234-bakeoff-harness | | |
-| S24-T235 | Weekly drift job | mlops | sonnet | medium | ml/drift/ | — | in-progress | feat/S24-T235-drift-job | | |
+| S24-T234 | Quarterly model bake-off harness | ai-ml | sonnet | medium | ml/eval/bakeoff/ | — | ready-to-merge | feat/S24-T234-bakeoff-harness | #297 | 1 |
+| S24-T235 | Weekly drift job | mlops | sonnet | medium | ml/drift/ | — | merged | feat/S24-T235-drift-job | #294 | 1 |
 | S24-T236 | Model supply-chain checks (source, hash, licence) | mlops+security | opus | high | tools/model_supply_chain.py, ml/registry/ | — | merged | feat/S24-T236-model-supply-chain | #288 | 1 |
 | S24-T237 | AI Impact Assessment draft | regulatory | opus | high | regulatory/ai-impact-assessment.md | — | merged | docs/S24-T237-ai-impact-assessment | #290 | 1 |
 | S24-T238 | Regression on main (v2 code) | qa | sonnet | medium | docs/qa/regression-S24.md | late | todo | | | |
-| S25-T241 | FHIR R4 export Bundle API + authz test + schema validation | backend+clinical-informaticist | opus | high | apps/api new export endpoint, tests | — | in-progress | feat/S25-T241-fhir-export | | |
+| S25-T241 | FHIR R4 export Bundle API + authz test + schema validation | backend+clinical-informaticist | opus | high | apps/api new export endpoint, tests | — | ready-to-merge | feat/S25-T241-fhir-export | #304 | 1 |
 | S25-T242 | Delta pentest scope CT/import (kit) | security | opus | high | docs/security/pentest-scope-v2.md | — | merged | docs/S25-T242-pentest-scope-v2 | #291 | 1 |
-| S25-T243 | CT clinical validation protocol, 20 cases (kit) | clinical-safety | opus | high | safety/validation/ct-validation-protocol.md | — | todo | | | |
-| S25-T244 | GPU pipeline load-test script | sre | sonnet | medium | tests/load/gpu-pipeline/ | — | todo | | | |
-| S25-T245 | DR drill 2 + game-day scripts (kit) | sre | sonnet | medium | docs/runbooks/dr-drill-2.md, tools/dr/ | — | todo | | | |
-| S25-T246 | v2 (CT) user docs VI/EN | technical-writer | haiku | low | docs/user-guide/ct*.md | — | todo | | | |
-| S25-T247 | Support KB v2 + CT support scripts | support | haiku | low | docs/support/ | — | todo | | | |
+| S25-T243 | CT clinical validation protocol, 20 cases (kit) | clinical-safety | opus | high | safety/validation/ct-validation-protocol.md | — | in-progress | docs/S25-T243-ct-validation-protocol | | |
+| S25-T244 | GPU pipeline load-test script | sre | sonnet | medium | tests/load/gpu-pipeline/ | — | merged | test/S25-T244-gpu-load-test | #299 | 1 |
+| S25-T245 | DR drill 2 + game-day scripts (kit) | sre | sonnet | medium | docs/runbooks/dr-drill-2.md, tools/dr/ | — | ready-to-merge | docs/S25-T245-dr-drill-2 | #300 | 1 |
+| S25-T246 | v2 (CT) user docs VI/EN | technical-writer | haiku | low | docs/user-guide/ct*.md | — | ready-to-merge | docs/S25-T246-ct-user-docs | #303 | 1 |
+| S25-T247 | Support KB v2 + CT support scripts | support | haiku | low | docs/support/ | — | ready-to-merge | docs/S25-T247-support-kb-v2 | #305 | 1 |
 | S25-T248 | v2 readiness review (NOT READY) | qc-release | opus | high | docs/qa/readiness-v2.md | late | todo | | | |
-| S26-T251 | v2 release plan (canary) | sre | sonnet | medium | docs/runbooks/canary-release-v2.md | — | todo | | | |
-| S26-T252 | Post-release watch runbook | sre | haiku | low | docs/runbooks/post-release-watch-v2.md | — | todo | | | |
-| S26-T253 | Lessons learned | product | sonnet | medium | docs/project/lessons-learned.md | — | todo | | | |
+| S26-T251 | v2 release plan (canary) | sre | sonnet | medium | docs/runbooks/canary-release-v2.md | — | in-progress | docs/S26-T251-v2-release-plan | | |
+| S26-T252 | Post-release watch runbook | sre | haiku | low | docs/runbooks/post-release-watch-v2.md | — | in-progress | docs/S26-T252-post-release-watch | | |
+| S26-T253 | Lessons learned | product | sonnet | medium | docs/project/lessons-learned.md | — | in-progress | docs/S26-T253-lessons-learned | | |
 | S26-T254 | Closure report baseline vs actuals (git/PR history) | product | opus | high | docs/project/closure-report.md | late | todo | | | |
-| S26-T255 | Decommission plan | regulatory+sre | opus | high | docs/operations/decommission-plan.md | — | todo | | | |
-| S26-T256 | Year-2 maintenance plan + roadmap draft | product+sre | sonnet | medium | docs/plan/year-2-*.md | — | todo | | | |
+| S26-T255 | Decommission plan | regulatory+sre | opus | high | docs/operations/decommission-plan.md | — | in-progress | docs/S26-T255-decommission-plan | | |
+| S26-T256 | Year-2 maintenance plan + roadmap draft | product+sre | sonnet | medium | docs/plan/year-2-*.md | — | in-progress | docs/S26-T256-year-2-plans | | |
 | S26-T258 | Portfolio case study (no fabricated metrics) | technical-writer | sonnet | medium | docs/project/case-study.md | late | todo | | | |
 | S26-T259 | G6 evidence pack (NOT READY) | qc-release | opus | high | docs/gates/G6.md | late | todo | | | |
 | PM-RPT9 | Sprint reports 23–26 | product | haiku | low | docs/project/reports/ | end | todo | | | |
@@ -699,3 +699,7 @@ Memory at start: ~3.2 GB available → at most 1 heavy worker per batch until mo
 - Housekeeping: removed 22 worktrees of merged Run 7–9 branches; workers killed for running full `make test` in the background (hung Testcontainers) — briefs now forbid full test runs.
 - **Batch 3** (~19:40, 4.6 GB free): S23-T224, S25-T241 (opus high); R9-F1, S24-T231, S24-T234, S24-T235 (sonnet medium); R9-F3, S23-T223 (sonnet medium, heavy web).
 - Follow-ups queued: R9-F4 add tools/tests, tools/finops, ml/eval/golden-ct to pytest testpaths (sonnet low); R9-F5 CT_PRESIGN_TTL_SECONDS 3600 vs SEC-DP-05 5 min (sonnet low, from #291).
+- Merged #246 (after resolving its 5 addressed review threads), #292, #293, #294, #298 (R9-F1 round 2 by sonnet low: series validation before de-id), #299.
+- **Batch 4** (~20:10): S24-T232, S25-T244, S25-T245 (sonnet medium), S25-T243 (opus high); R9-F1 r2 (sonnet low).
+- **Batch 5** (~20:30): S25-T246, S25-T247 (haiku low), S26-T255 (opus high), S26-T251, S26-T256, S26-T253 (sonnet medium), S26-T252 (haiku low). #295 CI never started → empty commit pushed.
+- New follow-ups: R9-F6 mount CompareView in CtMeshPanel (#296 left it unmounted); R9-F7 regenerate docs/qa/authz-matrix.md for the new CT-findings and FHIR-export routes + web i18n for `ct_illustration_not_radiology_read`.

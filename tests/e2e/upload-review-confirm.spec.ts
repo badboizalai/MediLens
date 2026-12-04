@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { DOC_ID, mockApi, OTHER_USERS_DOC, PNG } from './fixtures/api';
 import { signInAs } from './fixtures/session';
+import en from '../../apps/web/messages/en.json';
 
 // Copy comes from apps/web/messages/en.json (upload, progress, review).
 test.beforeEach(async ({ context, baseURL }) => {
@@ -14,11 +15,13 @@ test('TC-E2E-01 upload -> progress -> review -> confirm (blocked by low-confiden
   await page.locator('input[type=file]:not([capture])').setInputFiles({ name: 'record.png', mimeType: 'image/png', buffer: PNG });
   await expect(page.getByText('Page 1 · record.png')).toBeVisible();
   await page.getByRole('button', { name: 'Upload', exact: true }).click();
-  await expect(page.getByText('Your draft is ready. Please check each field.')).toBeVisible({ timeout: 20_000 });
+  // Upload lands on the progress screen, which polls until the document is ready.
+  await expect(page).toHaveURL(new RegExp(`/documents/${DOC_ID}/progress`));
+  await expect(page.getByText(en.progress.ready.title)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(en.progress.ready.body)).toBeVisible();
   expect(calls.puts).toBe(1);
 
-  await page.goto(`/en/documents/${DOC_ID}/progress`);
-  await page.getByRole('link', { name: 'Check your record' }).click();
+  await page.getByRole('link', { name: en.progress.ready.action }).click();
   await expect(page).toHaveURL(new RegExp(`/documents/${DOC_ID}/review`));
 
   // BR-012: low-confidence field blocks confirm in the UI, with a text (not colour-only) marker.
@@ -58,7 +61,7 @@ test('TC-E2E-03 rejected upload gives guidance (client type check and server rej
 
   await page.goto('/en/upload');
   await page.locator('input[type=file]:not([capture])').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
-  await expect(page.getByText("notes.txt: this format isn't supported. Please use JPG, PNG, HEIC or PDF.")).toBeVisible();
+  await expect(page.getByText(en.upload.badType.replace('{name}', 'notes.txt'))).toBeVisible();
   await expect(page.getByText('Tips for a clear photo')).toBeVisible();
 
   await page.goto(`/en/documents/${DOC_ID}/progress`);

@@ -15,6 +15,7 @@ from difflib import SequenceMatcher
 LIST_KEYS = {
     "teeth": "fdi",
     "diagnoses": "text",
+    "findings": "text",  # CT report findings (S23-T225)
     "observations": "name",
     "metastases": "site",
     "nodes": "station",

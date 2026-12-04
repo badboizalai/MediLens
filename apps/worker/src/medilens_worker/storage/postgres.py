@@ -1,7 +1,9 @@
 """Postgres-backed status + idempotency (schema `worker`, migration 0003)."""
 
+import json
 import os
 from collections.abc import Iterator, MutableMapping
+from uuid import NAMESPACE_URL, uuid5
 
 from sqlalchemy import Engine, create_engine, text
 
@@ -135,4 +137,34 @@ class PgIdempotencyStore:
         with self._e.begin() as c:
             c.execute(
                 text("DELETE FROM worker.idempotency_keys WHERE key = :k AND NOT done"), {"k": key}
+            )
+
+
+class PgMeshManifestSink:
+    """Writes the CT mesh manifest as a `completed` (not confirmed) clinical.extraction_runs row.
+
+    profile_id comes from the document row, never the message. The run id is derived from the
+    document id, so a retried job inserts nothing twice. The login role needs narrow grants like
+    the definer in api migration 0005 (follow-up; not part of this change).
+    """
+
+    def __init__(self, url: str) -> None:
+        self._e = create_engine(url, pool_pre_ping=True)
+
+    def __call__(self, document_id: str, manifest: dict) -> None:
+        with self._e.begin() as c:
+            c.execute(
+                text(
+                    "INSERT INTO clinical.extraction_runs (id, profile_id, document_id, "
+                    "pipeline_version, model, raw_output, status) "
+                    "SELECT :r, d.profile_id, d.id, 'ct-intake-1', :m, CAST(:o AS jsonb), 'completed' "
+                    "FROM clinical.documents d WHERE d.id = :d AND d.deleted_at IS NULL "
+                    "ON CONFLICT (id) DO NOTHING"
+                ),
+                {
+                    "r": str(uuid5(NAMESPACE_URL, f"ct-mesh-manifest/{document_id}")),
+                    "d": document_id,
+                    "m": manifest["model"],
+                    "o": json.dumps(manifest),
+                },
             )

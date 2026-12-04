@@ -84,3 +84,6 @@ class S3PageStore:
     def save_retake(self, document_id: str, page: int, reason: RetakeReason) -> None:
         body = json.dumps({"page": page, "reason": reason.value}).encode()
         self._put(f"retake/{document_id}.json", body)
+
+    def save_ct(self, document_id: str, name: str, data: bytes) -> None:
+        self._put(f"ct/{document_id}/{name}", data)  # processed bucket, never quarantine/

@@ -644,3 +644,97 @@ Owner actions (in order):
 6. Remove finished worktrees under .claude/worktrees (Run 8 agent-* worktrees remain).
 Session is long → /compact before the next run.
 RUN8: COMPLETE
+
+# Run 9 — Run 8 gaps + S23–S26 AI-doable work, end of year 1 (owner: "auto continue", 2026-12-04 17:40; same standing order as Runs 7–8)
+Started: 2026-12-04 ~18:00 +07. Base: main @ 1d2a2ec. Owner PRs #146, #192, #243, #235 untouched. CT features stay behind flags OFF by default; BR-042 (illustration only, no automated detection/measurement; "illustration, not a radiology read" label on every CT view).
+Memory at start: ~3.2 GB available → at most 1 heavy worker per batch until more frees up.
+
+## Run 9 backlog
+| ID | Task | Owner | Model | Effort | Paths | Depends | Status | Branch | PR | Rounds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S21-T202 | #246 round 3: corrupt DICOM → SeriesError; un-skip 4 CT tests | imaging | opus | high | apps/worker imaging/, tests/ct/ | — | merged | feat/S21-T202-dicom-spike | #246 | 3 |
+| R9-F1 | CT upload completion enqueues the extraction job | backend | sonnet | medium | apps/api document module, apps/worker jobs | — | merged | feat/R9-F1-ct-complete-enqueue | #298 | 2 |
+| R9-F2a | v1.5 + v2 flags in Terraform AppConfig (no apply) | devops | sonnet | medium | infra/terraform/modules/appconfig, infra/terraform/envs | — | merged | feat/R9-F2a-appconfig-flags | #282 | 1 |
+| R9-F2b | API reads AppConfig flags (cached, fail-safe defaults) | backend | sonnet | medium | apps/api core/config + flags module, tests | R9-F2a (names) | merged | feat/R9-F2b-appconfig-reader | #287 | 1 |
+| R9-F3 | Cornerstone3D in slice viewer if bundle budget allows | frontend | sonnet | medium | apps/web ct-viewer, package.json | — | merged (docs-only: no bundle gate) | feat/R9-F3-cornerstone3d | #293 | 1 |
+| S23-T221 | Landmark detection on synthetic volumes | imaging | sonnet | medium | apps/worker imaging/landmarks.py, tests | — | merged | feat/S23-T221-landmarks | #283 | 1 |
+| S23-T222 | Rigid/affine + TPS registration, error metric < 15 mm on synthetic reference set | imaging | sonnet | medium | apps/worker imaging/register.py, tests | T221 (landmark arrays) | merged | feat/S23-T222-registration | #286 | 1 |
+| S23-T223 | Template vs personal-anatomy compare mode, flag off | frontend | sonnet | medium | apps/web viewer/ct-viewer | — | merged | feat/S23-T223-compare-mode | #296 | 1 |
+| S23-T224 | Link radiology-report findings to personal mesh as image_derived | backend+clinical-safety | opus | high | apps/api clinical module, tests | — | merged | feat/S23-T224-findings-to-mesh | #302 | 1 |
+| S23-T225 | CT radiology-report extraction prompt + synthetic golden set | ai-ml | sonnet | medium | ml/prompts/, ml/eval/golden-ct/ | — | merged | feat/S23-T225-ct-report-extraction | #285 | 1 |
+| S23-T226 | CSO CT display-review kit | clinical-safety | opus | high | safety/reviews/ct-display-review-kit.md | — | merged | docs/S23-T226-cso-ct-display-kit | #292 | 1 |
+| S23-T227 | CT viewer usability kit | ux | sonnet | medium | docs/ux/ct-usability-kit.md | — | merged | docs/S23-T227-ct-usability-kit | #289 | 1 |
+| S23-T228 | Visual regression + registration tests | qa | sonnet | medium | tests/ct-registration/, apps/web e2e | T222, T223 | merged | test/S23-T228-ct-visual-registration | #316 | |
+| S24-T231 | Distillation pipeline skeleton + synthetic dry run (stub model) | ai-ml | sonnet | medium | ml/distill/ | — | merged | feat/S24-T231-distill-skeleton | #295 | 1 |
+| S24-T232 | LLM serving + shadow-mode design (Bedrock CMI vs vLLM), Terraform enabled=false | mlops | sonnet | medium | docs/mlops/llm-serving.md, infra/terraform/modules/llm-serving | — | merged | feat/S24-T232-llm-serving-design | #301 | 1 |
+| S24-T233 | Self-host vs API break-even cost model | mlops | sonnet | medium | tools/finops/, docs/mlops/break-even.md | — | merged | feat/S24-T233-break-even-model | #284 | 1 |
+| S24-T234 | Quarterly model bake-off harness | ai-ml | sonnet | medium | ml/eval/bakeoff/ | — | merged | feat/S24-T234-bakeoff-harness | #297 | 1 |
+| S24-T235 | Weekly drift job | mlops | sonnet | medium | ml/drift/ | — | merged | feat/S24-T235-drift-job | #294 | 1 |
+| S24-T236 | Model supply-chain checks (source, hash, licence) | mlops+security | opus | high | tools/model_supply_chain.py, ml/registry/ | — | merged | feat/S24-T236-model-supply-chain | #288 | 1 |
+| S24-T237 | AI Impact Assessment draft | regulatory | opus | high | regulatory/ai-impact-assessment.md | — | merged | docs/S24-T237-ai-impact-assessment | #290 | 1 |
+| S24-T238 | Regression on main (v2 code) | qa | sonnet | medium | docs/qa/regression-S24.md | late | merged | | #319 | |
+| S25-T241 | FHIR R4 export Bundle API + authz test + schema validation | backend+clinical-informaticist | opus | high | apps/api new export endpoint, tests | — | merged | feat/S25-T241-fhir-export | #304 | 1 |
+| S25-T242 | Delta pentest scope CT/import (kit) | security | opus | high | docs/security/pentest-scope-v2.md | — | merged | docs/S25-T242-pentest-scope-v2 | #291 | 1 |
+| S25-T243 | CT clinical validation protocol, 20 cases (kit) | clinical-safety | opus | high | safety/validation/ct-validation-protocol.md | — | merged | docs/S25-T243-ct-validation-protocol | #311 | 1 |
+| S25-T244 | GPU pipeline load-test script | sre | sonnet | medium | tests/load/gpu-pipeline/ | — | merged | test/S25-T244-gpu-load-test | #299 | 1 |
+| S25-T245 | DR drill 2 + game-day scripts (kit) | sre | sonnet | medium | docs/runbooks/dr-drill-2.md, tools/dr/ | — | merged | docs/S25-T245-dr-drill-2 | #300 | 1 |
+| S25-T246 | v2 (CT) user docs VI/EN | technical-writer | haiku | low | docs/user-guide/ct*.md | — | merged | docs/S25-T246-ct-user-docs | #303 | 1 |
+| S25-T247 | Support KB v2 + CT support scripts | support | haiku | low | docs/support/ | — | merged | docs/S25-T247-support-kb-v2 | #305 | 1 |
+| S25-T248 | v2 readiness review (NOT READY) | qc-release | opus | high | docs/qa/readiness-v2.md | late | merged | docs/S25-T248-readiness-v2 | #321 | 1 |
+| S26-T251 | v2 release plan (canary) | sre | sonnet | medium | docs/runbooks/canary-release-v2.md | — | merged | docs/S26-T251-v2-release-plan | #306 | 1 |
+| S26-T252 | Post-release watch runbook | sre | haiku | low | docs/runbooks/post-release-watch-v2.md | — | merged | docs/S26-T252-post-release-watch | #307 | 1 |
+| S26-T253 | Lessons learned | product | sonnet | medium | docs/project/lessons-learned.md | — | merged | docs/S26-T253-lessons-learned | #308 | 1 |
+| S26-T254 | Closure report baseline vs actuals (git/PR history) | product | opus | high | docs/project/closure-report.md | late | merged | | #320 | 2 |
+| S26-T255 | Decommission plan | regulatory+sre | opus | high | docs/operations/decommission-plan.md | — | merged | docs/S26-T255-decommission-plan | #310 | 1 |
+| S26-T256 | Year-2 maintenance plan + roadmap draft | product+sre | sonnet | medium | docs/plan/year-2-*.md | — | merged | docs/S26-T256-year-2-plans | #309 | 1 |
+| S26-T258 | Portfolio case study (no fabricated metrics) | technical-writer | sonnet | medium | docs/project/case-study.md | late | merged | | #318 | |
+| S26-T259 | G6 evidence pack (NOT READY) | qc-release | opus | high | docs/gates/G6.md | late | merged | docs/S26-T259-g6-pack | #322 | 1 |
+| R9-F4 | Collect Run 9 test suites in root pytest testpaths | qa | sonnet | low | pyproject.toml | — | merged | chore/R9-F4-pytest-testpaths | #313 | 1 |
+| R9-F5 | CT part-URL TTL (from #291) → false positive: documented SEC-DP-05 exception kept; pentest scope corrected | backend+security | sonnet | low | docs/security/pentest-scope-v2.md | — | merged | fix/R9-F5-ct-presign-ttl | #315 | 1 |
+| R9-F6 | Mount CompareView in CtMeshPanel | frontend | sonnet | low | apps/web ct-viewer/CtMeshPanel* | #296 | merged | feat/R9-F6-mount-compare-view | #314 | 1 |
+| R9-F7 | authz-matrix rows (not measured) + i18n disclaimer key | qa+writer | sonnet | low | docs/qa/authz-matrix.md, apps/web/messages | #302, #304 | merged | chore/R9-F7-authz-matrix-ct-i18n | #312 | 1 |
+| PM-RPT9 | Sprint reports 23–26 | product | haiku | low | docs/project/reports/ | end | merged | docs/PM-RPT9-sprint-23-26 | #317 | 2 |
+
+## Run 9 batches
+- **Batch 1** (~18:10, 3.2 GB free, all light): S21-T202 r3 (opus), R9-F2a (sonnet), S23-T221 (sonnet), S23-T226 (opus), S24-T237 (opus), S24-T233 (sonnet), S23-T225 (sonnet), S24-T236 (opus).
+- **Batch 2** (~18:40): R9-F2b, S23-T222, S23-T227 (sonnet), S25-T242 (opus). Merged #282–#287, #289 on green CI. #246 r3: orchestrator one-line fix (`from None`), READY.
+- Note: RAM dropped to < 1 GB available (laya MCP ~3 GB, VS Code terraform-ls ~1 GB) → no new workers until it recovers.
+- Merged #288, #290, #291 on green CI. Session restart (~19:30): new brief adds `effort` per Agent call (table column added; earlier rows backfilled with the brief's default per model). S23-T226 worker had pushed but not opened a PR → orchestrator opened #292, reviewed READY.
+- Housekeeping: removed 22 worktrees of merged Run 7–9 branches; workers killed for running full `make test` in the background (hung Testcontainers) — briefs now forbid full test runs.
+- **Batch 3** (~19:40, 4.6 GB free): S23-T224, S25-T241 (opus high); R9-F1, S24-T231, S24-T234, S24-T235 (sonnet medium); R9-F3, S23-T223 (sonnet medium, heavy web).
+- Follow-ups queued: R9-F4 add tools/tests, tools/finops, ml/eval/golden-ct to pytest testpaths (sonnet low); R9-F5 CT_PRESIGN_TTL_SECONDS 3600 vs SEC-DP-05 5 min (sonnet low, from #291).
+- Merged #246 (after resolving its 5 addressed review threads), #292, #293, #294, #298 (R9-F1 round 2 by sonnet low: series validation before de-id), #299.
+- **Batch 4** (~20:10): S24-T232, S25-T244, S25-T245 (sonnet medium), S25-T243 (opus high); R9-F1 r2 (sonnet low).
+- **Batch 5** (~20:30): S25-T246, S25-T247 (haiku low), S26-T255 (opus high), S26-T251, S26-T256, S26-T253 (sonnet medium), S26-T252 (haiku low). #295 CI never started → empty commit pushed.
+- New follow-ups: R9-F6 mount CompareView in CtMeshPanel (#296 left it unmounted); R9-F7 regenerate docs/qa/authz-matrix.md for the new CT-findings and FHIR-export routes + web i18n for `ct_illustration_not_radiology_read`.
+- Merged #295–#311 (all on green python + web CI). #304 needed a main merge (README/route-matrix conflict with #302, both sides kept).
+- Usage limit ~21:00 → reset 22:40. Dead workers resumed in their worktrees (R9-F4..F7 sonnet low); T243/T255 had already opened #311/#310.
+- **Batch 6** (~22:45, 4.5 GB free): R9-F4..F7 resumes (sonnet low); S23-T228 (sonnet medium, web heavy); PM-RPT9 (haiku low).
+
+## Run 9 decisions
+- Orchestrator one-line/corrective commits on worker PRs (precedent Run 8): #246 `from None`; #304 conflict merge; #312 hand-added authz rows marked "not measured" (no unmeasured results claimed); #315 reverted a 300 s CT part-URL TTL because SEC-DP-05 already documents a reviewed 1 h exception (S21-T206b) and no re-presign exists — the #291 finding was a false positive.
+- R9-F3: Cornerstone3D deferred — no bundle-size gate exists to judge it (#293).
+- Effort column backfilled with the brief's default per model for rows launched before the new rule.
+- Merged #312–#316, #318, #319 (S23-T228 round 2: held-out LOO TRE; S24-T238 regression 1332 passed / 9 skipped / 0 failed, web 248 passed).
+- **Batch 7** (~23:30): S24-T238 (sonnet medium, heavy), S26-T258 (sonnet medium), S23-T228 r2 (sonnet low), S25-T248 + S26-T254 (opus high).
+
+## Resume point (updated 2026-12-05 ~00:30)
+Done since last update: S25-T248 merged (#321, NOT READY). S26-T259 G6 pack committed (23e58e8, NOT READY) in worktree agent-a9970843c90b2799f, branch docs/S26-T259-g6-pack — worker still running checks; push/PR not yet done. Next: push + PR + review + merge G6; refresh #320/#317 with the final PR list (#246, #282–#321 + G6 PR); merge; handover; `RUN9: COMPLETE`.
+
+### Earlier resume point (2026-12-04 ~23:55)
+Remaining, in order: (1) S25-T248 readiness worker still running in worktree agent-a5d0f6f7e83fb3a3a (branch docs/S25-T248-readiness-v2) → review/merge its PR; (2) S26-T259 G6 evidence pack (opus high, NOT READY) after T248; (3) refresh #320 closure report and #317 sprint reports with final PR list (sonnet low / haiku low), review, merge; (4) handover + `RUN9: COMPLETE`.
+Owner actions so far: merge tracker PRs #146, #192, #243, #281; CSO+imaging decide HZ-034/CS-066 report↔series pairing before ct_enabled; deploy AppConfig agent sidecar + appconfig:GetLatestConfiguration + APPCONFIG_URL; wire tools/model_supply_chain.py and check_contracts.py into CI (.github/workflows); add a bundle-size gate before Cornerstone3D; NEXT_PUBLIC_CT_VIEWER_ENABLED is build-time (viewer stage needs redeploy); regenerate docs/qa/authz-matrix.md with the DB; all human gates (G0-R CT, G1-D r2, G2-CS CT, G3-P delta, G5, G6), CT validation, DR drill 2, usability sessions, AIIA/DPIA sign-off.
+- **Final batch** (00:30–01:15): S25-T248 (#321) and S26-T259 G6 (#322) — workers committed/pushed but ended before opening PRs, so the orchestrator opened them, refreshed stale #319/#321 references, reviewed and merged; #320 and #317 refreshed to the final PR list (sonnet low / haiku low) and merged. Finished worktrees removed (only S18-T177/T178 owner-PR worktrees and tracker worktrees remain).
+
+## Run 9 handover (2026-12-05 ~01:15 +07) — Run 8 gaps + S23–S26 AI-doable scope complete; end of the 52-week plan
+Merged this run (squash, each with an Opus B4 review + verdict, merged on green python + web CI under RULES A3): #246, #282–#322 (41 PRs). No PR closed unmerged; no RULES.md / .claude/settings / .github/workflows change. Main @ a16b78e.
+Delivered: #246 DICOM series reader (round 3); AppConfig v1.5/v2 flags in Terraform + API flag reader with fail-safe defaults; CT upload → ct.intake job (series validation → de-id, fail closed). S23: landmarks, rigid/affine/TPS registration (held-out TRE < 15 mm on synthetic), compare mode (mounted), CT report findings → personal mesh as image_derived (owner-only, flag-gated), CT report extraction prompt + synthetic golden set, CSO display-review kit, usability kit, registration + compare visual tests. S24: distillation skeleton (stub), LLM serving/shadow design (Terraform disabled), break-even model, bake-off harness, weekly drift job, model supply-chain checker, AI Impact Assessment draft, v2 regression (1341 collected / 1332 passed / 9 skipped / 0 failed; web 248 passed). S25: FHIR R4 export bundle (owner-only, audited, schema-checked), delta pentest scope, CT validation protocol (20 cases), GPU load-test simulator, DR drill 2 + game day, CT user guide VI/EN, support KB v2 + CT scripts, readiness v2 NOT READY (NO-GO). S26: canary plan, post-release watch, lessons learned, closure report (baseline vs actuals), decommission plan, year-2 maintenance + roadmap drafts, case study, G6 pack NOT READY, sprint reports 23–26. Follow-ups: R9-F4 testpaths, R9-F5 (false positive — documented SEC-DP-05 exception kept), R9-F6, R9-F7.
+Honest gaps: no human gate signed (G0-R CT, G1-D r2, G2-CS, G3-P, G4, G5, G5-H, G6; G1 has no pack); v1.0/v1.5/v2.0 not released; no real CT, GPU or TotalSegmentator run; registration only on synthetic landmarks; worker does not yet write the mesh manifest, so CT findings fall back to template regions; report↔series pairing not verifiable server-side (HZ-034/CS-066); burned-in-text OCR missing so CT de-id rejects every slice; CT data not persisted after intake; Cornerstone3D deferred (no bundle-size gate); NEXT_PUBLIC_CT_VIEWER_ENABLED is build-time; AppConfig sidecar/IAM not deployed; authz-matrix rows for the 2 new routes "not measured"; `make i18n-check` fails on ctMesh.unknown (pre-existing); FHIR not run through the HL7 validator; Playwright/axe/k6/ZAP not run; cost, tokens and hours not measured; bake-off/drift/distill have no real data; risk register R44 still lists #246 open.
+Owner actions (in order):
+1. Merge tracker PRs #146, #192, #243, #281 (needs-owner). #235 unchanged.
+2. Decisions: CSO + imaging on HZ-034/CS-066 before ct_enabled; REG sign RDR-002; accept ADR-0007; DPO on AIIA (A-11 provider inconsistency affects OTIA), DPIA/OTIA for CT; approve decommission plan and year-2 drafts.
+3. CI/infra (owner-only paths): wire tools/model_supply_chain.py and tools/check_contracts.py into .github/workflows; add a bundle-size gate; deploy AppConfig agent sidecar + appconfig:GetLatestConfiguration + APPCONFIG_URL; CT buckets/keys/queue in Terraform; GPU and llm-serving modules stay disabled.
+4. Engineering next (year 2): burned-in OCR for de-id, persist CT outputs + mesh manifest, re-presign for slow CT uploads, runtime viewer flag, fix i18n-check on ICU plurals, regenerate authz matrix with the DB, update risk register R44.
+5. Human activities: all gate sign-offs, delta pentest, CT clinical validation (20 cases), CSO display review, usability sessions, DR drill 2 + game day, canary + post-release watch, demo video.
+Session is long → /compact before any further run.
+RUN9: COMPLETE

@@ -1,9 +1,9 @@
 # Sprint 26 Report
 
-Sprint dates: plan weeks 51-52 (`docs/plan/project-plan.en.md`, sprint table row S26: "Release v2.0 + year-1 closure", gate G6) | PRs checked 2026-12-04 with `gh pr list --state merged --search "merged:>=2026-12-04"` and `gh pr view` (Run 9, AI-run sprint) | Owner: PO/PM | Status: Draft (5 of 8 tracker rows merged; v2.0 is not released; G6 evidence not ready)
+Sprint dates: plan weeks 51-52 (`docs/plan/project-plan.en.md`, sprint table row S26: "Release v2.0 + year-1 closure", gate G6) | PRs checked 2026-12-04 with `gh pr list --state merged --search "merged:>=2026-12-04"` and `gh pr view` (Run 9, AI-run sprint) | Owner: PO/PM | Status: Draft (6 of 8 tracker rows merged, final Run 9 list; T254 (#320) and T259 (#322) are open PRs, not merged; v2.0 is not released; G6 evidence NOT READY)
 
 ## Goal
-Plan the v2.0 release and the year-1 closure: canary release plan, post-release watch runbook, decommission plan, lessons learned, and the year-2 maintenance plan and roadmap draft. Met: partly. The planning and closure documents are merged. The release has not happened, and the closure report, portfolio case study and G6 evidence pack are not started.
+Plan the v2.0 release and the year-1 closure: canary release plan, post-release watch runbook, decommission plan, lessons learned, and the year-2 maintenance plan and roadmap draft. Met: partly. The planning documents and the portfolio case study (#318) are merged. The release has not happened. The closure report (#320) and the G6 evidence pack (#322) are open PRs and not merged.
 
 ## Delivered items (merged only)
 | Task | Item | PR | Status |
@@ -13,11 +13,11 @@ Plan the v2.0 release and the year-1 closure: canary release plan, post-release 
 | S26-T253 | Year-1 lessons learned | #308 | merged |
 | S26-T255 | Decommission plan | #310 | merged; not executed |
 | S26-T256 | Year-2 maintenance plan and roadmap draft | #309 | merged; draft |
+| S26-T258 | Year-1 portfolio case study (no fabricated metrics) | #318 | merged |
 
 ## Not delivered / carried over
-- S26-T254 closure report, baseline vs actuals from git and PR history: todo, not started. Planned as a late item.
-- S26-T258 portfolio case study (no fabricated metrics): todo, not started.
-- S26-T259 G6 evidence pack (NOT READY expected): todo, not started.
+- S26-T254 closure report, baseline vs actuals from git and PR history: open PR #320, not merged. Planned as a late item.
+- S26-T259 G6 evidence pack: open PR #322, not merged. Evidence is NOT READY.
 - v2.0 release itself: not done. No canary, no production deploy of CT features in this run.
 
 ## Human-only open items
@@ -42,10 +42,10 @@ Only measured values. "n/m" means not measured.
 
 | Metric | This sprint | Previous | Target |
 | --- | --- | --- | --- |
-| Committed vs done (say/do) | 5 of 8 tracker rows merged (T254, T258, T259 not started) | S25: 7 of 8 | n/a |
-| Merged PRs, sprint-tagged | 5 (#306, #307, #308, #309, #310) | S25: 7 | n/a |
+| Committed vs done (say/do) | 6 of 8 tracker rows merged (T254 #320 and T259 #322 open, not merged) | S25: 7 of 8 | n/a |
+| Merged PRs, sprint-tagged | 6 (#306, #307, #308, #309, #310, #318) | S25: 7 | n/a |
 | v2.0 released | No | n/a | Yes (per plan, S26) |
-| Closure report baseline vs actuals | n/m (T254 not started) | n/a | n/a |
+| Closure report baseline vs actuals | n/m (T254 open in #320, not merged) | n/a | n/a |
 | Cloud + LLM cost (USD) | n/a (no AWS apply, no LLM run) | n/a | n/a |
 
 ## Retro
@@ -56,5 +56,5 @@ Not held. AI-run sprint, no team retrospective. The year-1 retro is a human acti
 - Planning docs for year 2 are drafts until the product owner accepts them.
 
 ## Year 1 summary (from the tracker)
-- Run 9 merged 31 PRs on 2026-12-04 (#246, #282–#311), covering S23–S26 tasks and the R9 carry-over items.
+- Run 9 merged 39 PRs on 2026-12-04 (#246, #282–#316, #318, #319, #321), covering S23–S26 tasks and the R9 carry-over items. Open at the time of writing: #320, #322, and this report PR #317.
 - The gap between "merged" and "run" is the main open item: kits for validation, pentest, DR drill, GPU load test and canary are merged but not executed.

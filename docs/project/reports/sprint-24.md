@@ -1,9 +1,9 @@
 # Sprint 24 Report
 
-Sprint dates: plan weeks 47-48 (`docs/plan/project-plan.en.md`, sprint table row S24: "Distillation + model cost optimisation") | PRs checked 2026-12-04 with `gh pr list --state merged --search "merged:>=2026-12-04"` and `gh pr view` (Run 9, AI-run sprint) | Owner: PO/PM | Status: Draft (7 of 8 tracker rows merged; S24-T238 not started; no model served, no LLM traffic)
+Sprint dates: plan weeks 47-48 (`docs/plan/project-plan.en.md`, sprint table row S24: "Distillation + model cost optimisation") | PRs checked 2026-12-04 with `gh pr list --state merged --search "merged:>=2026-12-04"` and `gh pr view` (Run 9, AI-run sprint) | Owner: PO/PM | Status: Draft (8 of 8 tracker rows merged, final Run 9 list; no model served, no LLM traffic)
 
 ## Goal
-Prepare distillation and model cost optimisation: distillation skeleton with a synthetic dry run, LLM serving and shadow-mode design, self-host vs API break-even model, bake-off harness, weekly drift job, model supply-chain checks, and the AI Impact Assessment draft. Met: yes for the design and tooling scope. All seven planned deliverables are merged. No model was trained, served or compared on real data.
+Prepare distillation and model cost optimisation: distillation skeleton with a synthetic dry run, LLM serving and shadow-mode design, self-host vs API break-even model, bake-off harness, weekly drift job, model supply-chain checks, and the AI Impact Assessment draft. Met: yes for the design and tooling scope. All seven planned deliverables and the v2 regression on main (S24-T238, #319) are merged. No model was trained, served or compared on real data.
 
 ## Delivered items (merged only)
 | Task | Item | PR | Status |
@@ -15,9 +15,9 @@ Prepare distillation and model cost optimisation: distillation skeleton with a s
 | S24-T235 | Weekly AI drift job | #294 | merged; no production traffic to drift-check |
 | S24-T236 | Model supply-chain checks (source, hash, licence) | #288 | merged |
 | S24-T237 | AI Impact Assessment draft | #290 | merged; draft, not approved |
+| S24-T238 | v2 regression on main | #319 | merged |
 
 ## Not delivered / carried over
-- S24-T238 regression on main (v2 code), `docs/qa/regression-S24.md`: todo, not started. Planned as a late item.
 - Bake-off run and break-even numbers on real traffic: not done, no real traffic exists yet.
 
 ## Human-only open items
@@ -40,8 +40,8 @@ Only measured values. "n/m" means not measured.
 
 | Metric | This sprint | Previous | Target |
 | --- | --- | --- | --- |
-| Committed vs done (say/do) | 7 of 8 tracker rows merged (T238 not started) | S23: 7 of 8 | n/a |
-| Merged PRs, sprint-tagged | 7 (#284, #288, #290, #294, #295, #297, #301) | S23: 7 | n/a |
+| Committed vs done (say/do) | 8 of 8 tracker rows merged | S23: 7 of 8 | n/a |
+| Merged PRs, sprint-tagged | 8 (#284, #288, #290, #294, #295, #297, #301, #319) | S23: 7 | n/a |
 | Self-host vs API break-even | n/m (model built; no measured inputs) | n/a | n/a |
 | Bake-off result | n/m (harness not run) | n/a | n/a |
 | Cloud + LLM cost (USD) | n/a (no AWS apply, no LLM run) | n/a | n/a |

@@ -664,7 +664,7 @@ Memory at start: ~3.2 GB available → at most 1 heavy worker per batch until mo
 | S23-T225 | CT radiology-report extraction prompt + synthetic golden set | ai-ml | sonnet | medium | ml/prompts/, ml/eval/golden-ct/ | — | merged | feat/S23-T225-ct-report-extraction | #285 | 1 |
 | S23-T226 | CSO CT display-review kit | clinical-safety | opus | high | safety/reviews/ct-display-review-kit.md | — | merged | docs/S23-T226-cso-ct-display-kit | #292 | 1 |
 | S23-T227 | CT viewer usability kit | ux | sonnet | medium | docs/ux/ct-usability-kit.md | — | merged | docs/S23-T227-ct-usability-kit | #289 | 1 |
-| S23-T228 | Visual regression + registration tests | qa | sonnet | medium | tests/ct-registration/, apps/web e2e | T222, T223 | in-progress | test/S23-T228-ct-visual-registration | | |
+| S23-T228 | Visual regression + registration tests | qa | sonnet | medium | tests/ct-registration/, apps/web e2e | T222, T223 | merged | test/S23-T228-ct-visual-registration | #316 | |
 | S24-T231 | Distillation pipeline skeleton + synthetic dry run (stub model) | ai-ml | sonnet | medium | ml/distill/ | — | merged | feat/S24-T231-distill-skeleton | #295 | 1 |
 | S24-T232 | LLM serving + shadow-mode design (Bedrock CMI vs vLLM), Terraform enabled=false | mlops | sonnet | medium | docs/mlops/llm-serving.md, infra/terraform/modules/llm-serving | — | merged | feat/S24-T232-llm-serving-design | #301 | 1 |
 | S24-T233 | Self-host vs API break-even cost model | mlops | sonnet | medium | tools/finops/, docs/mlops/break-even.md | — | merged | feat/S24-T233-break-even-model | #284 | 1 |
@@ -672,7 +672,7 @@ Memory at start: ~3.2 GB available → at most 1 heavy worker per batch until mo
 | S24-T235 | Weekly drift job | mlops | sonnet | medium | ml/drift/ | — | merged | feat/S24-T235-drift-job | #294 | 1 |
 | S24-T236 | Model supply-chain checks (source, hash, licence) | mlops+security | opus | high | tools/model_supply_chain.py, ml/registry/ | — | merged | feat/S24-T236-model-supply-chain | #288 | 1 |
 | S24-T237 | AI Impact Assessment draft | regulatory | opus | high | regulatory/ai-impact-assessment.md | — | merged | docs/S24-T237-ai-impact-assessment | #290 | 1 |
-| S24-T238 | Regression on main (v2 code) | qa | sonnet | medium | docs/qa/regression-S24.md | late | todo | | | |
+| S24-T238 | Regression on main (v2 code) | qa | sonnet | medium | docs/qa/regression-S24.md | late | merged | | #319 | |
 | S25-T241 | FHIR R4 export Bundle API + authz test + schema validation | backend+clinical-informaticist | opus | high | apps/api new export endpoint, tests | — | merged | feat/S25-T241-fhir-export | #304 | 1 |
 | S25-T242 | Delta pentest scope CT/import (kit) | security | opus | high | docs/security/pentest-scope-v2.md | — | merged | docs/S25-T242-pentest-scope-v2 | #291 | 1 |
 | S25-T243 | CT clinical validation protocol, 20 cases (kit) | clinical-safety | opus | high | safety/validation/ct-validation-protocol.md | — | merged | docs/S25-T243-ct-validation-protocol | #311 | 1 |
@@ -680,20 +680,20 @@ Memory at start: ~3.2 GB available → at most 1 heavy worker per batch until mo
 | S25-T245 | DR drill 2 + game-day scripts (kit) | sre | sonnet | medium | docs/runbooks/dr-drill-2.md, tools/dr/ | — | merged | docs/S25-T245-dr-drill-2 | #300 | 1 |
 | S25-T246 | v2 (CT) user docs VI/EN | technical-writer | haiku | low | docs/user-guide/ct*.md | — | merged | docs/S25-T246-ct-user-docs | #303 | 1 |
 | S25-T247 | Support KB v2 + CT support scripts | support | haiku | low | docs/support/ | — | merged | docs/S25-T247-support-kb-v2 | #305 | 1 |
-| S25-T248 | v2 readiness review (NOT READY) | qc-release | opus | high | docs/qa/readiness-v2.md | late | todo | | | |
+| S25-T248 | v2 readiness review (NOT READY) | qc-release | opus | high | docs/qa/readiness-v2.md | late | in-progress | | | |
 | S26-T251 | v2 release plan (canary) | sre | sonnet | medium | docs/runbooks/canary-release-v2.md | — | merged | docs/S26-T251-v2-release-plan | #306 | 1 |
 | S26-T252 | Post-release watch runbook | sre | haiku | low | docs/runbooks/post-release-watch-v2.md | — | merged | docs/S26-T252-post-release-watch | #307 | 1 |
 | S26-T253 | Lessons learned | product | sonnet | medium | docs/project/lessons-learned.md | — | merged | docs/S26-T253-lessons-learned | #308 | 1 |
-| S26-T254 | Closure report baseline vs actuals (git/PR history) | product | opus | high | docs/project/closure-report.md | late | todo | | | |
+| S26-T254 | Closure report baseline vs actuals (git/PR history) | product | opus | high | docs/project/closure-report.md | late | ready (hold for data refresh) | | #320 | |
 | S26-T255 | Decommission plan | regulatory+sre | opus | high | docs/operations/decommission-plan.md | — | merged | docs/S26-T255-decommission-plan | #310 | 1 |
 | S26-T256 | Year-2 maintenance plan + roadmap draft | product+sre | sonnet | medium | docs/plan/year-2-*.md | — | merged | docs/S26-T256-year-2-plans | #309 | 1 |
-| S26-T258 | Portfolio case study (no fabricated metrics) | technical-writer | sonnet | medium | docs/project/case-study.md | late | todo | | | |
+| S26-T258 | Portfolio case study (no fabricated metrics) | technical-writer | sonnet | medium | docs/project/case-study.md | late | merged | | #318 | |
 | S26-T259 | G6 evidence pack (NOT READY) | qc-release | opus | high | docs/gates/G6.md | late | todo | | | |
-| R9-F4 | Collect Run 9 test suites in root pytest testpaths | qa | sonnet | low | pyproject.toml | — | ready-to-merge | chore/R9-F4-pytest-testpaths | #313 | 1 |
-| R9-F5 | CT part-URL TTL (from #291) → false positive: documented SEC-DP-05 exception kept; pentest scope corrected | backend+security | sonnet | low | docs/security/pentest-scope-v2.md | — | ready-to-merge | fix/R9-F5-ct-presign-ttl | #315 | 1 |
-| R9-F6 | Mount CompareView in CtMeshPanel | frontend | sonnet | low | apps/web ct-viewer/CtMeshPanel* | #296 | ready-to-merge | feat/R9-F6-mount-compare-view | #314 | 1 |
-| R9-F7 | authz-matrix rows (not measured) + i18n disclaimer key | qa+writer | sonnet | low | docs/qa/authz-matrix.md, apps/web/messages | #302, #304 | ready-to-merge | chore/R9-F7-authz-matrix-ct-i18n | #312 | 1 |
-| PM-RPT9 | Sprint reports 23–26 | product | haiku | low | docs/project/reports/ | end | in-progress | docs/PM-RPT9-sprint-23-26 | | |
+| R9-F4 | Collect Run 9 test suites in root pytest testpaths | qa | sonnet | low | pyproject.toml | — | merged | chore/R9-F4-pytest-testpaths | #313 | 1 |
+| R9-F5 | CT part-URL TTL (from #291) → false positive: documented SEC-DP-05 exception kept; pentest scope corrected | backend+security | sonnet | low | docs/security/pentest-scope-v2.md | — | merged | fix/R9-F5-ct-presign-ttl | #315 | 1 |
+| R9-F6 | Mount CompareView in CtMeshPanel | frontend | sonnet | low | apps/web ct-viewer/CtMeshPanel* | #296 | merged | feat/R9-F6-mount-compare-view | #314 | 1 |
+| R9-F7 | authz-matrix rows (not measured) + i18n disclaimer key | qa+writer | sonnet | low | docs/qa/authz-matrix.md, apps/web/messages | #302, #304 | merged | chore/R9-F7-authz-matrix-ct-i18n | #312 | 1 |
+| PM-RPT9 | Sprint reports 23–26 | product | haiku | low | docs/project/reports/ | end | ready (hold for data refresh) | docs/PM-RPT9-sprint-23-26 | #317 | |
 
 ## Run 9 batches
 - **Batch 1** (~18:10, 3.2 GB free, all light): S21-T202 r3 (opus), R9-F2a (sonnet), S23-T221 (sonnet), S23-T226 (opus), S24-T237 (opus), S24-T233 (sonnet), S23-T225 (sonnet), S24-T236 (opus).
@@ -715,3 +715,9 @@ Memory at start: ~3.2 GB available → at most 1 heavy worker per batch until mo
 - Orchestrator one-line/corrective commits on worker PRs (precedent Run 8): #246 `from None`; #304 conflict merge; #312 hand-added authz rows marked "not measured" (no unmeasured results claimed); #315 reverted a 300 s CT part-URL TTL because SEC-DP-05 already documents a reviewed 1 h exception (S21-T206b) and no re-presign exists — the #291 finding was a false positive.
 - R9-F3: Cornerstone3D deferred — no bundle-size gate exists to judge it (#293).
 - Effort column backfilled with the brief's default per model for rows launched before the new rule.
+- Merged #312–#316, #318, #319 (S23-T228 round 2: held-out LOO TRE; S24-T238 regression 1332 passed / 9 skipped / 0 failed, web 248 passed).
+- **Batch 7** (~23:30): S24-T238 (sonnet medium, heavy), S26-T258 (sonnet medium), S23-T228 r2 (sonnet low), S25-T248 + S26-T254 (opus high).
+
+## Resume point (2026-12-04 ~23:55, orchestrator handed back mid-run)
+Remaining, in order: (1) S25-T248 readiness worker still running in worktree agent-a5d0f6f7e83fb3a3a (branch docs/S25-T248-readiness-v2) → review/merge its PR; (2) S26-T259 G6 evidence pack (opus high, NOT READY) after T248; (3) refresh #320 closure report and #317 sprint reports with final PR list (sonnet low / haiku low), review, merge; (4) handover + `RUN9: COMPLETE`.
+Owner actions so far: merge tracker PRs #146, #192, #243, #281; CSO+imaging decide HZ-034/CS-066 report↔series pairing before ct_enabled; deploy AppConfig agent sidecar + appconfig:GetLatestConfiguration + APPCONFIG_URL; wire tools/model_supply_chain.py and check_contracts.py into CI (.github/workflows); add a bundle-size gate before Cornerstone3D; NEXT_PUBLIC_CT_VIEWER_ENABLED is build-time (viewer stage needs redeploy); regenerate docs/qa/authz-matrix.md with the DB; all human gates (G0-R CT, G1-D r2, G2-CS CT, G3-P delta, G5, G6), CT validation, DR drill 2, usability sessions, AIIA/DPIA sign-off.

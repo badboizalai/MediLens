@@ -391,6 +391,7 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 
 ## Run 11 batches
 - B1 (12:20, free 8 GB avail): R11-01a sonnet/medium, R11-01c sonnet/medium, R11-02 opus/high, R11-04 sonnet/medium (heavy, docker; no stack), R11-08 sonnet/medium, R11-09 sonnet/low. Stack owner order later: R11-05 then R11-06.
+- 12:40 parent session crashed; all workers died. Resumed 12:50: R11-04 R2 and R11-01b R2 restarted (sonnet/low) in their existing worktrees; R11-01c (heavy, partial uncommitted work kept in its worktree) waits for > 3 GB free (1.9 GB at resume; two laya MCP servers hold ~3.4 GB each, both owned by live sessions, not killed).
 ## Run 11 decisions
 - R11-01b: zod 4.6.7 accepted despite +11.4 KB first-load (worst route 174.3 KB, budget 180); ADR-0008 revisit trigger (>172 KB) fired, logged; zod/mini is the lever if headroom is needed. Decided by AI under owner full authority, owner may revert.
 - R11-08: checkov skips inline per resource with reasons; ALB deletion protection default true. Decided by AI under owner full authority, owner may revert.

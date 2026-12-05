@@ -39,7 +39,7 @@ test boilerplate (imports and mock setup in `UploadScreen`, `privacy`, `SharingS
 ## Unused dependencies
 
 - Removed (re-grepped, no import in `apps/worker`): `dramatiq[redis]`, `pydantic` from `apps/worker/pyproject.toml`; `uv.lock` regenerated.
-- `zustand` (web): no import anywhere. Removal deferred to after R11-03 (another open PR owns the JS lockfile).
+- `zustand` (web): no import anywhere. **Removed in R11-09b.**
 - web devDeps `@types/node`, `@types/three`, `@vitest/coverage-v8`, `eslint-config-next`: tooling, keep.
 - `uvicorn` in api/ai-gateway/phi-service: runtime server, keep. `pyyaml` is used (imported as `yaml`).
 - `ml/eval/ocr_bakeoff/pyproject.toml`: lazy heavy deps, out of scope.

@@ -6,7 +6,7 @@ word-count scripts over all tracked files (py/ts/tsx/md/yml/toml/json/sh/Makefil
 (a) top-level def/class/export names, (b) module/file basenames, (c) the same as (a) but
 counting only non-test files, (d) declared dependencies. No vulture/knip installed.
 
-## Deleted
+## Deleted (code)
 
 None. Every candidate either has a reference (route decorator, test, doc, import) or is a
 documented planned stub. Rule applied: "when in doubt, keep it and list it".
@@ -25,15 +25,21 @@ documented planned stub. Rule applied: "when in doubt, keep it and list it".
 
 No whole module/file under `apps/*/src`, `packages/*/src` or `tools/` is unreferenced.
 
-## Unused dependencies (not edited: other workers own manifests)
+## Round 2: tool evidence
 
-Candidates only; verify before removing.
-- `apps/web/package.json`: `zustand` (no import anywhere; named in stack docs, maybe planned), devDeps `@types/node`, `@types/three`, `@vitest/coverage-v8`, `eslint-config-next` (tooling/implicit, likely needed: keep).
-- `apps/worker/pyproject.toml`: `dramatiq[redis]` and `pydantic` have no import in `apps/worker`; `uvicorn` in api/ai-gateway/phi-service is a runtime server (Dockerfile/CMD), keep.
-- `ml/eval/ocr_bakeoff/pyproject.toml` heavy deps are loaded lazily; out of scope.
-- False positive: `pyyaml` (imported as `yaml`, used).
+`uvx vulture apps/*/src tools --min-confidence 80` (4 hits, all kept):
+- `importers/docx.py:38` `pubid`: parameter of the `ET.TreeBuilder.doctype` override; signature is fixed by the stdlib.
+- `tools/sre/test_alert_e2e_test.py` `AlarmTypes`, `AlarmName`, `StateReason`: parameters of a fake boto3 CloudWatch client; names must match the real API.
 
-## Duplication findings (not fixed)
+`pnpm dlx jscpd apps/web/src packages/*/src --min-tokens 70`: 5 clones, 0.62% of tokens. Four are
+test boilerplate (imports and mock setup in `UploadScreen`, `privacy`, `SharingScreens`,
+`TimelineScreen` tests); one is a 7-line request-type shape shared by `lib/api/findings.ts` and
+`lib/api/shares.ts`. Kept: below the extraction threshold, abstraction would cost more than it saves.
 
-None trivial and local were found by this pass; no jscpd/pylint-duplicate tool is installed.
-Follow-up: run a real clone detector (`jscpd`) across `modules/*/infra` repositories and web `features/*` once tooling is allowed.
+## Unused dependencies
+
+- Removed (re-grepped, no import in `apps/worker`): `dramatiq[redis]`, `pydantic` from `apps/worker/pyproject.toml`; `uv.lock` regenerated.
+- `zustand` (web): no import anywhere. Removal deferred to after R11-03 (another open PR owns the JS lockfile).
+- web devDeps `@types/node`, `@types/three`, `@vitest/coverage-v8`, `eslint-config-next`: tooling, keep.
+- `uvicorn` in api/ai-gateway/phi-service: runtime server, keep. `pyyaml` is used (imported as `yaml`).
+- `ml/eval/ocr_bakeoff/pyproject.toml`: lazy heavy deps, out of scope.

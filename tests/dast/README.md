@@ -21,7 +21,7 @@ uv run --project apps/api python tests/dast/auth_fixture.py $OUT &
 (cd apps/api && DATABASE_URL=postgresql+psycopg://dast_app:dast_app@127.0.0.1:5433/medilens \
   MEDILENS_OIDC_ISSUER=http://127.0.0.1:8099/realms/medilens \
   MEDILENS_OIDC_JWKS_URL=http://127.0.0.1:8099/jwks \
-  uv run uvicorn medilens.main:app --host 127.0.0.1 --port 8011) &
+  CT_ENABLED=true uv run uvicorn medilens.main:app --host 127.0.0.1 --port 8011) &
 
 # 4. Synthetic data for A and B (+ B's share to C, admin break-glass grant on B)
 DATABASE_URL=$DB uv run --project apps/api python tests/dast/seed.py http://127.0.0.1:8011 $OUT

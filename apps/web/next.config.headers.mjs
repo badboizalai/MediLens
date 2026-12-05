@@ -14,8 +14,8 @@ export function buildCsp({ prod, nonce, apiOrigin, storageOrigin }) {
   return [
     "default-src 'self'",
     // Next stamps the nonce on its scripts; 'strict-dynamic' trusts the chunks they load.
-    // 'unsafe-eval' is dev only (React refresh); production never gets it.
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${prod ? '' : " 'unsafe-eval'"}`,
+    // 'wasm-unsafe-eval' lets the Draco/meshopt WebAssembly decoders compile (no JS eval). 'unsafe-eval' is dev only (React refresh).
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval'${prod ? '' : " 'unsafe-eval'"}`,
     // React style attributes and ThemeStyle's <style> need it; nonces cannot cover style attributes.
     "style-src 'self' 'unsafe-inline'",
     ['img-src', "'self'", 'data:', 'blob:', origin(storageOrigin)].filter(Boolean).join(' '), // GLB textures; presigned page images

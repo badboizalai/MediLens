@@ -73,7 +73,7 @@ load: ## k6 load test
 	k6 run tests/load/smoke.js
 
 perf-nfr04-stack: ## NFR-04 end to end on a local stack (docker, ~3 GB RAM, ~25 min; see docs/qa/csp-nfr04-2026-12.md)
-	uv run --project apps/worker --extra ocr --with torchvision python tests/perf/nfr04_stack.py --docs 30 --interval 30 --burst
+	uv run --project apps/worker --extra ocr python tests/perf/nfr04_stack.py --docs 30 --interval 30 --burst
 
 skills-check: ## Validate skills/agents and refresh catalog
 	python3 tools/validate_skills.py

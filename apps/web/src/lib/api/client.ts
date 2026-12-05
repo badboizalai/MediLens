@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 /**
  * Typed client for the upload flow (BR-010), matching apps/api document router:

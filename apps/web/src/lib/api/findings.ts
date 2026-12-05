@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 /** GET /v1/profiles/{profile_id}/findings — keyset-paginated; observations come on the first page only. */
 const finding = z.object({

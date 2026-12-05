@@ -56,3 +56,4 @@ Tests: `pnpm install --frozen-lockfile` OK, `tsc --noEmit` clean, `vitest run` 3
 - Bundle: worst route `/[locale]/(app)/documents/[id]/review` first-load 162.9 KB (R10-13) -> 174.3 KB gzip (+11.4 KB, zod 4 core is larger); within the ADR-0008 budget, `make bundle-check` exit 0. `zod/mini` not adopted (no speculative optimisation).
 - Tests: web 39 files / 267 tests pass; `tsc --noEmit` clean; web build OK; `make lint` OK.
 - Decision: decided by AI under owner's full authority 2026-12-05, owner may revert.
+- CSP fix (round 2): zod 4 probes JIT with `new Function`, which the production CSP (no unsafe-eval) reports as a violation; all web imports now go through `apps/web/src/lib/zod.ts`, which sets `z.config({ jitless: true })` (test: `src/__tests__/zod-jitless.test.ts`).

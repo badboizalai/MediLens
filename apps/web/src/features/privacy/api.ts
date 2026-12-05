@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { call } from '@/lib/api/client';
 
 /** Version of regulatory/legal/consent.md the UI texts are taken from; sent with every grant. */

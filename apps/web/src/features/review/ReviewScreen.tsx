@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useForm, type Resolver } from 'react-hook-form';
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { Alert, Button, Card } from '@/components/ui';
 import { confirmDocument, editField, listFields, pageImageUrl, parseBox, UnconfirmedError, type Field } from './api';
 import { canConfirm, pending, shown } from './logic';

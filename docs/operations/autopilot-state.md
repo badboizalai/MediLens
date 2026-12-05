@@ -366,3 +366,28 @@ Merged this run (squash, each with a B4 review + verdict, re-tested on head merg
 Final verification on main @ 3700d2d (clean worktree): api / worker / ai-gateway / phi-service pytest exit 0 (0 failures), root `uv run pytest` exit 0; lint-imports 12 kept / 0 broken; single alembic head 0010; ruff check clean; ruff format clean with repo ruff and CI ruff 0.17.2; `make governance` PASS; web lint clean, typecheck 0, vitest web 108 + design-system 16 passed, `next build` compiled; main CI success.
 Honest gaps (not claimed done): field F1 / ECE / end-to-end region accuracy need model predictions (Bedrock credentials); region accuracy 1.000 and VietOCR CER 4.18% are synthetic-only; GLBs are stylised placeholders; WebKit/iPhone e2e not run (host libs); semantic cache, quota and rate limits are per-process; regex guardrails (RT-006 open).
 Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-off (docs/gates/G2.md), G2-CS (9 hazard rows draft-pending-CSO, oncology BR-046..051, 20 KnowledgeArticles, D79 kit), D87 usability test, LIC-002/LIC-003; 3) deployment: Terraform apply (staging reviewers, kms_admin_role_arns), pgvector on RDS, `GRANT api_events_consumer`, RESULTS_BUCKET + consumer s3:GetObject extractions/*, API s3:GetObject+kms on pre/* + MEDILENS_S3_PAGES_BUCKET, NEXT_PUBLIC_STORAGE_ORIGIN incl. pages bucket, ship data/terminology in API + worker images, analytics_job definer role (S7-T69b); 4) workflow PRs (human): e2e job with `playwright install --with-deps`, pin ruff in CI and pre-commit to one version, worker image build + Trivy; 5) Bedrock access → run golden-v2 predictions and `extraction_eval run` for G2 F1/ECE; 6) remove finished worktrees under .claude/worktrees (denied to AI). Session is long → /compact before the next run.
+
+# Run 11 — engineering decisions + quality week (owner: "Toàn quyền tiếp tục", 2026-12-05)
+- Started: 2026-12-05 ~12:10 +07 · Deadline: 2026-12-11 23:59 +07 · Base: main @ e9672a8 (green)
+- Brief: `~/.claude/projects/-home-badboizalai-Project-MediLens/autopilot/run11-brief.md`. Orchestrator: Opus (high). Every Agent call records model + effort.
+- Reversible engineering decisions are taken by AI under the owner's full authority (ADR/decision log, "owner may revert"). Clinical/safety/legal/privacy decisions (R49 manifest confirm, HZ-034, RDR-002, every gate) stay human-only.
+
+## Run 11 backlog
+| ID | Task | Owner skill | Model / effort | Status | Branch | PR |
+| --- | --- | --- | --- | --- | --- | --- |
+| R11-01a | JS dev-tooling majors (vitest 3, vite 6, tinypool) | security + frontend | sonnet / medium | todo | | |
+| R11-01b | JS prod major: zod 4 (after 01a, lockfile) | frontend | sonnet / medium | todo | | |
+| R11-01c | Python OCR stack (pillow/vietocr/imgaug/paddle/protobuf): replace or pin with reasons | security + ai-ml | sonnet / medium | todo | | |
+| R11-02 | Bundle-size budget ADR + `make bundle-check` (+ needs-owner workflow PR) | frontend + architect | opus / high | todo | | |
+| R11-03 | Cornerstone3D lazy chunk in CT slice viewer, flag OFF (after 02) | frontend + imaging | sonnet / medium | todo | | |
+| R11-04 | Firefox/WebKit Playwright in official docker image (closes D03) | qa | sonnet / medium | todo | | |
+| R11-05 | Nonce CSP re-check on Chromium + NFR-04 local measurement (after 04) | qa + sre | sonnet / medium | todo | | |
+| R11-06 | schemathesis vs local API, fix 5xx/contract defects (after 05) | backend + qa | sonnet / medium | todo | | |
+| R11-07 | Flaky hunt (3× python + web) + coverage; authz/error-branch tests (after 01a) | qa | sonnet / medium | todo | | |
+| R11-08 | tflint + checkov local scan; fix High, document accepted | devops + security | sonnet / medium | todo | | |
+| R11-09 | Dead-code / duplication audit; delete only provably unused | backend/frontend | sonnet / low | todo | | |
+| R11-10 | Risk register v0.8 + year-2 roadmap refresh + handover text | product | haiku / low | todo | | |
+
+## Run 11 batches
+## Run 11 decisions
+## Run 11 blockers / owner actions

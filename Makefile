@@ -62,6 +62,9 @@ skills-package: ## Zip each skill into dist/skills
 	tools/package_skills.sh
 tf-check: ## terraform fmt + init -backend=false + validate (no creds)
 	@export AWS_EC2_METADATA_DISABLED=true; terraform fmt -check -recursive -diff infra/terraform && for d in infra/terraform/modules/* infra/terraform/envs/* infra/terraform/org; do echo "== $$d"; (cd $$d && terraform init -backend=false -input=false >/dev/null && terraform validate) || exit 1; done
+iac-scan: ## tflint + checkov over infra/terraform (docker + uvx, no creds)
+	docker run --rm -v $(CURDIR)/infra/terraform:/data -w /data ghcr.io/terraform-linters/tflint --recursive
+	uvx checkov --config-file infra/terraform/.checkov.yaml -d infra/terraform
 governance: ## Run the CI governance checks locally
 	python3 tools/validate_skills.py
 	uv run --with jsonschema python tools/check_contracts.py
@@ -72,4 +75,4 @@ governance: ## Run the CI governance checks locally
 	@paths=""; for p in regulatory docs/ux apps/web/messages; do [ -e "$$p" ] && paths="$$paths $$p"; done; \
 	[ -z "$$paths" ] || python3 .claude/skills/medilens-regulatory-privacy-officer/scripts/claims_lint.py $$paths
 
-.PHONY: help setup up down api-dev web-dev worker-dev migrate api-client lint api-lint format typecheck test e2e load skills-check skills-sync skills-package governance coverage i18n-check tf-check
+.PHONY: help setup up down api-dev web-dev worker-dev migrate api-client lint api-lint format typecheck test e2e load skills-check skills-sync skills-package governance coverage i18n-check tf-check iac-scan iac-scan

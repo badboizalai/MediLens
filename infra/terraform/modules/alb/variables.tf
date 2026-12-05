@@ -35,3 +35,8 @@ variable "test_listener_port" {
   type    = number
   default = 8443
 }
+variable "deletion_protection" {
+  type        = bool
+  default     = true
+  description = "ALB deletion protection; set false before destroying a non-prod stack."
+}

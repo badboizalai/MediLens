@@ -5,6 +5,7 @@ resource "aws_lb" "this" {
   subnets                    = var.subnet_ids
   security_groups            = var.security_group_ids
   drop_invalid_header_fields = true
+  enable_deletion_protection = var.deletion_protection
   tags                       = var.tags
 }
 

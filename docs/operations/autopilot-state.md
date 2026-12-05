@@ -385,7 +385,7 @@ Owner PRs #146, #192, #235, #243, #281 untouched. Removed old worktrees state-ru
 | R10-09 | k6 local: smoke p95 5 ms; read 200/s p95 162 ms but 166.7 rps < 190 (single host); NFR-04 not measured | qa/sre | sonnet | medium | docs/qa/load-run-2026-12.md, tests/load/seed.py | stack slot | merged | test/R10-09-k6-local | #340 | 1 |
 | R10-10 | ZAP 2.17.1 baseline (web, API, OpenAPI, /docs): High 0; 5 Medium types → /docs CSP fixed, web script nonce (D07) | security | opus | high | docs/security/zap-baseline-2026-12.md, core/middleware.py, tests | stack slot | merged | test/R10-10-zap-baseline | #341 | 1 |
 | R10-D07 | Web nonce CSP, drop script-src unsafe-inline (ZAP 10055) | security+frontend | opus | high | apps/web middleware.ts, next.config.headers.mjs, tests | R10-10 | merged | fix/R10-D07-web-csp-nonce | #342 | 1 |
-| R10-D08 | Localized dynamic not-found so 404 scripts carry the nonce; bad locale → 404 | frontend | sonnet | medium | apps/web [locale]/not-found, [...rest], layout, messages | R10-D07 | in-review (#343 auto-closed when base branch deleted; reopened) | fix/R10-D08-localized-not-found | #344 | 1 |
+| R10-D08 | Localized dynamic not-found so 404 scripts carry the nonce; bad locale → 404 | frontend | sonnet | medium (r2 sonnet low) | apps/web [locale]/not-found, [...rest], layout, messages | R10-D07 | merged (#343 auto-closed when base branch deleted) | fix/R10-D08-localized-not-found | #344 | 2 |
 | R10-11 | FHIR bundles through HL7 validator 7.0.9: 0 errors, no fix needed | clinical-informaticist | sonnet | medium | tools/fhir, docs/interop | — | merged | fix/R10-11-fhir-validator | #332 | 1 |
 | R10-12 | terraform fmt + validate on every module/env (all clean; `make tf-check`) | devops | sonnet | low | Makefile, infra/terraform/README.md | — | merged | chore/R10-12-terraform-validate | #327 | 1 |
 | R10-13 | Bundle-size script + report (worst route 162.9 KB gz; Cornerstone3D +869 KB gz lazy) | frontend | sonnet | medium | tools/web, tools/tests, docs/qa, Makefile | — | merged | perf/R10-13-bundle-size | #337 | 1 |
@@ -393,10 +393,12 @@ Owner PRs #146, #192, #235, #243, #281 untouched. Removed old worktrees state-ru
 | R10-02b | API ingests CT manifest via ct.mesh_ready (completed, no extraction_fields) | backend+imaging | sonnet | medium (r2 sonnet low) | contracts, api_events_consumer, ingest, worker emit | R10-02 | merged | feat/R10-02b-ct-manifest-ingest | #335 | 2 |
 | R10-04b | Docs sweep: NEXT_PUBLIC_CT_VIEWER_ENABLED → runtime flag | technical-writer | haiku | low | docs/, safety/, regulatory/, prod appconfig.tf comment | R10-04 | merged | docs/R10-04b-ct-flag-docs | #333 | 1 |
 | R10-D01 | TC-E2E-01/03 stale copy (test drift, not product); chromium 35/35 | qa | sonnet | medium | tests/e2e | R10-08 | merged | fix/R10-D01-e2e-upload-specs | #338 | 1 |
+| R10-D02 | TC-E2E-03 outdated badType copy | qa | sonnet | medium | tests/e2e | R10-08 | merged (in #338) | fix/R10-D01-e2e-upload-specs | #338 | 1 |
+| R10-D09 | Blocking Semgrep finding from #332 (tools/fhir subprocess, false positive: local dev CLI, list argv) → scoped nosemgrep | security | opus | high | tools/fhir/validate_export.py | — | merged | fix/R10-D09-semgrep-fhir-subprocess | #346 | 1 |
 | R10-D03 | Host lacks browser libs (firefox/webkit) | — | — | — | host | — | blocked: owner (`playwright install-deps` or CI runner) | | | |
 | R10-D04 | make up/down fail without .env; R10-D05 local ct_viewer_enabled setting | devops+backend | sonnet | low | Makefile, core/config.py, feature-flags.md | — | merged | fix/R10-D04-local-dev-flags | #336 | 1 |
 | R10-D06 | Load seed granted only one of the two upload-gating consents (harness) | qa | sonnet | medium | tests/load/seed.py | R10-09 | merged (in #340) | test/R10-09-k6-local | #340 | 1 |
-| R10-15 | Risk register R44 + Run 10 risks + roadmap gap table | product | haiku | low | docs/project/risk-register.md, docs/plan/year-2-roadmap.md | end | in-progress (resumed 11:05) | docs/R10-15-risk-register-roadmap | | | |
+| R10-15 | Risk register v0.7: R44 closed, R49–R53 added; roadmap gap table refreshed | product | haiku | low | docs/project/risk-register.md, docs/plan/year-2-roadmap.md | end | merged | docs/R10-15-risk-register-roadmap | #345 | 1 |
 
 ## Run 10 batches
 - **Batch 1** (04:55, 5 GB available): R10-01 (opus high), R10-02, R10-03, R10-04, R10-07 (sonnet medium), R10-05, R10-12 (sonnet low), R10-14 (sonnet medium). Heavy: R10-04 (web). R10-11/R10-13 heavy → batch 2; stack tasks R10-08 → R10-09 → R10-10 serialized.
@@ -407,6 +409,7 @@ Owner PRs #146, #192, #235, #243, #281 untouched. Removed old worktrees state-ru
 - Merged #331, #335–#340 (07:00–08:00) on green python + web CI. **Batch 4**: R10-06 (sonnet medium), then R10-10 ZAP (opus high, stack slot).
 
 - **Resume** (2026-12-05 11:03, 8 GB available): previous orchestrator stopped after merging #341/#342. #343 (D08) was auto-closed by GitHub when its base branch was deleted → reopened as #344 (comment on #343). R10-15 resumed in its worktree (haiku low).
+- **Batch 5** (11:05–11:50): #344 r1 CHANGES REQUESTED (CI web: page-titles test, 404 had no title) → r2 localized 404 title (measured on prod build) → merged. #345, #346 merged on green python + web + Semgrep. Semgrep SAST is green again on main for the first time since #332.
 
 ## Run 10 decisions
 - R10-02: CT segmentation manifest is stored by the worker (`ct/{doc}/manifest.json`) and ingested by the API through an event (R10-02b), never written by the worker into clinical tables (ADR-0005/0006 pattern). The ingested run stays `completed`, not `confirmed`.
@@ -417,3 +420,10 @@ Owner PRs #146, #192, #235, #243, #281 untouched. Removed old worktrees state-ru
 - **CSO/owner**: must a segmentation mesh manifest be confirmed by the user before CT findings move from the template to the personal mesh? Until decided, `mesh_regions()` reads only `confirmed` runs, so findings keep the template fallback even when a manifest exists (R10-02 goal only partly met).
 - **Owner (deps)**: replace/drop vietocr + imgaug (pillow ==10.2.0 pin, 4 Critical), paddlepaddle 3 migration, vitest 3 / vite 6 / zod 4 majors (#330 report).
 - **Deploy**: set `RATE_LIMIT_BACKEND=redis` when >1 API task; run the skipped real-PaddleOCR test in the worker image before CT leaves the flag; validate burned-in OCR on licensed public CT (single full-range window may miss mid-grey text).
+
+## Run 10 handover (2026-12-05 ~11:55 +07)
+Backlog R10-01..R10-15 plus defects D01–D09 merged (25 PRs, #324–#346 minus #343); only R10-D03 blocked (owner/host). All merges on green python + web CI; worktrees removed (owner S18 worktrees and run9 tracker kept).
+Measured (local only, not prod): authz 34/34 routes, 0 deviations; Playwright chromium 35/35, axe 24/24 clean; k6 smoke p95 5 ms, read 200/s p95 162 ms at 166.7 rps (< 190 target, single WSL host); FHIR validator 7.0.9 0 errors; ZAP High 0, Medium 5 types → 2 fixed (docs CSP, web script nonce), rest accepted with reasons; worst route 162.9 KB gz, Cornerstone3D +869 KB gz lazy; terraform fmt/validate clean.
+Honest gaps: NFR-04 end-to-end not measured; firefox/webkit not run; burned-in OCR real PaddleOCR path not run and not validated on real CT; findings still use the template fallback (manifest confirm decision open); `pnpm audit` (non-blocking) still red on majors.
+Owner actions: (1) decide CT mesh manifest confirm flow with CSO (R49); (2) decide dependency majors and vietocr/imgaug replacement (R51, #330 report); (3) `playwright install-deps` or CI runner for firefox/webkit (D03); (4) set the bundle-size gate (#337 report); (5) on deploy set RATE_LIMIT_BACKEND=redis when >1 API task (R52); run k6 on staging (R53); (6) merge/close tracker PRs #146, #192, #243, #281, #323 as you see fit.
+RUN10: COMPLETE

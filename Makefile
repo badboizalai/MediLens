@@ -72,6 +72,9 @@ e2e-docker: ## Playwright E2E, all engines, in the official Playwright image (no
 load: ## k6 load test
 	k6 run tests/load/smoke.js
 
+perf-nfr04-stack: ## NFR-04 end to end on a local stack (docker, ~3 GB RAM, ~25 min; see docs/qa/csp-nfr04-2026-12.md)
+	uv run --project apps/worker --extra ocr --with torchvision python tests/perf/nfr04_stack.py --docs 30 --interval 30 --burst
+
 skills-check: ## Validate skills/agents and refresh catalog
 	python3 tools/validate_skills.py
 	python3 tools/build_skill_index.py
@@ -94,4 +97,4 @@ governance: ## Run the CI governance checks locally
 	@paths=""; for p in regulatory docs/ux apps/web/messages; do [ -e "$$p" ] && paths="$$paths $$p"; done; \
 	[ -z "$$paths" ] || python3 .claude/skills/medilens-regulatory-privacy-officer/scripts/claims_lint.py $$paths
 
-.PHONY: help setup up down api-dev web-dev worker-dev migrate api-client lint api-lint format typecheck test e2e e2e-docker load skills-check skills-sync skills-package governance coverage i18n-check tf-check bundle-check iac-scan
+.PHONY: help setup up down api-dev web-dev worker-dev migrate api-client lint api-lint format typecheck test e2e e2e-docker load skills-check skills-sync skills-package governance coverage i18n-check tf-check bundle-check iac-scan perf-nfr04-stack

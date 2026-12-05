@@ -380,13 +380,14 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 | R11-01c | Python OCR stack (pillow/vietocr/imgaug/paddle/protobuf): replace or pin with reasons | security + ai-ml | sonnet / medium | in-progress | | |
 | R11-02 | Bundle-size budget ADR + `make bundle-check` (+ needs-owner workflow PR) | frontend + architect | opus / high | done (merged R1 READY); CI gate #352 needs-owner | perf/R11-02-bundle-budget | #351, #352 |
 | R11-03 | Cornerstone3D lazy chunk in CT slice viewer, flag OFF (after 02) | frontend + imaging | sonnet / medium | todo | | |
-| R11-04 | Firefox/WebKit Playwright in official docker image (closes D03) | qa | sonnet / medium | in-progress | | |
+| R11-04 | Firefox/WebKit Playwright in official docker image (closes D03) | qa | sonnet / medium | changes-requested (R1: exit code lost in pipe, orphan next-server, Makefile conflict); R2 sonnet/low running | test/R11-04-firefox-webkit-docker | #353 |
 | R11-05 | Nonce CSP re-check on Chromium + NFR-04 local measurement (after 04) | qa + sre | sonnet / medium | todo | | |
 | R11-06 | schemathesis vs local API, fix 5xx/contract defects (after 05) | backend + qa | sonnet / medium | todo | | |
 | R11-07 | Flaky hunt (3× python + web) + coverage; authz/error-branch tests (after 01a) | qa | sonnet / medium | todo | | |
 | R11-08 | tflint + checkov local scan; fix High, document accepted | devops + security | sonnet / medium | ready-to-merge (R2 READY; main merged in to fix Makefile conflict) | fix/R11-08-iac-scan | #350 |
 | R11-09 | Dead-code / duplication audit; delete only provably unused | backend/frontend | sonnet / low | changes-requested (R1: run vulture/jscpd, drop unused deps after 01c) | refactor/R11-09-dead-code | #348 |
 | R11-10 | Risk register v0.8 + year-2 roadmap refresh + handover text | product | haiku / low | todo | | |
+| R11-D01 | e2e webServer: `next build && next start` instead of `next dev` (parallel-run flakes found in R11-04) | qa | sonnet / low | todo | | |
 
 ## Run 11 batches
 - B1 (12:20, free 8 GB avail): R11-01a sonnet/medium, R11-01c sonnet/medium, R11-02 opus/high, R11-04 sonnet/medium (heavy, docker; no stack), R11-08 sonnet/medium, R11-09 sonnet/low. Stack owner order later: R11-05 then R11-06.

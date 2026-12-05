@@ -378,7 +378,7 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 | R11-01a | JS dev-tooling majors (vitest 3, vite 6, tinypool) | security + frontend | sonnet / medium | done (merged, R1 READY) | fix/R11-01a-js-devtool-majors | #349 |
 | R11-01b | JS prod major: zod 4 (after 01a, lockfile) | frontend | sonnet / medium | todo | | |
 | R11-01c | Python OCR stack (pillow/vietocr/imgaug/paddle/protobuf): replace or pin with reasons | security + ai-ml | sonnet / medium | in-progress | | |
-| R11-02 | Bundle-size budget ADR + `make bundle-check` (+ needs-owner workflow PR) | frontend + architect | opus / high | in-progress | | |
+| R11-02 | Bundle-size budget ADR + `make bundle-check` (+ needs-owner workflow PR) | frontend + architect | opus / high | done (merged R1 READY); CI gate #352 needs-owner | perf/R11-02-bundle-budget | #351, #352 |
 | R11-03 | Cornerstone3D lazy chunk in CT slice viewer, flag OFF (after 02) | frontend + imaging | sonnet / medium | todo | | |
 | R11-04 | Firefox/WebKit Playwright in official docker image (closes D03) | qa | sonnet / medium | in-progress | | |
 | R11-05 | Nonce CSP re-check on Chromium + NFR-04 local measurement (after 04) | qa + sre | sonnet / medium | todo | | |
@@ -391,6 +391,8 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 ## Run 11 batches
 - B1 (12:20, free 8 GB avail): R11-01a sonnet/medium, R11-01c sonnet/medium, R11-02 opus/high, R11-04 sonnet/medium (heavy, docker; no stack), R11-08 sonnet/medium, R11-09 sonnet/low. Stack owner order later: R11-05 then R11-06.
 ## Run 11 decisions
+- ADR-0008 (R11-02): first-load ≤ 180 KB gzip per route, lazy chunk ≤ 150 KB, CT `cornerstone*` group ≤ 1000 KB, codec wasm ≤ 700 KB (manual). Decided by AI under owner full authority, owner may revert.
 - R11-01a: vitest 3.2.6, vite 6.4.4, override tinypool ^2.1.2 (audit doc). Decided by AI under owner full authority, owner may revert.
 ## Run 11 blockers / owner actions
+- Owner merge: #352 (CI bundle-check step, .github/workflows) after #351 (merged).
 - Legal (owner/DPO): cross-region S3 replication (CKV_AWS_144) is an overseas transfer; kept OFF by default pending legal sign-off. Follow-ups documented in docs/security/iac-scan-2026-12.md: ALB access logs, RDS enhanced monitoring, least-privilege admin set, trail CWL/SNS, GuardDuty org auto-enable.

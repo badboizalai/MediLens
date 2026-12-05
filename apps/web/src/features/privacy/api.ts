@@ -15,7 +15,7 @@ export type ConsentType = (typeof CONSENT_TYPES)[number]['type'];
 /** Must equal CONFIRM_PHRASE in apps/api identity/domain/dsr.py. */
 export const DELETE_PHRASE = 'DELETE MY ACCOUNT';
 
-const consentOut = z.object({ type: z.string(), withdrawn_at: z.string().nullable() });
+const consentOut = z.object({ type: z.string(), withdrawn_at: z.nullable(z.string()) });
 const enc = encodeURIComponent;
 
 /** Types currently agreed to (newest record not withdrawn). */

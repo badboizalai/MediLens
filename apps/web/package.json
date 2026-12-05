@@ -12,6 +12,7 @@
     "e2e": "playwright test -c ../../tests/e2e/playwright.config.ts"
   },
   "dependencies": {
+    "@cornerstonejs/core": "5.28.0",
     "@medilens/design-system": "workspace:*",
     "@react-three/drei": "10.0.0-rc.0",
     "@react-three/fiber": "9.0.0-rc.4",

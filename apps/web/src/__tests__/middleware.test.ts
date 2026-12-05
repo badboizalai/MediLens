@@ -21,9 +21,9 @@ describe('middleware CSP', () => {
   it('drops script unsafe-inline/eval in production and uses a nonce + strict-dynamic', async () => {
     const { csp } = await run('/vi/dashboard');
     const script = dir(csp, 'script-src');
-    expect(script).toMatch(/^script-src 'self' 'nonce-[A-Za-z0-9+/=]{16,}' 'strict-dynamic'$/);
+    expect(script).toMatch(/^script-src 'self' 'nonce-[A-Za-z0-9+/=]{16,}' 'strict-dynamic' 'wasm-unsafe-eval'$/);
     expect(script).not.toContain('unsafe-inline');
-    expect(script).not.toContain('unsafe-eval');
+    expect(script).not.toMatch(/(?<!wasm-)unsafe-eval/); // wasm-unsafe-eval (Draco/meshopt) is allowed, JS eval is not
   });
 
   it('issues a fresh nonce per request', async () => {

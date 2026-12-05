@@ -4,13 +4,13 @@ import { z } from '@/lib/zod';
 const field = z.object({
   id: z.string(),
   field_path: z.string(),
-  value: z.string().nullable(),
-  user_value: z.string().nullable(),
-  confidence: z.number().nullable(),
-  source_page: z.number().nullable(),
-  source_box: z.unknown().optional(),
+  value: z.nullable(z.string()),
+  user_value: z.nullable(z.string()),
+  confidence: z.nullable(z.number()),
+  source_page: z.nullable(z.number()),
+  source_box: z.optional(z.unknown()),
   needs_confirmation: z.boolean(),
-  confirmed_at: z.string().nullable(),
+  confirmed_at: z.nullable(z.string()),
 });
 export type Field = z.infer<typeof field>;
 
@@ -56,7 +56,7 @@ export async function confirmDocument(documentId: string) {
 
 /** Normalised x0,y0,x1,y1 (0..1, origin top-left), or null when absent/malformed. */
 export function parseBox(raw: unknown): [number, number, number, number] | null {
-  const n = z.number().min(0).max(1);
+  const n = z.number().check(z.gte(0), z.lte(1));
   const r = z.tuple([n, n, n, n]).safeParse(raw);
   return r.success && r.data[2] > r.data[0] && r.data[3] > r.data[1] ? r.data : null;
 }
@@ -64,5 +64,5 @@ export function parseBox(raw: unknown): [number, number, number, number] | null 
 /** Short-lived presigned URL of one processed page image. */
 export async function pageImageUrl(documentId: string, page: number) {
   const res = await call(`${encodeURIComponent(documentId)}/pages/${page}/image`);
-  return z.object({ url: z.string().url() }).parse(await res.json()).url;
+  return z.object({ url: z.url() }).parse(await res.json()).url;
 }

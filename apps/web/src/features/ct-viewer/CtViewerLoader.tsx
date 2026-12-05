@@ -5,13 +5,13 @@ import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { newClient } from '../timeline/api';
 import { useCtViewerEnabled } from './flag';
-import { loadSyntheticStack } from './synthetic';
+import { loadCornerstoneStack } from './cornerstone';
 
-// Lazy chunk: nothing of the viewer ships in the main bundle. Skeleton uses the synthetic stack until the Cornerstone adapter lands.
+// Lazy chunk: nothing of the viewer ships in the main bundle. Cornerstone3D loads on demand inside cornerstone.ts; pixels are still synthetic.
 const CtSliceViewer = dynamic(() => import('./CtSliceViewer').then((m) => m.CtSliceViewer), { ssr: false });
 
 function Gate() {
-  return useCtViewerEnabled() ? <CtSliceViewer loadStack={loadSyntheticStack} /> : null;
+  return useCtViewerEnabled() ? <CtSliceViewer loadStack={loadCornerstoneStack} /> : null;
 }
 
 export function CtViewerLoader() {

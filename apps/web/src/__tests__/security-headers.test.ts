@@ -35,6 +35,12 @@ describe('CSP', () => {
     expect(dir(dev, 'connect-src')).toContain('ws:');
   });
 
+  it('upgrade-insecure-requests: on by default in prod, off with opt-out, never in dev', () => {
+    expect(csp.split('; ')).toContain('upgrade-insecure-requests');
+    expect(buildCsp({ ...prod, upgradeInsecure: false }).split('; ')).not.toContain('upgrade-insecure-requests');
+    expect(buildCsp({ prod: false, nonce: 'n' }).split('; ')).not.toContain('upgrade-insecure-requests');
+  });
+
   it('ignores a malformed API origin', () => {
     expect(dir(buildCsp({ prod: true, nonce: 'n', apiOrigin: 'not a url' }), 'connect-src')).toBe("connect-src 'self'");
   });

@@ -13,6 +13,7 @@ export default function middleware(request: NextRequest) {
   const csp: string = buildCsp({
     prod: process.env.NODE_ENV === 'production',
     nonce,
+    upgradeInsecure: process.env.CSP_UPGRADE_INSECURE !== '0', // runtime opt-out, set only by tests/e2e/serve-prod.sh
     apiOrigin: process.env.NEXT_PUBLIC_API_BASE_URL,
     storageOrigin: process.env.NEXT_PUBLIC_STORAGE_ORIGIN,
   });

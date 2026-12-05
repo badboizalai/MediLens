@@ -16,6 +16,7 @@ ocr = [
   "paddleocr==2.8.1",
   "vietocr==0.3.13",
   "torch>=2.2",
+  "torchvision",
 ]
 
 # CT mask -> GLB (S22-T215): numpy arrays + scikit-image marching_cubes (0.26 needs py>=3.11).

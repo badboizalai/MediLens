@@ -376,7 +376,7 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 | ID | Task | Owner skill | Model / effort | Status | Branch | PR |
 | --- | --- | --- | --- | --- | --- | --- |
 | R11-01a | JS dev-tooling majors (vitest 3, vite 6, tinypool) | security + frontend | sonnet / medium | done (merged, R1 READY) | fix/R11-01a-js-devtool-majors | #349 |
-| R11-01b | JS prod major: zod 4 (after 01a, lockfile) | frontend | sonnet / medium | ready-to-merge (R2 READY: lib/zod.ts jitless + test) | fix/R11-01b-zod4 | #354 |
+| R11-01b | JS prod major: zod 4 (after 01a, lockfile) | frontend | sonnet / medium | done (merged R2) | fix/R11-01b-zod4 | #354 |
 | R11-01c | Python OCR stack (pillow/vietocr/imgaug/paddle/protobuf): replace or pin with reasons | security + ai-ml | sonnet / medium | in-progress (resumed 12:50, sonnet/medium) | fix/R11-01c-ocr-stack-deps | |
 | R11-02 | Bundle-size budget ADR + `make bundle-check` (+ needs-owner workflow PR) | frontend + architect | opus / high | done (merged R1 READY); CI gate #352 needs-owner | perf/R11-02-bundle-budget | #351, #352 |
 | R11-03 | Cornerstone3D lazy chunk in CT slice viewer, flag OFF (after 02) | frontend + imaging | sonnet / medium | todo | | |
@@ -400,3 +400,24 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 ## Run 11 blockers / owner actions
 - Owner merge: #352 (CI bundle-check step, .github/workflows) after #351 (merged).
 - Legal (owner/DPO): cross-region S3 replication (CKV_AWS_144) is an overseas transfer; kept OFF by default pending legal sign-off. Follow-ups documented in docs/security/iac-scan-2026-12.md: ALB access logs, RDS enhanced monitoring, least-privilege admin set, trail CWL/SNS, GuardDuty org auto-enable.
+
+## Resume point (2026-12-05 shutdown)
+Main @ cb35ff7 (green). Owner shut the machine down ~13:20; no worker is running. RUN11 is NOT complete.
+| Item | Exact status | Branch | PR | Next |
+| --- | --- | --- | --- | --- |
+| R11-01a | done (merged) | — | #349 | — |
+| R11-01b | done (merged, R2) | — | #354 | — |
+| R11-02 | done (merged) | — | #351 | — |
+| R11-02 CI gate | open, `needs-owner` (edits .github/workflows); owner merges, AI never merges | ci/R11-02-bundle-gate | #352 | owner |
+| R11-08 | done (merged, R2) | — | #350 | — |
+| R11-04 | READY TO MERGE (R2), but branch now CONFLICTS with main (mergeState DIRTY, no CI on last push) | test/R11-04-firefox-webkit-docker | #353 | merge origin/main (keep bundle-check, iac-scan, e2e-docker in Makefile .PHONY), push, merge on green python/web/Semgrep |
+| R11-01c | in-progress; WIP commit 5f30e06 pushed (pillow>=12.3 + gdown>=5.2.2 uv overrides, paddlepaddle 3.3.1), UNVERIFIED; no PR | fix/R11-01c-ocr-stack-deps | — | resume worker (sonnet/medium, heavy, needs > 3 GB free): merge main, measure OCR tests + golden offline eval before/after; keep overrides only if metrics identical, else pin with reasons; open PR |
+| R11-09 | changes-requested R1 (run uvx vulture / pnpm dlx jscpd; drop unused deps zustand (web), dramatiq + pydantic (worker)) | refactor/R11-09-dead-code | #348 | R2 (sonnet/low) AFTER R11-01c merges (uv.lock) |
+| R11-03 | todo (unblocked: ADR-0008 merged, zod merged) | — | — | sonnet/medium, heavy build; chunks must match `static/chunks/cornerstone*`, group ≤ 1000 KB, first-load +≤ 1 KB, flag OFF, BR-042 label |
+| R11-D01 | todo | — | — | e2e webServer `next build && next start` (sonnet/low) before R11-05 |
+| R11-05 | todo (stack owner #1) | — | — | after R11-04/D01; heavy; check prod CSP no violations (zod jitless now in place) + NFR-04 local |
+| R11-06 | todo (stack owner #2, after R11-05) | — | — | schemathesis vs local API |
+| R11-07 | todo | — | — | flaky 3× + coverage (heavy) |
+| R11-10 | todo (last) | — | — | haiku/low; also reconcile plan §18.4 + frontend performance-budgets.md with ADR-0008 |
+Worktrees to remove after merge: agent-a4467a870550df14c, agent-aa7bc3308d6abf16d (R11-01b, merged). Keep agent-a633e5e5a3512e947 (R11-04), agent-a181d7fcd6a0af5a8 (R11-01c), agent-ab10b6403a4041657 (R11-09). Owner S18 worktrees untouched.
+Owner actions so far: merge #352 (needs-owner); legal call on cross-region S3 replication (CKV_AWS_144); tracker PR #347.

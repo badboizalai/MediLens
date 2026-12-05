@@ -61,8 +61,15 @@ class FindingsPage(BaseModel):
 
 
 class ReportIn(BaseModel):
-    text: Annotated[str, Field(max_length=500)]
+    text: Annotated[str, Field(min_length=1, max_length=500, pattern=r"\S")]
     observed_at: datetime | None = None
+
+    @field_validator("observed_at", mode="before")
+    @classmethod
+    def _iso_string_only(cls, v: object) -> object:
+        if v is not None and not isinstance(v, (str, datetime)):
+            raise ValueError("expected an ISO 8601 date-time string")  # no epoch numbers (ST201)
+        return v
 
     @field_validator("text")
     @classmethod

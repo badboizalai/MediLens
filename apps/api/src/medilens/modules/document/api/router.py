@@ -365,7 +365,14 @@ def get_clock() -> Clock:
             "description": "Server-Sent Events: `event: status` with `{status, updatedAt}` "
             "(updatedAt = when the API observed it) first, then on every change; "
             "`: keep-alive` comments; closes on a terminal status or after 5 minutes.",
-            "content": {"text/event-stream": {"schema": {"type": "string"}}},
+            "content": {
+                "text/event-stream": {
+                    "schema": {
+                        "type": "object",
+                        "properties": {"event": {"type": "string"}, "data": {"type": "string"}},
+                    }
+                }
+            },
         },
     },
 )

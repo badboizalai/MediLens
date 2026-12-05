@@ -1,3 +1,4 @@
+import re
 from collections.abc import Iterator, Sequence
 from datetime import datetime
 from functools import lru_cache
@@ -95,7 +96,7 @@ class ConsentOut(BaseModel):
 
 
 class EraseIn(BaseModel):
-    confirmation: str
+    confirmation: Annotated[str, Field(pattern=f"^{re.escape(CONFIRM_PHRASE)}$")]
 
     @field_validator("confirmation")
     @classmethod

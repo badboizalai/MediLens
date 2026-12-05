@@ -1,7 +1,7 @@
 import logging
 from collections.abc import Iterator
 from functools import lru_cache
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
@@ -33,6 +33,13 @@ MAX_ITEMS = 100
 Year = Annotated[int, Field(ge=1900, le=2100)]
 
 
+def _region_enum(schema: dict[str, Any]) -> None:
+    schema["enum"] = sorted(region_codes())  # state the real constraint in OpenAPI (R11-06)
+
+
+RegionCode = Annotated[str, Field(json_schema_extra=_region_enum)]
+
+
 def _known_region(code: str) -> str:
     if code not in region_codes():
         raise ValueError("unknown_region_code")
@@ -45,7 +52,7 @@ class _Item(BaseModel):
 
 
 class OrganStatusItem(_Item):
-    region_code: str
+    region_code: RegionCode
     status: OrganStatus
     since_year: Year | None = None
     _region = field_validator("region_code")(_known_region)
@@ -53,7 +60,7 @@ class OrganStatusItem(_Item):
 
 class DeviceItem(_Item):
     kind: DeviceKind
-    region_code: str
+    region_code: RegionCode
     since_year: Year | None = None
     _region = field_validator("region_code")(_known_region)
 

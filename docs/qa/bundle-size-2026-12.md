@@ -80,3 +80,19 @@ Current worst route is 162.9 KB gzip (review). A gate on `--max-first-load-kb` a
 | 200 KB | +37.1 KB (23%) | Loose: guards only against big mistakes; a 3D/CT library imported statically (Cornerstone core alone ~690 KB gzip) is caught by all three. |
 
 Separate lazy-chunk limit: the script reports lazy chunks but `--max-first-load-kb` gates only first-load. If the owner wants a lazy cap, the baseline largest lazy chunk is 95.5 KB gzip; the Cornerstone chunk (689 KB gzip) would need an explicit exception or its own budget.
+
+## R11-D03: first-load regression from zod 4 (2026-12-06)
+
+`make bundle-check` failed on main (10 routes, worst `/[locale]/(app)/documents/[id]/review` 237.4 KB gzip vs 180 KB budget).
+
+Bisect (same tool, same metric, `pnpm -C apps/web build` then `make bundle-check`):
+
+| Commit | Worst route (review) | Eager zod chunk |
+|---|---|---|
+| `3ba5213` (before #354, zod 3.24.1) | 162.9 KB | none (zod ~ a few KB inside shared chunks) |
+| `cb35ff7` / main (#354, zod 4.6.7 classic) | 237.4 KB (+74.5) | `379-*.js`, 393 KB raw / 88.6 KB gzip, whole classic zod incl. all locales and JSON-schema code |
+| this fix (zod 4 `zod/v4/mini`, tree-shaken) | 157.9 KB | none |
+
+Root cause: #354 (`import { z } from 'zod'` via `lib/zod.ts`). Zod 4 classic is not tree-shaken by webpack (every schema method, 40+ locales, toJSONSchema), and every route that imports the API client loads it eagerly. The figure 174.3 KB recorded in #354 was not reproducible (not a script or environment difference: the script and Next build output agree, Next itself prints 232 kB for review). Measured: not a nonce-CSP (#342/#344), vitest/vite (#349) or ADR (#351) effect; `3ba5213` still gives 162.9 KB.
+
+Fix: web schemas use `zod/v4/mini` (same validation, functional API: `z.uuid()`, `z.nullable(x)`, `.check(z.minLength(..))`). Two traps found by experiment: any side effect or `config` import inside the module that re-exports `z` (`lib/zod.ts`) or from the zod barrel brings the whole library back (231 KB), so `lib/zod.ts` stays a pure re-export and the CSP `jitless` flag is set in `src/instrumentation-client.ts` (Next runs it in the browser before app code), writing zod's global config object directly. Budgets unchanged.

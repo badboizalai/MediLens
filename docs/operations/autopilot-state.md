@@ -376,7 +376,7 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 | ID | Task | Owner skill | Model / effort | Status | Branch | PR |
 | --- | --- | --- | --- | --- | --- | --- |
 | R11-01a | JS dev-tooling majors (vitest 3, vite 6, tinypool) | security + frontend | sonnet / medium | done (merged, R1 READY) | fix/R11-01a-js-devtool-majors | #349 |
-| R11-01b | JS prod major: zod 4 (after 01a, lockfile) | frontend | sonnet / medium | todo | | |
+| R11-01b | JS prod major: zod 4 (after 01a, lockfile) | frontend | sonnet / medium | in-progress | fix/R11-01b-zod4 | |
 | R11-01c | Python OCR stack (pillow/vietocr/imgaug/paddle/protobuf): replace or pin with reasons | security + ai-ml | sonnet / medium | in-progress | | |
 | R11-02 | Bundle-size budget ADR + `make bundle-check` (+ needs-owner workflow PR) | frontend + architect | opus / high | done (merged R1 READY); CI gate #352 needs-owner | perf/R11-02-bundle-budget | #351, #352 |
 | R11-03 | Cornerstone3D lazy chunk in CT slice viewer, flag OFF (after 02) | frontend + imaging | sonnet / medium | todo | | |
@@ -384,7 +384,7 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 | R11-05 | Nonce CSP re-check on Chromium + NFR-04 local measurement (after 04) | qa + sre | sonnet / medium | todo | | |
 | R11-06 | schemathesis vs local API, fix 5xx/contract defects (after 05) | backend + qa | sonnet / medium | todo | | |
 | R11-07 | Flaky hunt (3× python + web) + coverage; authz/error-branch tests (after 01a) | qa | sonnet / medium | todo | | |
-| R11-08 | tflint + checkov local scan; fix High, document accepted | devops + security | sonnet / medium | changes-requested (R1: inline skips, CKV_AWS_145 reason, .PHONY dup); R2 sonnet/low running | fix/R11-08-iac-scan | #350 |
+| R11-08 | tflint + checkov local scan; fix High, document accepted | devops + security | sonnet / medium | ready-to-merge (R2 READY; main merged in to fix Makefile conflict) | fix/R11-08-iac-scan | #350 |
 | R11-09 | Dead-code / duplication audit; delete only provably unused | backend/frontend | sonnet / low | changes-requested (R1: run vulture/jscpd, drop unused deps after 01c) | refactor/R11-09-dead-code | #348 |
 | R11-10 | Risk register v0.8 + year-2 roadmap refresh + handover text | product | haiku / low | todo | | |
 

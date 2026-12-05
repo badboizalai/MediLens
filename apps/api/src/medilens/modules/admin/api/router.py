@@ -90,7 +90,12 @@ def stats(_: Admin, service: Service) -> StatsOut:
     return StatsOut(counts=service.stats())
 
 
-@router.post("/break-glass", status_code=201, response_model=GrantOut, responses=_PROBLEMS)
+@router.post(
+    "/break-glass",
+    status_code=201,
+    response_model=GrantOut,
+    responses={**_PROBLEMS, 404: {"description": "Profile not found"}},
+)
 def open_break_glass(
     body: BreakGlassRequest,
     admin: Admin,

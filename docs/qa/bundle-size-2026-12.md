@@ -69,6 +69,8 @@ Findings:
 
 ## Candidate gate values (owner decides)
 
+> **Decision (R11-02, 2026-12-05, decided by AI under the owner's full authority, owner may revert):** first-load ≤ 180 KB gzip per route, each lazy chunk ≤ 150 KB gzip, CT viewer exception group `static/chunks/cornerstone*` ≤ 1000 KB gzip JS (+ codec `.wasm` ≤ 700 KB gzip, measured in the PR). Enforced by `make bundle-check`. See [ADR-0008](../architecture/adr/0008-bundle-size-budget.md).
+
 Current worst route is 162.9 KB gzip (review). A gate on `--max-first-load-kb` applies to every route, so the worst route sets the floor.
 
 | Candidate | Headroom over worst route | Trade-off |

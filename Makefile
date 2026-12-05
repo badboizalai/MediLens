@@ -75,4 +75,4 @@ governance: ## Run the CI governance checks locally
 	@paths=""; for p in regulatory docs/ux apps/web/messages; do [ -e "$$p" ] && paths="$$paths $$p"; done; \
 	[ -z "$$paths" ] || python3 .claude/skills/medilens-regulatory-privacy-officer/scripts/claims_lint.py $$paths
 
-.PHONY: help setup up down api-dev web-dev worker-dev migrate api-client lint api-lint format typecheck test e2e load skills-check skills-sync skills-package governance coverage i18n-check tf-check iac-scan iac-scan
+.PHONY: help setup up down api-dev web-dev worker-dev migrate api-client lint api-lint format typecheck test e2e load skills-check skills-sync skills-package governance coverage i18n-check tf-check iac-scan

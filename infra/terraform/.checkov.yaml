@@ -1,27 +1,3 @@
-# Checkov config. Decided by AI under owner's full authority 2026-12-05, owner may revert.
-# Every skip has a reason; the per-finding table is docs/security/iac-scan-2026-12.md.
 framework: [terraform]
 compact: true
 quiet: true
-skip-check:
-  - CKV2_AWS_10   # Org trail -> S3 (KMS, log-file validation, Object Lock); CloudWatch Logs delivery is a cost-only duplicate for now.
-  - CKV_AWS_252   # Same trail: no SNS topic until an alerting consumer exists (follow-up).
-  - CKV2_AWS_3    # Detector is enabled per account in edge-security; org-wide auto-enable belongs to the delegated-admin setup (follow-up).
-  - CKV2_AWS_5    # False positive: app/worker SGs are attached to ECS services in envs/*, not inside the network module.
-  - CKV2_AWS_61   # Audit bucket is Object Lock COMPLIANCE; retention, not lifecycle, governs object lifetime.
-  - CKV2_AWS_62   # No S3 event consumers exist; add notifications when one does.
-  - CKV2_AWS_76   # False positive: KnownBadInputs (Log4j) is attached via dynamic "rule" in edge-security, which Checkov cannot resolve.
-  - CKV_AWS_192   # Same false positive as CKV2_AWS_76.
-  - CKV_AWS_109   # False positive: KMS key policy "*" resource means "this key"; kms:* for the account root is the AWS default.
-  - CKV_AWS_111   # Same: key policy.
-  - CKV_AWS_356   # Same: key policy.
-  - CKV_AWS_118   # Accepted: Performance Insights is on; Enhanced Monitoring needs an IAM role, tracked as follow-up.
-  - CKV_AWS_144   # Accepted: data residency; replicating PHI buckets out of the region is an overseas transfer needing legal sign-off.
-  - CKV_AWS_145   # Accepted: log/config buckets use SSE-S3 because S3 log delivery and AWS Config cannot write to a CMK-protected bucket.
-  - CKV_AWS_157   # Accepted: staging runs single-AZ for cost (rds_multi_az=false); prod default is true.
-  - CKV_AWS_18    # Accepted: log destination buckets are not self-logged (loop).
-  - CKV_AWS_260   # Accepted: port 80 on the public ALB only serves a 301 redirect to 443.
-  - CKV_AWS_274   # Accepted: SSO permission set for the platform-admin group in the management account; least-privilege split is a follow-up.
-  - CKV_AWS_338   # Accepted: staging keeps 30 days for cost; prod sets 365.
-  - CKV_AWS_394   # Accepted: AZ data source already filters state=available; pinning zone ids has no security impact.
-  - CKV_AWS_91    # Open follow-up: ALB access logs need a bucket with the ELB delivery policy (see report, R11-D).

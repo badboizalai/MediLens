@@ -16,7 +16,7 @@ Checkov has no severity without a platform key, so findings are classed by check
 |---|---|---|
 | Before | 81 (High 13, Medium 11, Low 57) | 1006 |
 | After fixes (no config) | 45 | 1042 |
-| After fixes + `.checkov.yaml` | 0 (all remaining skips documented) | 865 |
+| After fixes + inline skips | 0 failed, 67 skipped (1032 passed) | 1032 |
 
 tflint: 6 warnings before (3x `terraform_required_version`, 3x `terraform_required_providers`), 0 after. No Critical findings.
 
@@ -43,4 +43,4 @@ tflint: 6 warnings before (3x `terraform_required_version`, 3x `terraform_requir
 | CKV2_AWS_61, CKV2_AWS_62 S3 lifecycle/events | Low | 8 | Accepted: Object Lock governs audit bucket; no event consumers |
 | CKV_AWS_394 AZ pinning | Low | 1 | Accepted: no security impact |
 
-Skip reasons live next to each id in `infra/terraform/.checkov.yaml`. Skips are global (checkov config cannot scope per resource), so re-run without the config occasionally to see them.
+Skips are inline per resource: `#checkov:skip=<ID>:<reason>` inside the resource block, so new resources are still checked. `infra/terraform/.checkov.yaml` holds only framework/output settings. 45 findings were replaced by inline skips; checkov counts 67 skipped because a skip on a shared module block also covers instances that already passed (e.g. prod log retention). The AWS Config bucket uses SSE-S3 by choice (avoids a cross-service key-policy grant; no PHI); the access-log bucket uses SSE-S3 because S3 server-access-log delivery requires it.

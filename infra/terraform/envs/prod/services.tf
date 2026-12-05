@@ -85,6 +85,7 @@ resource "aws_vpc_security_group_ingress_rule" "alb_https" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "alb_http" {
+  #checkov:skip=CKV_AWS_260:Accepted: port 80 on the public ALB only serves a 301 redirect to 443.
   description       = "alb http"
   security_group_id = aws_security_group.alb.id
   ip_protocol       = "tcp"

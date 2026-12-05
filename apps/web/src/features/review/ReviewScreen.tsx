@@ -10,7 +10,7 @@ import { confirmDocument, editField, listFields, pageImageUrl, parseBox, Unconfi
 import { canConfirm, pending, shown } from './logic';
 
 const MAX_LEN = 2000; // matches the API's EditRequest
-const schema = z.object({ value: z.string().trim().min(1, 'required').max(MAX_LEN, 'tooLong') });
+const schema = z.object({ value: z.string().check(z.trim(), z.minLength(1, 'required'), z.maxLength(MAX_LEN, 'tooLong')) });
 type Form = z.infer<typeof schema>;
 
 const resolver: Resolver<Form> = async (values) => {

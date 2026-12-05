@@ -16,17 +16,20 @@
 ## 1. Starting position (honest gaps)
 | Gap | Evidence |
 | --- | --- |
+| Closed in Run 10 (2026-12-05): burned-in OCR (#326); CT outputs persisted and manifest ingested (#328, #335); re-presign for slow CT uploads (#331); runtime CT viewer flag (#329, #333, #336); i18n-check ICU plurals (#324); authz matrix measured with DB, 34/34 (#339); terraform fmt and validate clean (#327); FHIR export 0 validator errors (#332); dependency audit (#330); Playwright chromium 35/35 and axe 24/24 (#334, #338); k6 local run (#340); ZAP baseline and fixes (#341, #342, #344) | `docs/qa`, `docs/project/risk-register.md` |
 | No beta, launch, hypercare, demo or retro; G4, G5-H and the release gate are NOT READY | `docs/gates/G4.md`, `docs/gates/G5-H.md`, `docs/qa/readiness-v1.md` |
 | Terraform never planned or applied; EMF metrics, AppConfig reader and fallback provider not verified in deployment | Run 7 and 8 handovers |
 | No real CT, no GPU or TotalSegmentator run; weights licence LIC-015 is VERIFY | `docs/gates/G0-R-CT.md`, `docs/mlops/gpu-serving.md`, `data/license-register.csv` |
-| Cornerstone3D is a slice-stack adapter plus a lazy-load change (#293); no bundle gate decision | `apps/web/src/features/ct-viewer` |
+| Cornerstone3D is a slice-stack adapter plus a lazy-load change (#293); bundle-size script and report merged (#337), gate value is the owner's | `apps/web/src/features/ct-viewer`, `docs/qa` |
 | Mesh axes not registered to patient or template; registration tested on synthetic landmarks only | S23-T221, S23-T222 (PRs #283, #286) |
 | CT hazard rows are drafts awaiting CSO (HZ-028..037); RDR-002 unsigned | `safety/hazard-log-ct-draft.csv`, `regulatory/RDR-002.md` |
 | No real partner data; DSA, annotation guide and pilot kit are drafts; G1-D round 2 NOT READY | `data/partnership-plan.md`, `data/G1-D-r2.md`, `docs/gates/G1-D.md` |
 | No model F1 on golden-v2/v3; Tier-L thresholds uncalibrated (needs predictions) | Run 7 handover |
 | ICD-10 J/N codes held by licence gate LIC-002; LOINC codes from memory (LIC-003) | Run 7 handover |
 | Distillation is a plan only; break-even uses placeholder inputs | `docs/ai/distill-plan.md`, `docs/mlops/break-even.md` |
-| Playwright, k6 and ZAP never run | Run 8 handover |
+| Playwright firefox and webkit not run (host libs); k6 only on the local stack, not staging; NFR-04 end-to-end unmeasured | #334, #338, #340 |
+| Burned-in text OCR unvalidated on real CT (real PaddleOCR path not run; single full-range window) | #326, R43, R50 |
+| CT mesh manifest confirm decision open; findings keep the template fallback | #328, #335, R49 |
 
 ## 2. Themes
 Ordered by dependency, not by value; the owner prioritises (section 5).

@@ -41,6 +41,8 @@ test: ## Run all unit tests
 	pnpm test
 bundle-size: ## Per-route first-load JS from a built apps/web (run pnpm --filter @medilens/web build first)
 	python3 tools/web/bundle_size.py
+bundle-check: ## Fail if apps/web build exceeds the ADR-0008 bundle budgets (build first)
+	python3 tools/web/bundle_size.py --max-first-load-kb 180 --max-lazy-kb 150 --lazy-allow 'static/chunks/cornerstone*=1000'
 
 coverage: ## Coverage: API (overall + domain layers) and web
 	uv run pytest apps/api --cov=medilens --cov-report=term --cov-report=json:coverage-api.json
@@ -72,4 +74,4 @@ governance: ## Run the CI governance checks locally
 	@paths=""; for p in regulatory docs/ux apps/web/messages; do [ -e "$$p" ] && paths="$$paths $$p"; done; \
 	[ -z "$$paths" ] || python3 .claude/skills/medilens-regulatory-privacy-officer/scripts/claims_lint.py $$paths
 
-.PHONY: help setup up down api-dev web-dev worker-dev migrate api-client lint api-lint format typecheck test e2e load skills-check skills-sync skills-package governance coverage i18n-check tf-check
+.PHONY: help setup up down api-dev web-dev worker-dev migrate api-client lint api-lint format typecheck test e2e load skills-check skills-sync skills-package governance coverage i18n-check tf-check bundle-check

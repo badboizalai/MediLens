@@ -9,8 +9,9 @@ const origin = (url) => {
   }
 };
 
-/** @param {{ prod: boolean, nonce: string, apiOrigin?: string, storageOrigin?: string }} o */
-export function buildCsp({ prod, nonce, apiOrigin, storageOrigin }) {
+/** @param {{ prod: boolean, nonce: string, upgradeInsecure?: boolean, apiOrigin?: string, storageOrigin?: string }} o */
+// upgradeInsecure=false is only for serving prod over plain http locally (e2e); WebKit would rewrite http://localhost to https.
+export function buildCsp({ prod, nonce, apiOrigin, storageOrigin, upgradeInsecure = true }) {
   return [
     "default-src 'self'",
     // Next stamps the nonce on its scripts; 'strict-dynamic' trusts the chunks they load.
@@ -29,7 +30,7 @@ export function buildCsp({ prod, nonce, apiOrigin, storageOrigin }) {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    ...(prod ? ['upgrade-insecure-requests'] : []),
+    ...(prod && upgradeInsecure ? ['upgrade-insecure-requests'] : []),
   ].join('; ');
 }
 

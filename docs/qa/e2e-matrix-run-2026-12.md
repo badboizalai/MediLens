@@ -42,3 +42,5 @@ Triage: environment/load flake (single Next dev server compiling routes on deman
 Both the Playwright `webServer` and `make e2e-docker` now run `tests/e2e/serve-prod.sh [port]`: `next build`, copy `.next/static` and `public` beside the standalone `server.js` (`output: standalone` rejects `next start`), then `node server.js`. `reuseExistingServer` is unchanged. The make readiness wait is 10 min (build included).
 Verified (docker image, 4 workers): chromium 35/35 twice; firefox 35/35 once.
 Known gap: webkit 20/35 (15 fail, repeatable) against the production server. The prod CSP carries `upgrade-insecure-requests` (`apps/web/next.config.headers.mjs`), so WebKit upgrades `http://localhost` scripts to https and hydration never runs ("Error performing TLS handshake"). Not a test defect; needs a product/config decision (for example omit the directive when serving plain http for e2e), so webkit stays on the dev server until then.
+
+R11-D04: fixed. `CSP_UPGRADE_INSECURE=0` (read per request in middleware, set by `tests/e2e/serve-prod.sh`) omits `upgrade-insecure-requests`; production keeps it by default.

@@ -42,3 +42,12 @@ ignore = ["S101", "E501", "N818", "UP038"]
 [tool.uv]
 # vietocr 0.3.13 pins pillow==10.2.0 exactly (R11-01c); inference works on current Pillow, see docs/security/dependency-audit-2026-12.md
 override-dependencies = ["pillow>=12.3", "gdown>=5.2.2"]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }

@@ -21,6 +21,24 @@ All Critical/High remaining are in the optional `ocr` extra (worker); none in th
 
 Tests: `uv sync` OK, `make lint` OK, `uv run pytest apps/worker/tests -q -x` passed. API tests not run (need Testcontainers; change to opentelemetry-api is a patch-level transitive bump).
 
+### Run 11 follow-up (R11-01c)
+
+Decided by AI under owner's full authority 2026-12-05, owner may revert.
+
+- Counts (same commands as above, severity by the same OSV method), `origin/main` lock vs this PR: before Critical 5, High 36, Medium 17, Low 1; after Critical 1, High 0, Medium 1, Low 1.
+- Eval gate: the offline bake-off (`ml/eval/ocr_bakeoff`, golden-v0 synthetic, 85 pages, CPU, no paid API) was re-run on the new stack, raw and with `--preprocess`, and compared per page with the committed results from the old stack (`results/golden-v0.json`, `results/preprocess-*-pre.json`): 170 rows each, 0 pages differ. CER is identical: raw paddle 15.63%, vietocr 4.40%; preprocess paddle 15.70%, vietocr 4.18%. The worker tests that need the `ocr` extra (`tests/ocr`, `imaging/test_burned_in.py`, `intake/test_validate.py`) were run against the new stack and pass with no skips. `uv run pytest apps/worker/tests` passes (some OCR tests skip without the extra).
+
+| Package | Action | Evidence |
+|---|---|---|
+| pillow 10.2.0 | Fixed: 12.3.0 (py<3.15 on 3.10; 13.0.0 on newer Python). `override-dependencies = ["pillow>=12.3"]` (root and bake-off `pyproject.toml`) overrides vietocr's exact `==10.2.0` pin; vietocr stays. | Eval identical (above). Audit: no pillow advisories left. |
+| paddlepaddle 2.6.2 | Fixed: upgraded to 3.3.1 in the worker `ocr` extra and the bake-off. | Eval identical to the digit (above). |
+| protobuf 3.20.2 | Fixed: 7.36.2 (`uv lock --upgrade-package protobuf`); the old pin came only from paddlepaddle 2.6.2. | Eval identical with protobuf 7.36.2; paddle imports and runs. |
+| gdown 4.4.0 | Fixed: 6.5.2 via `override-dependencies = ["gdown>=5.2.2"]` (vietocr pins 4.4.0). | VietOCR weight download is skipped when the file exists; the eval loaded cached weights, so a first-time download with gdown 6.x is not exercised. |
+| imgaug 0.4.0 | Not fixed, justified (CVE-2026-31235 / PYSEC-2026-356, Critical): no fixed release. It cannot be removed: `paddleocr` imports it at runtime (with imgaug uninstalled, both engines fail with `ModuleNotFoundError: imgaug`). The flaw is in `imgaug.multicore.BackgroundAugmenter` (pickle over a multiprocessing queue), which nothing in paddleocr, vietocr or our code references; only training augmentation uses it. Residual risk: low while the `ocr` extra runs inference only on our own pipeline input. Tracked as R51. |
+| setuptools 80.10.2 | Not fixed (Medium + Low): held `<81` because vietocr and paddle import `pkg_resources`, which later setuptools removes. Revisit when vietocr drops it. |
+
+Not exercised: GPU, Windows and macOS wheels (lock resolves them; CPU Linux only was run).
+
 ## JavaScript
 - Tool: pnpm 9.15.0 `pnpm audit` (npm advisory DB). Commands: `pnpm audit --json`, `pnpm audit --prod --json`.
 - Counts before (all): Critical 7, High 9, Moderate 28, Low 4. Prod only: Critical 1, High 3, Moderate 6.

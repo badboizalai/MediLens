@@ -1282,13 +1282,13 @@ apps/web/src/
 
 | Chỉ số | Ngân sách |
 | --- | --- |
-| JS initial (route app) | ≤ 200 KB gzip; viewer chunk tải riêng ≤ 350 KB gzip |
+| JS initial (route app) | Theo [ADR-0008](../architecture/adr/0008-bundle-size-budget.md): first-load ≤ 180 KB gzip mỗi route; mỗi lazy chunk ≤ 150 KB gzip; nhóm CT `cornerstone*` ≤ 1000 KB; codec wasm ≤ 700 KB. _Đã thay bởi ADR-0008 (số cũ: ≤ 200 KB gzip; viewer chunk ≤ 350 KB gzip)._ |
 | LCP / INP / CLS | ≤ 2.5 s / ≤ 200 ms / ≤ 0.1 (p75 thực tế, đo bằng web-vitals → CloudWatch RUM) |
 | Model 3D | ≤ 5 MB, tải ≤ 3 s trên 4G; hiển thị 2D trong lúc tải |
 | FPS | ≥ 50 desktop, ≥ 30 mobile tầm trung; draw calls ≤ 100 |
 | Bộ nhớ GPU | Dispose geometry/texture khi rời trang (tránh rò rỉ) |
 
-CI chặn PR nếu bundle vượt ngân sách (size-limit) hoặc Lighthouse CI < 90 ở trang công khai.
+CI chặn PR nếu bundle vượt ngân sách (`make bundle-check`, ADR-0008; bước CI chờ owner merge, xem R55; size-limit đã thay thế) hoặc Lighthouse CI < 90 ở trang công khai.
 
 ### 18.5 Accessibility & nội dung
 

@@ -42,6 +42,6 @@ The two NUL-byte ST202 cases (PATCH field, consent grant: 400 since S14-T133) an
 
 ## Open items
 
-- R11-D04: `tests/dast/idor_probe.py` crashes with `KeyError: 'upload_id'` since the CT upload routes (`/v1/ct-uploads/{upload_id}/...`) were added; it needs victim ids for them. Outside this task's paths (`tests/dast`).
+- **Fixed in R11-D05 (#365): 62 probes, 0 leaks.** R11-D04: `tests/dast/idor_probe.py` crashes with `KeyError: 'upload_id'` since the CT upload routes (`/v1/ct-uploads/{upload_id}/...`) were added; it needs victim ids for them. Outside this task's paths (`tests/dast`).
 - Warnings, not defects: 3 operations (`/v1/admin/*`, document upload as admin) only return 403 for the patient token by design; some id routes still return 404 for fuzzed ids (no `upload_id` seed). Seed CT uploads in `tests/dast/seed.py` to deepen coverage.
 - `packages/api-client/src/schema.d.ts` was not regenerated: it needs the pinned `openapi-typescript` via network; the OpenAPI changes are constraints (`enum`, `pattern`, `minLength`), a 404 response and the SSE schema.

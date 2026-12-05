@@ -71,7 +71,7 @@ Tests: `pnpm install --frozen-lockfile` OK, `tsc --noEmit` clean, `vitest run` 3
 ## Run 11 follow-up (R11-01b): zod 3.24.1 -> 4.6.7
 - Changed: zod 3.24.1 -> 4.6.7 (apps/web only; no other package uses zod, no @hookform/resolvers in repo). One API fix: `z.record(z.string())` -> `z.record(z.string(), z.string())` in `lib/api/client.ts` (single-arg record removed in v4). `.uuid()`, `.default()`, `issue.message` usage needed no change; no validation behaviour changed, so no new test.
 - Counts before: all 19 (1 Low, 17 Moderate, 1 High); prod 7 (6 Moderate, 1 High zod GHSA-mrhx-c7xc-m3w5). After: all 18 (1 Low, 17 Moderate, 0 High, 0 Critical); prod 6 Moderate, 0 High, 0 Critical.
-- Bundle: worst route `/[locale]/(app)/documents/[id]/review` first-load 162.9 KB (R10-13) -> 174.3 KB gzip (+11.4 KB, zod 4 core is larger); within the ADR-0008 budget, `make bundle-check` exit 0. `zod/mini` not adopted (no speculative optimisation).
+- Bundle: worst route `/[locale]/(app)/documents/[id]/review` first-load 162.9 KB (R10-13) -> 174.3 KB gzip (+11.4 KB, zod 4 core is larger); within the ADR-0008 budget, `make bundle-check` exit 0. `zod/mini` not adopted (no speculative optimisation). Not reproducible; measured 237.4 KB on main, fixed to 157.9 KB by zod/mini (R11-D03, #358).
 - Tests: web 39 files / 267 tests pass; `tsc --noEmit` clean; web build OK; `make lint` OK.
 - Decision: decided by AI under owner's full authority 2026-12-05, owner may revert.
 - CSP fix (round 2): zod 4 probes JIT with `new Function`, which the production CSP (no unsafe-eval) reports as a violation; all web imports now go through `apps/web/src/lib/zod.ts`, which sets `z.config({ jitless: true })` (test: `src/__tests__/zod-jitless.test.ts`).

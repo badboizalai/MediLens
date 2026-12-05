@@ -18,6 +18,7 @@ class PageStore(Protocol):
     def save_ocr(self, document_id: str, pages: list[OcrPage]) -> None: ...
     def ocr_pages(self, document_id: str) -> list[OcrPage]: ...
     def save_retake(self, document_id: str, page: int, reason: RetakeReason) -> None: ...
+    def save_ct(self, document_id: str, name: str, data: bytes) -> None: ...  # ct/{doc}/{name}
 
 
 class InMemoryPageStore:
@@ -28,6 +29,7 @@ class InMemoryPageStore:
         self.pre: dict[str, list[PreprocessedPage]] = {}
         self.ocr: dict[str, list[OcrPage]] = {}
         self.retakes: dict[str, tuple[int, RetakeReason]] = {}
+        self.ct: dict[str, bytes] = {}  # ct/{document_id}/{name} -> de-identified bytes
 
     def upload_info(self, key: str) -> tuple[int, str | None]:
         return len(self.uploads[key]), self.scan.get(key)
@@ -55,6 +57,9 @@ class InMemoryPageStore:
 
     def save_retake(self, document_id: str, page: int, reason: RetakeReason) -> None:
         self.retakes[document_id] = (page, reason)
+
+    def save_ct(self, document_id: str, name: str, data: bytes) -> None:
+        self.ct[f"ct/{document_id}/{name}"] = data
 
 
 def run_preprocess(document_id: str, store: PageStore) -> None:

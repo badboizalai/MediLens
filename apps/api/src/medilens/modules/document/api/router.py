@@ -7,13 +7,15 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Response
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from redis import Redis
 from sqlalchemy.orm import Session, sessionmaker
 
 from medilens.core.config import get_settings
 from medilens.core.db import make_engine, make_session_factory
 from medilens.core.flags import flag_enabled
 from medilens.modules.document.application.rate_limit import (
+    MINUTE,
     InMemoryLimiter,
     TooManyRequests,
     UsageLimiter,
@@ -22,6 +24,7 @@ from medilens.modules.document.application.rate_limit import (
 from medilens.modules.document.application.service import UploadService
 from medilens.modules.document.application.status_stream import Clock, watch_status
 from medilens.modules.document.domain.models import (
+    CT_MAX_PARTS,
     CT_PART_BYTES,
     CT_PRESIGN_TTL_SECONDS,
     DocumentNotFound,
@@ -35,6 +38,7 @@ from medilens.modules.document.domain.ports import (
     ObjectStorage,
     PageImages,
 )
+from medilens.modules.document.infra.redis_limiter import RedisLimiter
 from medilens.modules.document.infra.s3_storage import (
     S3DsrStorage,
     S3PageImages,
@@ -119,6 +123,9 @@ def get_dsr_storage() -> DsrStorage:
 
 @lru_cache
 def get_limiter() -> UsageLimiter:
+    cfg = get_settings()
+    if cfg.rate_limit_backend == "redis":
+        return RedisLimiter(Redis.from_url(cfg.redis_url, socket_timeout=0.5))
     return InMemoryLimiter()
 
 
@@ -258,6 +265,53 @@ def request_ct_upload(
     return CtUploadResponse(
         upload_id=doc.id,
         parts=[CtPartOut(part_number=n, size_bytes=s, url=u) for n, s, u in parts],
+    )
+
+
+class CtRepresignPart(BaseModel):
+    part_number: int = Field(ge=1, le=CT_MAX_PARTS)
+    size_bytes: int = Field(ge=1, le=CT_PART_BYTES)  # must equal the size of the part to PUT
+
+
+class CtRepresignRequest(BaseModel):
+    parts: list[CtRepresignPart] = Field(min_length=1, max_length=CT_MAX_PARTS)
+
+    @field_validator("parts")
+    @classmethod
+    def _unique(cls, v: list[CtRepresignPart]) -> list[CtRepresignPart]:
+        if len({p.part_number for p in v}) != len(v):
+            raise ValueError("duplicate part numbers")
+        return v
+
+
+class CtRepresignResponse(BaseModel):
+    parts: list[CtPartOut]
+    method: str = "PUT"
+    expires_in: int = CT_PRESIGN_TTL_SECONDS
+
+
+@router.post(
+    "/ct-uploads/{upload_id}/parts:presign",
+    response_model=CtRepresignResponse,
+    responses=_PROBLEMS,
+    dependencies=[Depends(require_ct_enabled)],
+)
+def represign_ct_parts(
+    upload_id: UUID,
+    body: CtRepresignRequest,
+    user: Annotated[Principal, Depends(get_current_user)],
+    service: Annotated[UploadService, Depends(get_service)],
+    limiter: Annotated[UsageLimiter, Depends(get_limiter)],
+) -> CtRepresignResponse:
+    """Fresh part URLs (same TTL) for a slow upload; only while the upload is still open."""
+    wait = limiter.hit(f"upload-rate:{user.sub}", get_settings().upload_requests_per_minute, MINUTE)
+    if wait is not None:
+        raise TooManyRequests("Too many upload requests; slow down.", wait)
+    parts = service.represign_ct_parts(
+        user.sub, upload_id, [(p.part_number, p.size_bytes) for p in body.parts]
+    )
+    return CtRepresignResponse(
+        parts=[CtPartOut(part_number=n, size_bytes=s, url=u) for n, s, u in parts]
     )
 
 

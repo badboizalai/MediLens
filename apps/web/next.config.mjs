@@ -4,11 +4,7 @@ import { buildSecurityHeaders } from './next.config.headers.mjs';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n.ts');
 
-const securityHeaders = buildSecurityHeaders({
-  prod: process.env.NODE_ENV === 'production',
-  apiOrigin: process.env.NEXT_PUBLIC_API_BASE_URL,
-  storageOrigin: process.env.NEXT_PUBLIC_STORAGE_ORIGIN,
-});
+const securityHeaders = buildSecurityHeaders();
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {

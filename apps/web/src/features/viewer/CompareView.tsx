@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { ctViewerEnabled } from '../ct-viewer/flag';
+import { useCtViewerEnabled } from '../ct-viewer/flag';
 import { KNOWN_REGIONS } from '../ct-viewer/regions';
 
 export type CompareMode = 'template' | 'personal' | 'side-by-side';
@@ -20,7 +20,8 @@ const noop = () => {};
 export function CompareView({ url, stub }: { url?: string; stub?: boolean }) {
   const t = useTranslations('ctCompare');
   const [mode, setMode] = useState<CompareMode>('side-by-side');
-  if (!ctViewerEnabled() || !url || stub) return null;
+  const enabled = useCtViewerEnabled();
+  if (!enabled || !url || stub) return null;
   const pane = (kind: 'template' | 'personal') => (
     <figure key={kind} className="min-w-0 flex-1">
       <div role="img" aria-label={t(kind === 'template' ? 'canvasTemplate' : 'canvasPersonal')} className="h-80 w-full rounded-lg bg-[var(--ml-color-brand-surface)] ring-1 ring-[var(--ml-color-brand-border)]">

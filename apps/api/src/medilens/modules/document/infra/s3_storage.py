@@ -111,6 +111,10 @@ class S3Storage:
         r = self._client.list_multipart_uploads(Bucket=self._bucket, Prefix=key)
         return [u["UploadId"] for u in r.get("Uploads", []) if u["Key"] == key]
 
+    def open_upload_id(self, key: str) -> str | None:
+        ids = self._upload_ids(key)
+        return ids[0] if ids else None
+
     def complete_multipart(self, key: str) -> bool:
         # The upload id is looked up, not stored: no schema change and no client-supplied id.
         ids = self._upload_ids(key)

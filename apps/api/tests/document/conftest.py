@@ -66,6 +66,9 @@ class FakeStorage:
     ) -> str:
         return f"https://storage.test/{key}?uploadId={upload_id}&partNumber={part_number}"
 
+    def open_upload_id(self, key: str) -> str | None:
+        return f"mpu-{key}" if key in self.parts else None
+
     def complete_multipart(self, key: str) -> bool:
         parts = self.parts.pop(key, None)
         if not parts:

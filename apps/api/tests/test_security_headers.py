@@ -47,3 +47,10 @@ def test_security_headers_on_every_response() -> None:
         assert "max-age=" in r.headers["strict-transport-security"]
         assert r.headers["referrer-policy"] == "no-referrer"
         assert r.headers["cross-origin-resource-policy"] == "same-origin"  # ZAP 90004
+
+
+def test_docs_get_restrictive_csp() -> None:
+    # ZAP 10038 (R10-10): Swagger UI had no CSP. Docs are off in prod; this covers dev/staging.
+    csp = _client().get("/docs").headers["content-security-policy"]
+    assert "default-src 'none'" in csp and "frame-ancestors 'none'" in csp
+    assert "connect-src 'self'" in csp and "'unsafe-eval'" not in csp

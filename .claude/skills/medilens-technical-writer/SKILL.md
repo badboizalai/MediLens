@@ -6,7 +6,7 @@ compatibility: scripts/i18n_check.py needs Python 3.10+ (standard library only).
 metadata:
   project: MediLens
   role: technical-writer
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # MediLens Technical Writer & Localization

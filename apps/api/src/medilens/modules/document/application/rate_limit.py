@@ -1,7 +1,8 @@
 """Per-user upload rate limit, daily quota and SSE stream cap (SEC-AP-08, AC-07).
 
-Keys are the authenticated subject, never an IP. shortcut: state is per process, so N API tasks
-allow N x the limit; use Redis INCR+EXPIRE (settings.redis_url) behind this port when scaled out.
+Keys are the authenticated subject, never an IP. InMemoryLimiter is per process (local/tests);
+with several API tasks use RedisLimiter (document/infra/redis_limiter.py), selected by
+settings.rate_limit_backend, so the limits hold across instances.
 """
 
 import math

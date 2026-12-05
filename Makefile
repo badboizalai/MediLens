@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-COMPOSE := docker compose -f infra/docker-compose.yml --env-file .env
+COMPOSE := docker compose -f infra/docker-compose.yml $(if $(wildcard .env),--env-file .env)
 
 help: ## Show targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-16s\033[0m %s\n",$$1,$$2}'
@@ -39,6 +39,9 @@ typecheck: ## Type checks
 test: ## Run all unit tests
 	uv run pytest
 	pnpm test
+bundle-size: ## Per-route first-load JS from a built apps/web (run pnpm --filter @medilens/web build first)
+	python3 tools/web/bundle_size.py
+
 coverage: ## Coverage: API (overall + domain layers) and web
 	uv run pytest apps/api --cov=medilens --cov-report=term --cov-report=json:coverage-api.json
 	python3 -c "import json;f=json.load(open('coverage-api.json'))['files'];d=[v['summary'] for k,v in f.items() if '/domain/' in k.replace(chr(92),'/')];c=sum(x['covered_lines'] for x in d);n=sum(x['num_statements'] for x in d);print(f'API domain layers: {c}/{n} = {100*c/max(n,1):.1f}%')"
@@ -57,6 +60,8 @@ skills-sync: ## Sync canonical project-context into all skills
 	python3 tools/sync_skill_context.py
 skills-package: ## Zip each skill into dist/skills
 	tools/package_skills.sh
+tf-check: ## terraform fmt + init -backend=false + validate (no creds)
+	@export AWS_EC2_METADATA_DISABLED=true; terraform fmt -check -recursive -diff infra/terraform && for d in infra/terraform/modules/* infra/terraform/envs/* infra/terraform/org; do echo "== $$d"; (cd $$d && terraform init -backend=false -input=false >/dev/null && terraform validate) || exit 1; done
 governance: ## Run the CI governance checks locally
 	python3 tools/validate_skills.py
 	uv run --with jsonschema python tools/check_contracts.py
@@ -67,4 +72,4 @@ governance: ## Run the CI governance checks locally
 	@paths=""; for p in regulatory docs/ux apps/web/messages; do [ -e "$$p" ] && paths="$$paths $$p"; done; \
 	[ -z "$$paths" ] || python3 .claude/skills/medilens-regulatory-privacy-officer/scripts/claims_lint.py $$paths
 
-.PHONY: help setup up down api-dev web-dev worker-dev migrate api-client lint api-lint format typecheck test e2e load skills-check skills-sync skills-package governance coverage i18n-check
+.PHONY: help setup up down api-dev web-dev worker-dev migrate api-client lint api-lint format typecheck test e2e load skills-check skills-sync skills-package governance coverage i18n-check tf-check

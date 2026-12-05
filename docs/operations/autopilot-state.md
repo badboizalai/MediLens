@@ -383,7 +383,9 @@ Owner PRs #146, #192, #235, #243, #281 untouched. Removed old worktrees state-ru
 | R10-07 | Shared Redis rate limiter (upload fail-open, SSE fail-closed) | backend | sonnet | medium (r2 sonnet low) | document rate_limit.py, infra/redis_limiter.py, get_limiter, config | — | merged | feat/R10-07-shared-rate-limiter | #325 | 2 |
 | R10-08 | Playwright + axe (chromium 33/35, axe 24/24 clean; suite mocks API) | qa+frontend | sonnet | medium | docs/qa/e2e-a11y-run-2026-12.md | — | merged | test/R10-08-e2e-axe-local | #334 | 1 |
 | R10-09 | k6 local: smoke p95 5 ms; read 200/s p95 162 ms but 166.7 rps < 190 (single host); NFR-04 not measured | qa/sre | sonnet | medium | docs/qa/load-run-2026-12.md, tests/load/seed.py | stack slot | merged | test/R10-09-k6-local | #340 | 1 |
-| R10-10 | OWASP ZAP baseline vs local stack, triage, fix H/M | security | opus | high | docs/security/, header fixes | stack slot | in-progress | test/R10-10-zap-baseline | | |
+| R10-10 | ZAP 2.17.1 baseline (web, API, OpenAPI, /docs): High 0; 5 Medium types → /docs CSP fixed, web script nonce (D07) | security | opus | high | docs/security/zap-baseline-2026-12.md, core/middleware.py, tests | stack slot | merged | test/R10-10-zap-baseline | #341 | 1 |
+| R10-D07 | Web nonce CSP, drop script-src unsafe-inline (ZAP 10055) | security+frontend | opus | high | apps/web middleware.ts, next.config.headers.mjs, tests | R10-10 | merged | fix/R10-D07-web-csp-nonce | #342 | 1 |
+| R10-D08 | Localized dynamic not-found so 404 scripts carry the nonce; bad locale → 404 | frontend | sonnet | medium | apps/web [locale]/not-found, [...rest], layout, messages | R10-D07 | in-review (#343 auto-closed when base branch deleted; reopened) | fix/R10-D08-localized-not-found | #344 | 1 |
 | R10-11 | FHIR bundles through HL7 validator 7.0.9: 0 errors, no fix needed | clinical-informaticist | sonnet | medium | tools/fhir, docs/interop | — | merged | fix/R10-11-fhir-validator | #332 | 1 |
 | R10-12 | terraform fmt + validate on every module/env (all clean; `make tf-check`) | devops | sonnet | low | Makefile, infra/terraform/README.md | — | merged | chore/R10-12-terraform-validate | #327 | 1 |
 | R10-13 | Bundle-size script + report (worst route 162.9 KB gz; Cornerstone3D +869 KB gz lazy) | frontend | sonnet | medium | tools/web, tools/tests, docs/qa, Makefile | — | merged | perf/R10-13-bundle-size | #337 | 1 |
@@ -394,7 +396,7 @@ Owner PRs #146, #192, #235, #243, #281 untouched. Removed old worktrees state-ru
 | R10-D03 | Host lacks browser libs (firefox/webkit) | — | — | — | host | — | blocked: owner (`playwright install-deps` or CI runner) | | | |
 | R10-D04 | make up/down fail without .env; R10-D05 local ct_viewer_enabled setting | devops+backend | sonnet | low | Makefile, core/config.py, feature-flags.md | — | merged | fix/R10-D04-local-dev-flags | #336 | 1 |
 | R10-D06 | Load seed granted only one of the two upload-gating consents (harness) | qa | sonnet | medium | tests/load/seed.py | R10-09 | merged (in #340) | test/R10-09-k6-local | #340 | 1 |
-| R10-15 | Risk register R44 + Run 10 risks + roadmap gap table | product | haiku | low | docs/project/risk-register.md, docs/plan/year-2-roadmap.md | end | todo | | | |
+| R10-15 | Risk register R44 + Run 10 risks + roadmap gap table | product | haiku | low | docs/project/risk-register.md, docs/plan/year-2-roadmap.md | end | in-progress (resumed 11:05) | docs/R10-15-risk-register-roadmap | | | |
 
 ## Run 10 batches
 - **Batch 1** (04:55, 5 GB available): R10-01 (opus high), R10-02, R10-03, R10-04, R10-07 (sonnet medium), R10-05, R10-12 (sonnet low), R10-14 (sonnet medium). Heavy: R10-04 (web). R10-11/R10-13 heavy → batch 2; stack tasks R10-08 → R10-09 → R10-10 serialized.
@@ -403,6 +405,8 @@ Owner PRs #146, #192, #235, #243, #281 untouched. Removed old worktrees state-ru
 - Merged #328, #330, #332–#334 (06:30). #335 r1 CHANGES REQUESTED (manifest flattened into reviewable extraction_fields) → r2 fields=[]. #331 had no CI because of a router.py import conflict with #325 → orchestrator merged main. #332: orchestrator pinned the validator jar to 7.0.9.
 - **Batch 3** (06:15): R10-09 (stack slot), R10-D01/D02, R10-D04/D05.
 - Merged #331, #335–#340 (07:00–08:00) on green python + web CI. **Batch 4**: R10-06 (sonnet medium), then R10-10 ZAP (opus high, stack slot).
+
+- **Resume** (2026-12-05 11:03, 8 GB available): previous orchestrator stopped after merging #341/#342. #343 (D08) was auto-closed by GitHub when its base branch was deleted → reopened as #344 (comment on #343). R10-15 resumed in its worktree (haiku low).
 
 ## Run 10 decisions
 - R10-02: CT segmentation manifest is stored by the worker (`ct/{doc}/manifest.json`) and ingested by the API through an event (R10-02b), never written by the worker into clinical tables (ADR-0005/0006 pattern). The ingested run stays `completed`, not `confirmed`.

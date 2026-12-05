@@ -1,10 +1,13 @@
 resource "aws_lb" "this" {
+  #checkov:skip=CKV2_AWS_76:False positive: KnownBadInputs (Log4j) is attached via dynamic "rule" in edge-security, which Checkov cannot resolve.
+  #checkov:skip=CKV_AWS_91:Open follow-up: ALB access logs need a bucket with the ELB delivery policy (see report, R11-D).
   name                       = var.name
   load_balancer_type         = "application"
   internal                   = false
   subnets                    = var.subnet_ids
   security_groups            = var.security_group_ids
   drop_invalid_header_fields = true
+  enable_deletion_protection = var.deletion_protection
   tags                       = var.tags
 }
 

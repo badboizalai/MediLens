@@ -76,6 +76,7 @@ resource "aws_security_group" "db" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "alb_https" {
+  description       = "alb https"
   security_group_id = aws_security_group.alb.id
   ip_protocol       = "tcp"
   from_port         = 443
@@ -84,6 +85,8 @@ resource "aws_vpc_security_group_ingress_rule" "alb_https" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "alb_http" {
+  #checkov:skip=CKV_AWS_260:Accepted: port 80 on the public ALB only serves a 301 redirect to 443.
+  description       = "alb http"
   security_group_id = aws_security_group.alb.id
   ip_protocol       = "tcp"
   from_port         = 80
@@ -92,6 +95,7 @@ resource "aws_vpc_security_group_ingress_rule" "alb_http" {
 }
 
 resource "aws_vpc_security_group_egress_rule" "alb_to_app" {
+  description                  = "alb to app"
   security_group_id            = aws_security_group.alb.id
   ip_protocol                  = "tcp"
   from_port                    = 8000
@@ -100,6 +104,7 @@ resource "aws_vpc_security_group_egress_rule" "alb_to_app" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "app_from_alb" {
+  description                  = "app from alb"
   security_group_id            = module.network.app_security_group_id
   ip_protocol                  = "tcp"
   from_port                    = 8000
@@ -108,6 +113,7 @@ resource "aws_vpc_security_group_ingress_rule" "app_from_alb" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "db_from_client" {
+  description                  = "db from client"
   for_each                     = { app = module.network.app_security_group_id, worker = module.network.worker_security_group_id }
   security_group_id            = aws_security_group.db.id
   ip_protocol                  = "tcp"
@@ -117,6 +123,7 @@ resource "aws_vpc_security_group_ingress_rule" "db_from_client" {
 }
 
 resource "aws_vpc_security_group_egress_rule" "client_to_db" {
+  description                  = "client to db"
   for_each                     = { app = module.network.app_security_group_id, worker = module.network.worker_security_group_id }
   security_group_id            = each.value
   ip_protocol                  = "tcp"
@@ -126,6 +133,7 @@ resource "aws_vpc_security_group_egress_rule" "client_to_db" {
 }
 
 resource "aws_vpc_security_group_egress_rule" "client_https" {
+  description       = "client https"
   for_each          = { app = module.network.app_security_group_id, worker = module.network.worker_security_group_id }
   security_group_id = each.value
   ip_protocol       = "tcp"

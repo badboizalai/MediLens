@@ -9,7 +9,7 @@ dependencies = [
   "tomli>=2; python_version < '3.11'",
   "numpy<2",
   "setuptools<81",  # vietocr/paddle import pkg_resources
-  "paddlepaddle==2.6.2",
+  "paddlepaddle==3.3.1",
   "paddleocr==2.8.1",
   "vietocr==0.3.13",
   "torch>=2.2",
@@ -38,3 +38,7 @@ ignore = ["S101", "E501", "N818", "UP038"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S"]
+
+[tool.uv]
+# vietocr 0.3.13 pins pillow==10.2.0 exactly (R11-01c); inference works on current Pillow, see docs/security/dependency-audit-2026-12.md
+override-dependencies = ["pillow>=12.3", "gdown>=5.2.2"]

@@ -75,6 +75,7 @@ locals {
 
 # Only api/worker may reach the services, on their port only.
 resource "aws_vpc_security_group_ingress_rule" "internal_from_caller" {
+  description                  = "internal from caller"
   for_each                     = local.svc_callers
   security_group_id            = aws_security_group.internal[each.value.svc].id
   ip_protocol                  = "tcp"
@@ -84,6 +85,7 @@ resource "aws_vpc_security_group_ingress_rule" "internal_from_caller" {
 }
 
 resource "aws_vpc_security_group_egress_rule" "caller_to_internal" {
+  description                  = "caller to internal"
   for_each                     = local.svc_callers
   security_group_id            = local.callers[each.value.caller]
   ip_protocol                  = "tcp"
@@ -94,6 +96,7 @@ resource "aws_vpc_security_group_egress_rule" "caller_to_internal" {
 
 # Internal services reach AWS APIs (Bedrock, KMS, ECR, logs) via VPC endpoints only.
 resource "aws_vpc_security_group_egress_rule" "internal_https" {
+  description       = "internal https"
   for_each          = aws_security_group.internal
   security_group_id = each.value.id
   ip_protocol       = "tcp"
@@ -103,6 +106,7 @@ resource "aws_vpc_security_group_egress_rule" "internal_https" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "vpce_from_internal" {
+  description                  = "vpce from internal"
   for_each                     = aws_security_group.internal
   security_group_id            = module.network.vpce_security_group_id
   ip_protocol                  = "tcp"
@@ -112,6 +116,7 @@ resource "aws_vpc_security_group_ingress_rule" "vpce_from_internal" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "db_from_phi" {
+  description                  = "db from phi"
   security_group_id            = aws_security_group.db.id
   ip_protocol                  = "tcp"
   from_port                    = 5432
@@ -120,6 +125,7 @@ resource "aws_vpc_security_group_ingress_rule" "db_from_phi" {
 }
 
 resource "aws_vpc_security_group_egress_rule" "phi_to_db" {
+  description                  = "phi to db"
   security_group_id            = aws_security_group.internal["phi-service"].id
   ip_protocol                  = "tcp"
   from_port                    = 5432

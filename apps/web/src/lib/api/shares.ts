@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { ApiError } from './client';
 
 /** Typed client for apps/api sharing router (S11-T103). Scope is fixed server-side to findings:read. */

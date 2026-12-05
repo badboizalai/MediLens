@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { call } from './client';
 
 /** GET /v1/flags: client-safe feature flags, read at runtime (no build-time env). */

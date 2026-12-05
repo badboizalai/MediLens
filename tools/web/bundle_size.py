@@ -3,6 +3,9 @@
 
 Usage: python3 tools/web/bundle_size.py [--next-dir apps/web/.next] [--json]
        [--max-first-load-kb N]   exit 1 if any route's gzip first-load JS > N KB.
+       [--max-lazy-kb N]         exit 1 if any lazy chunk is > N KB gzip, except chunks
+       [--lazy-allow GLOB=KB]    matching GLOB (repeatable), whose gzip sum must be <= KB.
+Budgets: docs/architecture/adr/0008-bundle-size-budget.md (make bundle-check).
 
 First load of a route = union of JS files listed in .next/app-build-manifest.json for
 its page plus every ancestor layout (CSS excluded), like Next's own "First Load JS".
@@ -15,6 +18,7 @@ import argparse
 import gzip
 import json
 import sys
+from fnmatch import fnmatch
 from pathlib import Path
 
 # Loaded by Next itself, not via route manifests nor dynamic import().
@@ -80,11 +84,45 @@ def render(res: dict, top: int = 10) -> str:
     return "\n".join(out)
 
 
+def _allow(arg: str) -> tuple[str, float]:
+    glob, sep, kb = arg.rpartition("=")
+    if not sep or not glob:
+        raise argparse.ArgumentTypeError(f"expected GLOB=KB, got {arg!r}")
+    return glob, float(kb)
+
+
+def check(
+    res: dict, max_first_load_kb: float | None, max_lazy_kb: float | None, allow: list
+) -> list[str]:
+    """Budget violations (empty list = pass). KB = 1000 bytes gzip."""
+    fails = []
+    if max_first_load_kb is not None:
+        over = [r for r, t in res["routes"].items() if t["gzip"] > max_first_load_kb * 1000]
+        if over:
+            fails.append(f"first-load over {max_first_load_kb} KB gzip: {', '.join(over)}")
+    lazy = [c for c in res["chunks"] if c["lazy"]]
+    for glob, kb in allow:
+        total = sum(c["gzip"] for c in lazy if fnmatch(c["file"], glob))
+        if total > kb * 1000:
+            fails.append(f"lazy group {glob} is {total / 1000:.1f} KB gzip, budget {kb} KB")
+    if max_lazy_kb is not None:
+        over = [
+            f"{c['file']} ({c['gzip'] / 1000:.1f})"
+            for c in lazy
+            if c["gzip"] > max_lazy_kb * 1000 and not any(fnmatch(c["file"], g) for g, _ in allow)
+        ]
+        if over:
+            fails.append(f"lazy chunk over {max_lazy_kb} KB gzip: {', '.join(over)}")
+    return fails
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--next-dir", type=Path, default=Path("apps/web/.next"))
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--max-first-load-kb", type=float)
+    ap.add_argument("--max-lazy-kb", type=float)
+    ap.add_argument("--lazy-allow", type=_allow, action="append", default=[], metavar="GLOB=KB")
     args = ap.parse_args(argv)
     if not (args.next_dir / "app-build-manifest.json").exists():
         print(
@@ -93,15 +131,10 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     res = measure(args.next_dir)
     print(json.dumps(res, indent=2) if args.json else render(res))
-    if args.max_first_load_kb is not None:
-        limit = args.max_first_load_kb * 1000
-        over = [r for r, t in res["routes"].items() if t["gzip"] > limit]
-        if over:
-            print(
-                f"FAIL: over {args.max_first_load_kb} KB gzip: {', '.join(over)}", file=sys.stderr
-            )
-            return 1
-    return 0
+    fails = check(res, args.max_first_load_kb, args.max_lazy_kb, args.lazy_allow)
+    for f in fails:
+        print(f"FAIL: {f}", file=sys.stderr)
+    return 1 if fails else 0
 
 
 if __name__ == "__main__":

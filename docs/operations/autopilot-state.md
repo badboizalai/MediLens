@@ -366,3 +366,111 @@ Merged this run (squash, each with a B4 review + verdict, re-tested on head merg
 Final verification on main @ 3700d2d (clean worktree): api / worker / ai-gateway / phi-service pytest exit 0 (0 failures), root `uv run pytest` exit 0; lint-imports 12 kept / 0 broken; single alembic head 0010; ruff check clean; ruff format clean with repo ruff and CI ruff 0.17.2; `make governance` PASS; web lint clean, typecheck 0, vitest web 108 + design-system 16 passed, `next build` compiled; main CI success.
 Honest gaps (not claimed done): field F1 / ECE / end-to-end region accuracy need model predictions (Bedrock credentials); region accuracy 1.000 and VietOCR CER 4.18% are synthetic-only; GLBs are stylised placeholders; WebKit/iPhone e2e not run (host libs); semantic cache, quota and rate limits are per-process; regex guardrails (RT-006 open).
 Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-off (docs/gates/G2.md), G2-CS (9 hazard rows draft-pending-CSO, oncology BR-046..051, 20 KnowledgeArticles, D79 kit), D87 usability test, LIC-002/LIC-003; 3) deployment: Terraform apply (staging reviewers, kms_admin_role_arns), pgvector on RDS, `GRANT api_events_consumer`, RESULTS_BUCKET + consumer s3:GetObject extractions/*, API s3:GetObject+kms on pre/* + MEDILENS_S3_PAGES_BUCKET, NEXT_PUBLIC_STORAGE_ORIGIN incl. pages bucket, ship data/terminology in API + worker images, analytics_job definer role (S7-T69b); 4) workflow PRs (human): e2e job with `playwright install --with-deps`, pin ruff in CI and pre-commit to one version, worker image build + Trivy; 5) Bedrock access → run golden-v2 predictions and `extraction_eval run` for G2 F1/ECE; 6) remove finished worktrees under .claude/worktrees (denied to AI). Session is long → /compact before the next run.
+
+# Run 6 — S12–S14 (P3 Hardening) (owner: "Tiếp tục schedule tiến trình của dự án. Switch model phù hợp với từng tác vụ. Không cần tôi approve, toàn quyền xử lí tiếp theo.", 2026-12-02)
+- Started: 2026-12-02 21:47 +07 · main @ eade985 · AI merge under RULES A3 (never RULES.md / .claude/settings* / .github/workflows → `needs-owner`). RAM ~4 GB → max 4 workers.
+- Model rule: opus = review + security/crypto/safety-critical; sonnet = normal implementation; haiku = mechanical text.
+- Scope = AI-doable parts of D111–D140. Human-only: D122 run validation (kappa with clinicians), D123 summative usability sessions, D130 G2-CS sign-off, D131 RoE signature + external pentest, D135 UAT with people, D140 G3/G3-P sign-off, any terraform apply / real AWS.
+
+## Run 6 backlog
+| ID | Task | Owner | Model | Paths | Depends | Status | Branch | PR | Rounds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S12-T111 | Security Evidence Pack: ASVS L2 + SEC-xx → evidence map | security | opus | docs/security/evidence-pack.md | — | in-progress | docs/S12-T111-security-evidence-pack | | |
+| S12-T112 | PHI Service + AI Gateway as separate ECS services, own IAM roles, deny bedrock:InvokeModel* elsewhere (Terraform, no apply) | cloud-devops | sonnet | infra/terraform/envs/staging/services-phi-ai.tf, infra/terraform/modules/ecs-service | — | in-progress | feat/S12-T112-phi-ai-ecs-services | | |
+| S12-T113 | Per-profile DEK envelope encryption + crypto-shredding | security+backend | opus | apps/phi-service | — | in-progress | feat/S12-T113-dek-crypto-shredding | | |
+| S12-T114 | Hash-chained audit log + integrity job (SEC-AR-05) | backend+security | opus | apps/api audit module + migration 0011 | — | in-progress | feat/S12-T114-audit-hash-chain | | |
+| S12-T115 | WAF managed + rate rules, Security Hub/GuardDuty/Config (Terraform) | cloud-devops | sonnet | infra/terraform/modules/edge-security, envs/staging/security.tf | — | todo | | | |
+| S12-T116 | k6 load tests NFR-02/03/04 + local run evidence | qa | sonnet | tests/load, docs/qa/perf-report.md | — | todo | | | |
+| S12-T117 | ZAP DAST config + schemathesis fuzz vs local stack | security+qa | sonnet | tests/dast, docs/security/reviews/ | — | todo | | | |
+| S12-T118 | WCAG 2.2 AA audit + fixes | frontend | sonnet | apps/web/src, docs/qa/a11y-report.md | — | todo | | | |
+| S12-T119 | SLOs + alarms (Terraform) + one runbook per alarm + dashboard | sre | sonnet | docs/operations/slo.md, docs/runbooks/, infra/terraform/modules/observability | — | todo | | | |
+| S13-T121 | Clinical validation protocol kit (2 clinicians × 100 synthetic, kappa) | clinical-safety | sonnet | safety/validation-protocol.md, safety/validation/ | — | todo | | | |
+| S13-T123 | Summative usability script kit (use-error scenarios) | ux-ui | sonnet | docs/ux/summative.md | — | todo | | | |
+| S13-T124 | Terms, privacy notice, purpose-based consent drafts + DPIA v1 | regulatory | sonnet | regulatory/legal/, regulatory/privacy/DPIA-v1.md | — | todo | | | |
+| S13-T125 | OTIA dossier draft | regulatory | sonnet | regulatory/privacy/OTIA.md | — | todo | | | |
+| S13-T126 | Claims review of landing/store/prompts/emails (claims_lint) | regulatory | sonnet | regulatory/claims-review.md | — | todo | | | |
+| S13-T127 | Clinical Safety Case draft + hazard log update (draft-pending-CSO) | clinical-safety | opus | safety/CSC.md, safety/hazard-log.csv | S13-T121 | todo | | | |
+| S13-T128 | Incident Response Plan + tabletop script (public PHI bucket) | security | sonnet | docs/security/IR-plan.md | — | todo | | | |
+| S13-T129 | DR drill runbook + local restore rehearsal script | sre | sonnet | docs/runbooks/dr-drill.md, tools/dr/ | — | todo | | | |
+| S13-T130 | G2-CS evidence pack (NOT READY where human items remain) | qc-release | sonnet | docs/gates/G2-CS.md | T121,T123,T126,T127 | todo | | | |
+| S14-T131 | Pentest scope + rules of engagement | security | opus | docs/security/pentest-RoE.md | S12-T111 | todo | | | |
+| S14-T132 | security.txt + vulnerability disclosure policy | security | haiku | apps/web/public/.well-known/, docs/security/VDP.md | — | todo | | | |
+| S14-T133 | Fix High/Medium found by our DAST/fuzz + retest | security | opus | per finding | S12-T117 | todo | | | |
+| S14-T134 | Bias check by stratum + ECE on synthetic golden-v2 | ai-ml | sonnet | ml/eval/fairness/, docs/ai/fairness-report.md | — | todo | | | |
+| S14-T135 | UAT script kit | qa | haiku | docs/qa/uat.md | — | todo | | | |
+| S14-T136 | User guide / FAQ / API docs VI/EN completion | technical-writer | haiku | docs/user-guide/, docs/api/ | — | todo | | | |
+| S14-T137 | Support model L1/L2/L3 + SLAs + macros VI/EN | support | haiku | docs/support/ | — | todo | | | |
+| S14-T138 | Prod Terraform + blue/green + rollback test plan (code only) | cloud-devops | sonnet | infra/terraform/envs/prod, docs/runbooks/rollback.md | T112,T115 | todo | | | |
+| S14-T139 | release_gate.py run + readiness report | qc-release | sonnet | docs/qa/readiness-v1.md | most | todo | | | |
+| S14-T140 | G3 + G3-P evidence packs (NOT READY where human items remain) | qc-release | sonnet | docs/gates/G3.md, docs/gates/G3-P.md | all | todo | | | |
+| S7-T69b | analytics_job definer for cross-profile metrics read | backend | sonnet | apps/api migration | S12-T114 (migration order) | todo | | | |
+| PM-RPT | Sprint reports 12–14 + risk register refresh | product-manager | haiku | docs/project/reports/, docs/project/risk-register.md | per sprint | todo | | | |
+| BUG-16 | api/worker image fixable HIGH OS CVEs (Trivy fails every PR) | security | sonnet | apps/api/Dockerfile, apps/worker/Dockerfile | — | in-progress | fix/BUG-16-api-image-os-cves | | |
+| S12-T111b | Cognito user pool policy: password ≥ 12, MFA, lockout (SEC-ID-02/03/06) Terraform | cloud-devops+security | sonnet | infra/terraform/modules/identity, envs/staging/identity.tf | — | todo | | | |
+| S12-T111c | Refresh evidence pack after S12/S13 merges | security | sonnet | docs/security/evidence-pack.md, docs/security/security-requirements.md | S12 merged | todo | | | |
+| CLAIMS-FIX | Copy fixes F1–F5 from claims review | technical-writer | sonnet | content/articles/KA-003.md, apps/web/messages, README, capture guide | S13-T126 | **merged** | fix/CLAIMS-FIX-copy | #160 | 1 |
+| CONSENT-ENF | Record purpose consents + enforce AI/overseas consent; data-inventory retention fix | backend+regulatory | opus | apps/api identity/document, migration 0012 | S13-T124 | in-progress | feat/CONSENT-ENF-purpose-consents | | |
+| DSR-SHRED | DSR erase calls phi-service shred_profile | backend+security | opus | apps/api identity dsr | CONSENT-ENF (same module) | todo | | | |
+| AUTH-CFG | Web auth: public PKCE client without secret; API JWT iss/client_id checks for Cognito | security+frontend | opus | apps/web/src/lib/auth, apps/api shared/auth.py | S12-T111b | todo | | | |
+| DSR-UI | Web screens for data export, account deletion, consent withdrawal (API exists, no UI) | frontend | sonnet | apps/web/src/features/settings | S12-T118 (apps/web) | todo | | | |
+| CONSENT-UI | Web consent step before upload + privacy settings (consents, export, delete) | frontend | sonnet | apps/web/src/features/privacy, documents hook, messages | CONSENT-ENF | in-progress (died on usage limit; resume in worktree agent-a0b9d9bafaf744cd6) | feat/CONSENT-UI-privacy-screens | | |
+| AUTHZ-DOC | Regenerate docs/qa/authz-matrix.md after CONSENT-ENF | qa | haiku | docs/qa/authz-matrix.md | CONSENT-ENF | todo | | | |
+| CONSENT-LEGACY | Require explicit health_data_processing consent (HZ-021), via ConsentGate | backend+regulatory | opus | apps/api document, hazard-log HZ-021 | CONSENT-ENF | in-progress | fix/CONSENT-LEGACY-explicit-health-consent | | |
+| INFRA-ENV | ECS tasks set ENV, OIDC, PHI/AI gateway settings; secrets via ARNs | cloud-devops | sonnet | infra/terraform/envs/*, docs/architecture/auth.md | AUTH-CFG, DSR-SHRED | **merged** | fix/INFRA-ENV-task-settings | #184 | 1 |
+| BUG-17 | App-layer ownership checks on document/extraction/share-revoke + no-BYPASSRLS startup guard (Medium from DAST retest) | backend+security | opus | apps/api document, extraction, sharing, core/db.py | S14-T133 | in-progress | fix/BUG-17-app-layer-ownership | | |
+| COV | Coverage + i18n check targets with v1 evidence (API 95%, domain 98.1%, web 76%, i18n PASS) | qa | sonnet | Makefile, pyproject, package.json, docs/qa/coverage-v1.md | S14-T139 | ready-to-merge | test/COV-coverage-i18n | #189 | 1 |
+
+## Run 6 batches
+- **Batch 1** (21:55): S12-T111 (opus), S12-T112 (sonnet), S12-T113 (opus), S12-T114 (opus) — 4 workers, 4 GB available.
+- **Batch 2** (~22:30): S12-T115 (sonnet), S12-T113 round 2 (opus), S12-T119 (sonnet), BUG-16 (sonnet), S13-T121 (sonnet). Merged #147 #148 #149 #150.
+- **Batch 3** (~23:00, owner raised cap to 8 workers, max 4 heavy): S13-T123, S13-T124, S13-T125, S13-T126, S13-T128 (sonnet), S14-T131 (opus). Merged #151 #152.
+- **Batch 4** (~00:30): S13-T129, S14-T135 (haiku), S14-T136 (haiku), S14-T137 (haiku), S14-T134, S12-T111b, CLAIMS-FIX, CONSENT-ENF (opus), S12-T117, S12-T118, S14-T132 (haiku). Merged #153–#164.
+- **Batch 5** (~01:00): S12-T116 (sonnet), S14-T138 (sonnet), PM-RPT (haiku). Merged #163 #165 #166.
+- **Batch 6** (~02:00): S14-T133 (opus), S13-T127 (opus), S14-T138 round 2, CONSENT-UI. Merged #167–#173. Usage limit hit ~02:30; reset 23:10 (next day).
+- **Batch 7** (23:10 after limit reset): resumed S12-T116, S14-T133, S13-T127, CONSENT-UI in their worktrees (new worker per worktree; SendMessage not available); new DSR-SHRED, AUTHZ-DOC, S12-T111c, AUTH-CFG, S13-T130, CONSENT-LEGACY, S7-T69b. Merged #174–#177.
+
+## Run 6 decisions
+- 2026-12-02: "Image scan + SBOM (api)" (Trivy OS CVEs in python:3.10-slim) and "pnpm audit (non-blocking)" fail on every PR independent of the diff → merges gated on green python, web, terraform, security, skills; image scan fixed by BUG-16.
+- 2026-12-02: workers must not edit shared one-line READMEs (infra/terraform/README.md caused a conflict between #147 and #149).
+
+## Run 6 follow-ups (from reviews)
+- #147: ports 8001/8002 and DB user `medilens_phi` are assumptions (owner confirms at deploy); ECR layer pulls need S3 gateway prefix-list egress on all task SGs (pre-existing) → check before first apply.
+- #148: apps/api DSR erasure should call phi-service `DELETE /v1/profiles/{id}/key`; SQL key store (S4-T34b) must live outside data backups.
+- #149: ALB module `waf_web_acl_arn` path unused; pick one association path in prod (S14-T138).
+
+- #151: burn-rate alarms are policy-only; implement with prod (S14-T138). #152: CSO checklist must require n=100 per question when running D122.
+
+- #158: anchor the daily audit head in S3 Object Lock; consider UNIQUE seq index.
+- #159/DPIA-v1: consent recording + AI consent enforcement missing (CONSENT-ENF); DSR erase does not shred phi-service key (DSR-SHRED).
+- #162: MFA ON for all users is stricter than SEC-ID-03 — owner decides ON vs OPTIONAL before apply; web sends clientSecret, API lacks iss/client_id checks (AUTH-CFG).
+- #160: CSO confirms severity label "Noted in record / Đã ghi trong hồ sơ". #164: 5 pp fairness threshold needs CSO confirmation; plan strata handwritten/photo missing (data-curator).
+- #161: owner sets real security contact + domain before publishing security.txt/VDP.
+
+- #166: drill instance uses --deletion-protection; cleanup must disable it first. #165: macros M4/M5 route DSR to DPO until DSR-UI ships.
+
+- #173: real uploads return 403 ai-consent-required until CONSENT-UI ships; caller vs data-subject consent for caregivers needs CSO/DPO decision; health_data_processing check still reads identity table from document infra.
+- #169: prod env files copy staging (drift risk). #172: alb-unhealthy-targets watches blue TG only; burn-rate alarms not in prod.
+- #170: DAST depth limited (no seed, single user, admin 403 only) → deepened in S14-T133.
+
+- 2026-12-02: owner asked to keep running automatically through usage limits and resume after reset.
+- #177: replacing the pinned hazard-check count with an invariant was denied by the permission system; pin updated to 24 instead.
+- #181: rerun NFR-03 peak and NFR-04 end-to-end on staging (deploy-time). #179: owner sets PHI_SERVICE_URL/SECRET per env.
+
+- GitHub Actions queues slowly and some PRs got no pull_request run until an empty commit/reopen; merges wait for python+web (+governance/terraform/security when present).
+- Owner: root .env.example could not be edited by agents (access denied) — add ENV, MEDILENS_OIDC_*, PHI_SERVICE_*; remove unused OIDC_ISSUER/OIDC_AUDIENCE.
+- #183: BUG-17 Medium — API must never connect as superuser/BYPASSRLS; app-layer ownership checks added.
+
+
+## Run 6 handover (2026-12-03 ~00:00 +07) — S12–S14 AI-doable scope complete
+Merged this run (squash, each with a B4 review + verdict; Opus fixes noted per row): #147–#186 except #146 (this tracker). Final PRs #187–#191 are reviewed READY and merge automatically as CI clears (GitHub Actions was queueing slowly; empty commits were pushed to retrigger). Two rounds of changes requested and fixed: #148 (DEK race), #172 (listener ignore_changes scope).
+Gate status (evidence prepared, NOT signed): G2-CS NOT READY (docs/gates/G2-CS.md); G3 and G3-P NOT READY (docs/gates/G3.md, G3-P.md); release gate NO-GO, 11 blocking RG (docs/qa/readiness-v1.md).
+Honest gaps: AI quality metrics synthetic-only (no model predictions); NFR-03 peak failed on a single local process and NFR-04 end-to-end not measured; Terraform never planned/applied; DR and rollback drills not run; no real screen-reader pass; external pentest, UAT, clinical validation and summative usability are human-only and not run.
+Owner actions (in order):
+1. Merge this tracker PR #146; confirm #187–#191 merged (all READY).
+2. Decisions: MFA ON vs OPTIONAL (#162); caregiver vs data-subject consent (HZ-023); severity palette contrast + "Noted in record" label (CSO, HZ-022/024); fairness threshold 5 pp (CSO).
+3. Human gates/activities: D122 clinical validation (n=100/question), D123 summative usability, CSO review of CSC + hazard log + 20 KAs + oncology BRs + D79 kit, G2-CS sign-off; legal/DPO review of terms/privacy/consent/DPIA-v1 and OTIA filing (60 days); sign pentest RoE and run the external pentest (G3-P); UAT with 3–5 people; G3 GO/NO-GO.
+4. Deploy (human, CI with approval): create Secrets Manager secrets (PHI_SERVICE_SECRET, PHI_KEK_B64, AI_GATEWAY_SERVICE_SECRET) + tfvars (phi/ai-gateway URLs, ARNs, bedrock_model_arns); confirm ports 8001/8002 and DB user medilens_phi; S3 gateway prefix-list egress for ECR; app DB login must be a plain app_rw member (never master/owner — BUG-17 guard); analytics_job password; pgvector + earlier Run 5 deploy items; then run DR drill, rollback test, k6 peak/NFR-04 and DAST against staging.
+5. Files agents could not edit: root .env.example (add ENV, MEDILENS_OIDC_*, PHI_SERVICE_*; drop OIDC_ISSUER/OIDC_AUDIENCE); .gitignore coverage-api.json; workflow PRs (worker image Trivy scan, e2e playwright deps, pin ruff, Checkov).
+6. Remove finished worktrees under .claude/worktrees (bulk removal denied to the agent).
+Small follow-ups (AI-doable next run): guard other DB clients (audit integrity job, knowledge ingest, api-events consumer) against BYPASSRLS; add /settings/privacy to the a11y Playwright routes; per-page titles; HZ-019 text; prod burn-rate alarms and green-TG health alarm; anchor daily audit head in S3 Object Lock; UNIQUE audit seq index; DR runbook deletion-protection step; support macros M4/M5 → Settings › Privacy.
+RUN6: COMPLETE

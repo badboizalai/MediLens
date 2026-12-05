@@ -375,7 +375,7 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 ## Run 11 backlog
 | ID | Task | Owner skill | Model / effort | Status | Branch | PR |
 | --- | --- | --- | --- | --- | --- | --- |
-| R11-01a | JS dev-tooling majors (vitest 3, vite 6, tinypool) | security + frontend | sonnet / medium | in-progress | | |
+| R11-01a | JS dev-tooling majors (vitest 3, vite 6, tinypool) | security + frontend | sonnet / medium | done (merged, R1 READY) | fix/R11-01a-js-devtool-majors | #349 |
 | R11-01b | JS prod major: zod 4 (after 01a, lockfile) | frontend | sonnet / medium | todo | | |
 | R11-01c | Python OCR stack (pillow/vietocr/imgaug/paddle/protobuf): replace or pin with reasons | security + ai-ml | sonnet / medium | in-progress | | |
 | R11-02 | Bundle-size budget ADR + `make bundle-check` (+ needs-owner workflow PR) | frontend + architect | opus / high | in-progress | | |
@@ -385,10 +385,11 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 | R11-06 | schemathesis vs local API, fix 5xx/contract defects (after 05) | backend + qa | sonnet / medium | todo | | |
 | R11-07 | Flaky hunt (3× python + web) + coverage; authz/error-branch tests (after 01a) | qa | sonnet / medium | todo | | |
 | R11-08 | tflint + checkov local scan; fix High, document accepted | devops + security | sonnet / medium | in-progress | | |
-| R11-09 | Dead-code / duplication audit; delete only provably unused | backend/frontend | sonnet / low | in-progress | | |
+| R11-09 | Dead-code / duplication audit; delete only provably unused | backend/frontend | sonnet / low | changes-requested (R1: run vulture/jscpd, drop unused deps after 01c) | refactor/R11-09-dead-code | #348 |
 | R11-10 | Risk register v0.8 + year-2 roadmap refresh + handover text | product | haiku / low | todo | | |
 
 ## Run 11 batches
 - B1 (12:20, free 8 GB avail): R11-01a sonnet/medium, R11-01c sonnet/medium, R11-02 opus/high, R11-04 sonnet/medium (heavy, docker; no stack), R11-08 sonnet/medium, R11-09 sonnet/low. Stack owner order later: R11-05 then R11-06.
 ## Run 11 decisions
+- R11-01a: vitest 3.2.6, vite 6.4.4, override tinypool ^2.1.2 (audit doc). Decided by AI under owner full authority, owner may revert.
 ## Run 11 blockers / owner actions

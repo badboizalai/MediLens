@@ -1,6 +1,7 @@
 """Tests for tools/web/bundle_size.py using a fake .next directory."""
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -39,3 +40,14 @@ def test_gate_exit_codes(tmp_path):
     assert b.main(["--next-dir", d, "--max-first-load-kb", "100"]) == 0
     assert b.main(["--next-dir", d, "--max-first-load-kb", "0.01"]) == 1
     assert b.main(["--next-dir", str(tmp_path / "missing")]) == 2
+
+
+def test_lazy_cap_and_allowlisted_group(tmp_path):
+    d = _fake_next(tmp_path)
+    # random bytes barely compress: ~3 KB gzip; lazy.js ("a" * 5000) stays far below 1 KB
+    (d / "static" / "chunks" / "cornerstone.abc.js").write_bytes(os.urandom(3000))
+    gate = ["--next-dir", str(d), "--max-lazy-kb", "1"]
+    assert b.main(gate) == 1  # big lazy chunk, no exception
+    assert b.main(gate + ["--lazy-allow", "static/chunks/cornerstone*=5"]) == 0
+    assert b.main(gate + ["--lazy-allow", "static/chunks/cornerstone*=2"]) == 1  # group over
+    assert b.main(["--next-dir", str(d), "--max-lazy-kb", "5"]) == 0

@@ -381,31 +381,36 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 | R11-02 | Bundle-size budget ADR + `make bundle-check` (+ needs-owner workflow PR) | frontend + architect | opus / high | done (merged R1 READY); CI gate #352 needs-owner | perf/R11-02-bundle-budget | #351, #352 |
 | R11-03 | Cornerstone3D lazy chunk in CT slice viewer, flag OFF (after 02) | frontend + imaging | sonnet / medium | done (merged R1, Opus high; cornerstone group 576.4 KB gzip, first-load +0.25..0.45 KB, flag OFF, core only) | feat/R11-03-cornerstone-lazy | #357 |
 | R11-04 | Firefox/WebKit Playwright in official docker image (closes D03) | qa | sonnet / medium | done (merged R2 after conflict fix) | test/R11-04-firefox-webkit-docker | #353 |
-| R11-05 | Nonce CSP re-check on Chromium + NFR-04 local measurement (after 04) | qa + sre | sonnet / medium | todo | | |
-| R11-06 | schemathesis vs local API, fix 5xx/contract defects (after 05) | backend + qa | sonnet / medium | todo | | |
-| R11-07 | Flaky hunt (3× python + web) + coverage; authz/error-branch tests (after 01a) | qa | sonnet / medium | in-progress (sonnet/medium) | test/R11-07-flaky-coverage | |
+| R11-05 | Nonce CSP re-check on Chromium + NFR-04 local measurement (after 04) | qa + sre | sonnet / medium | done (merged; CSP 28/28 loads 0 violations after fix: added 'wasm-unsafe-eval' for Draco/meshopt WASM; NFR-04 harness = worker overhead only, p95 0.063 s seq / 1.69 s burst, local stubs, NOT NFR-04 proof) | test/R11-05-csp-nfr04 | #362 |
+| R11-06 | schemathesis vs local API, fix 5xx/contract defects (after 05) | backend + qa | sonnet / medium | in-progress (sonnet/medium, stack owner) | test/R11-06-schemathesis | |
+| R11-07 | Flaky hunt (3× python + web) + coverage; authz/error-branch tests (after 01a) | qa | sonnet / medium | done (merged; 3x python 1393 pass, 3x vitest pass, 0 flakes; api cov 96.2%; gaps worker ocr/preprocess 1%, queue/sqs 0%, web 76.5% stmts) | test/R11-07-flaky-coverage | #361 |
 | R11-08 | tflint + checkov local scan; fix High, document accepted | devops + security | sonnet / medium | done (merged R2) | fix/R11-08-iac-scan | #350 |
 | R11-09 | Dead-code / duplication audit; delete only provably unused | backend/frontend | sonnet / low | done (merged R2; dramatiq dropped; vulture/jscpd triaged); zustand removal pending as R11-09b | refactor/R11-09-dead-code | #348 |
 | R11-10 | Risk register v0.8 + year-2 roadmap refresh + handover text | product | haiku / low | todo | | |
-| R11-D01 | e2e webServer: `next build && next start` instead of `next dev` (parallel-run flakes found in R11-04) | qa | sonnet / low | in-progress (sonnet/low) | test/R11-D01-e2e-prod-server | |
+| R11-D01 | e2e webServer: `next build && next start` instead of `next dev` (parallel-run flakes found in R11-04) | qa | sonnet / low | done (merged R2; tests/e2e/serve-prod.sh for webServer + e2e-docker; chromium 35/35 x2, firefox 35/35) | test/R11-D01-e2e-prod-server | #360 |
 | R11-D02 | OCR bake-off pyproject declares CPU torch index (plain uv lock dropped it; found in #355 review) | ai-ml | sonnet / low | done (merged; 0 package version changes) | fix/R11-D02-bakeoff-cpu-index | #356 |
-| R11-D03 | make bundle-check fails on main: 10 routes > 180 KB first-load (worst review 237.4 KB vs 162.9 in ADR-0008); found in #357 review; blocks owner merge of #352 | frontend | sonnet / medium | in-progress | fix/R11-D03-first-load-budget | |
-| R11-09b | Remove unused zustand from apps/web (deferred from R11-09, JS lockfile) | frontend | sonnet / low | todo (after D01/D03) | | |
+| R11-D03 | make bundle-check fails on main: 10 routes > 180 KB first-load (worst review 237.4 KB vs 162.9 in ADR-0008); found in #357 review; blocks owner merge of #352 | frontend | sonnet / medium | done (merged; root cause #354 classic zod +74.5 KB; zod/v4/mini, worst route 237.4 -> 157.9 KB, bundle-check rc 0) | fix/R11-D03-first-load-budget | #358 |
+| R11-09b | Remove unused zustand from apps/web (deferred from R11-09, JS lockfile) | frontend | sonnet / low | done (merged) | | #359 |
+| R11-D04 | WebKit e2e 20/35 on prod server over http: CSP upgrade-insecure-requests; opt-out for local http only | frontend | sonnet / low | in-progress | fix/R11-D04-csp-upgrade-local-http | |
+| R11-05b | NFR-04 on the local stack (make up, real CPU OCR from ocr extra, canned LLM), split from #362 | qa + sre | sonnet / medium | todo (after R11-06 frees the stack) | | |
 
 ## Run 11 batches
 - B1 (12:20, free 8 GB avail): R11-01a sonnet/medium, R11-01c sonnet/medium, R11-02 opus/high, R11-04 sonnet/medium (heavy, docker; no stack), R11-08 sonnet/medium, R11-09 sonnet/low. Stack owner order later: R11-05 then R11-06.
 - 12:40 parent session crashed; all workers died. Resumed 12:50: R11-04 R2 and R11-01b R2 restarted (sonnet/low) in their existing worktrees; R11-01c (heavy, partial uncommitted work kept in its worktree) waits for > 3 GB free (1.9 GB at resume; two laya MCP servers hold ~3.4 GB each, both owned by live sessions, not killed).
 - B2 (2026-12-06 resume, free 3-4 GB avail): orchestrator opus/high; #355 reviewed (opus/high) and merged; #353 conflict resolved by orchestrator (Makefile .PHONY only); R11-03 sonnet/medium (heavy), R11-09 R2 sonnet/low, R11-D02 sonnet/low; tracker haiku/low. Deadline now 2026-12-13 23:59 +07 (brief update 2026-12-06).
 - B3 (2026-12-06): merged #355, #353, #356, #348, #357 (all CI python/web/Semgrep green, branch updated to main before each merge). Started R11-07 sonnet/medium, R11-D03 sonnet/medium, R11-D01 sonnet/low. Note: scheduled `security` workflow runs on main show Semgrep/Image-scan failures on an old sha 3700d2d (not PR-related; owner to check schedule).
+- B4 (2026-12-06): merged #358, #359, #361, #362, #360 (#360 after one CHANGES REQUESTED round). Started R11-06 sonnet/medium (stack), R11-D04 sonnet/low.
 ## Run 11 decisions
 - R11-01b: zod 4.6.7 accepted despite +11.4 KB first-load (worst route 174.3 KB, budget 180); ADR-0008 revisit trigger (>172 KB) fired, logged; zod/mini is the lever if headroom is needed. Decided by AI under owner full authority, owner may revert.
 - R11-08: checkov skips inline per resource with reasons; ALB deletion protection default true. Decided by AI under owner full authority, owner may revert.
 - ADR-0008 (R11-02): first-load ≤ 180 KB gzip per route, lazy chunk ≤ 150 KB, CT `cornerstone*` group ≤ 1000 KB, codec wasm ≤ 700 KB (manual). Decided by AI under owner full authority, owner may revert.
 - R11-01a: vitest 3.2.6, vite 6.4.4, override tinypool ^2.1.2 (audit doc). Decided by AI under owner full authority, owner may revert.
+- R11-D03: all web schemas on zod/v4/mini; jitless set in src/instrumentation-client.ts via zod global config (guarded by zod-jitless test). Decided by AI under owner's full authority 2026-12-05, owner may revert.
+- R11-05: production CSP script-src gains 'wasm-unsafe-eval' (WASM compile only, JS eval still blocked) so Draco/meshopt decoders work; body viewer was broken in prod since #342. Decided by AI under owner's full authority 2026-12-05, owner may revert.
 ## Run 11 blockers / owner actions
 - Owner merge: #352 (CI bundle-check step, .github/workflows) after #351 (merged).
 - Legal (owner/DPO): cross-region S3 replication (CKV_AWS_144) is an overseas transfer; kept OFF by default pending legal sign-off. Follow-ups documented in docs/security/iac-scan-2026-12.md: ALB access logs, RDS enhanced monitoring, least-privilege admin set, trail CWL/SNS, GuardDuty org auto-enable.
-- Do NOT merge #352 (bundle-check CI gate) until R11-D03 is merged: main currently fails the first-load budget.
+- #352 (bundle-check CI gate) is now safe to merge: R11-D03 (#358) brought main under budget.
 
 ## Resume point (2026-12-05 shutdown)
 Main @ cb35ff7 (green). Owner shut the machine down ~13:20; no worker is running. RUN11 is NOT complete.

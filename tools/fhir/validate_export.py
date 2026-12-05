@@ -82,7 +82,8 @@ def main() -> int:
         if a.tx:
             cmd += ["-tx", a.tx]
         print(f"== {name}", flush=True)
-        rc |= subprocess.run(cmd, check=False).returncode  # noqa: S603
+        # list argv, no shell; --tx/--jar come from the local dev's own CLI (no trust boundary)
+        rc |= subprocess.run(cmd, check=False).returncode  # noqa: S603  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
     return rc
 
 

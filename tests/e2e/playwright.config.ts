@@ -18,10 +18,15 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: 'pnpm --filter @medilens/web dev',
+        // Production server (build once, then the standalone server): `next dev` compiles on demand and flakes under parallel workers (R11-D01).
+        command:
+          'pnpm --filter @medilens/web build && s=$(dirname $(find .next/standalone -name server.js -not -path "*/node_modules/*" | head -1)) && ' +
+          // output: 'standalone' rejects `next start`; copy the static assets next to the standalone server, as the Dockerfile does.
+          'mkdir -p $s/.next && cp -r .next/static $s/.next/ && { [ ! -d public ] || cp -r public $s/; } && PORT=3000 HOSTNAME=localhost node $s/server.js',
+        cwd: '../../apps/web',
         url: 'http://localhost:3000/en',
         reuseExistingServer: !process.env.CI,
-        timeout: 180_000,
+        timeout: 600_000,
         // Dummy OIDC values: Auth.js asserts a provider config; the e2e session is a minted JWT (no IdP call).
         env: {
           AUTH_SECRET,

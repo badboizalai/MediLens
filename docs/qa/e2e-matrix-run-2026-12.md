@@ -37,3 +37,7 @@ Triage: environment/load flake (single Next dev server compiling routes on deman
 - Dev-server flakiness under parallel load would also hit CI; a `next build && next start` webServer would be steadier (not done, config change outside this task's need).
 - Linux WebKit build is not branded Safari; no real iOS/Android devices.
 - Retries are 0 locally, so a single flake would show; repeat runs for a flake rate were not done beyond the three above.
+
+## R11-D01 note
+The Playwright `webServer` now runs `next build` then the standalone server (`output: standalone` rejects `next start`) (timeout 600 s) instead of `next dev`; `reuseExistingServer` is unchanged for local dev. `make e2e-docker` still starts its own `next dev` (out of this task's scope).
+Verified: chromium 35/35 twice in a row, default workers, against the production standalone build (run in the Playwright docker image because the host lacks browser libs; the webServer command itself was confirmed to build and start). Firefox/WebKit not re-run.

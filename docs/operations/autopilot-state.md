@@ -384,7 +384,7 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 | R11-05 | Nonce CSP re-check on Chromium + NFR-04 local measurement (after 04) | qa + sre | sonnet / medium | todo | | |
 | R11-06 | schemathesis vs local API, fix 5xx/contract defects (after 05) | backend + qa | sonnet / medium | todo | | |
 | R11-07 | Flaky hunt (3× python + web) + coverage; authz/error-branch tests (after 01a) | qa | sonnet / medium | todo | | |
-| R11-08 | tflint + checkov local scan; fix High, document accepted | devops + security | sonnet / medium | in-progress | | |
+| R11-08 | tflint + checkov local scan; fix High, document accepted | devops + security | sonnet / medium | changes-requested (R1: inline skips, CKV_AWS_145 reason, .PHONY dup); R2 sonnet/low running | fix/R11-08-iac-scan | #350 |
 | R11-09 | Dead-code / duplication audit; delete only provably unused | backend/frontend | sonnet / low | changes-requested (R1: run vulture/jscpd, drop unused deps after 01c) | refactor/R11-09-dead-code | #348 |
 | R11-10 | Risk register v0.8 + year-2 roadmap refresh + handover text | product | haiku / low | todo | | |
 
@@ -393,3 +393,4 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 ## Run 11 decisions
 - R11-01a: vitest 3.2.6, vite 6.4.4, override tinypool ^2.1.2 (audit doc). Decided by AI under owner full authority, owner may revert.
 ## Run 11 blockers / owner actions
+- Legal (owner/DPO): cross-region S3 replication (CKV_AWS_144) is an overseas transfer; kept OFF by default pending legal sign-off. Follow-ups documented in docs/security/iac-scan-2026-12.md: ALB access logs, RDS enhanced monitoring, least-privilege admin set, trail CWL/SNS, GuardDuty org auto-enable.

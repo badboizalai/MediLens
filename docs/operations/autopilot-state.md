@@ -379,21 +379,24 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 | R11-01b | JS prod major: zod 4 (after 01a, lockfile) | frontend | sonnet / medium | done (merged R2) | fix/R11-01b-zod4 | #354 |
 | R11-01c | Python OCR stack (pillow/vietocr/imgaug/paddle/protobuf): replace or pin with reasons | security + ai-ml | sonnet / medium | done (merged R1, Opus high review) | fix/R11-01c-ocr-stack-deps | #355 |
 | R11-02 | Bundle-size budget ADR + `make bundle-check` (+ needs-owner workflow PR) | frontend + architect | opus / high | done (merged R1 READY); CI gate #352 needs-owner | perf/R11-02-bundle-budget | #351, #352 |
-| R11-03 | Cornerstone3D lazy chunk in CT slice viewer, flag OFF (after 02) | frontend + imaging | sonnet / medium | in-progress (B2 2026-12-06, sonnet/medium) | feat/R11-03-cornerstone-lazy | |
-| R11-04 | Firefox/WebKit Playwright in official docker image (closes D03) | qa | sonnet / medium | ready-to-merge (conflict resolved: Makefile .PHONY merged; waiting CI) | test/R11-04-firefox-webkit-docker | #353 |
+| R11-03 | Cornerstone3D lazy chunk in CT slice viewer, flag OFF (after 02) | frontend + imaging | sonnet / medium | done (merged R1, Opus high; cornerstone group 576.4 KB gzip, first-load +0.25..0.45 KB, flag OFF, core only) | feat/R11-03-cornerstone-lazy | #357 |
+| R11-04 | Firefox/WebKit Playwright in official docker image (closes D03) | qa | sonnet / medium | done (merged R2 after conflict fix) | test/R11-04-firefox-webkit-docker | #353 |
 | R11-05 | Nonce CSP re-check on Chromium + NFR-04 local measurement (after 04) | qa + sre | sonnet / medium | todo | | |
 | R11-06 | schemathesis vs local API, fix 5xx/contract defects (after 05) | backend + qa | sonnet / medium | todo | | |
-| R11-07 | Flaky hunt (3× python + web) + coverage; authz/error-branch tests (after 01a) | qa | sonnet / medium | todo | | |
+| R11-07 | Flaky hunt (3× python + web) + coverage; authz/error-branch tests (after 01a) | qa | sonnet / medium | in-progress (sonnet/medium) | test/R11-07-flaky-coverage | |
 | R11-08 | tflint + checkov local scan; fix High, document accepted | devops + security | sonnet / medium | done (merged R2) | fix/R11-08-iac-scan | #350 |
-| R11-09 | Dead-code / duplication audit; delete only provably unused | backend/frontend | sonnet / low | in-progress R2 (sonnet/low; zustand removal deferred until R11-03 merges, JS lockfile) | refactor/R11-09-dead-code | #348 |
+| R11-09 | Dead-code / duplication audit; delete only provably unused | backend/frontend | sonnet / low | done (merged R2; dramatiq dropped; vulture/jscpd triaged); zustand removal pending as R11-09b | refactor/R11-09-dead-code | #348 |
 | R11-10 | Risk register v0.8 + year-2 roadmap refresh + handover text | product | haiku / low | todo | | |
-| R11-D01 | e2e webServer: `next build && next start` instead of `next dev` (parallel-run flakes found in R11-04) | qa | sonnet / low | todo | | |
-| R11-D02 | OCR bake-off pyproject declares CPU torch index (plain uv lock dropped it; found in #355 review) | ai-ml | sonnet / low | in-progress | fix/R11-D02-bakeoff-cpu-index | |
+| R11-D01 | e2e webServer: `next build && next start` instead of `next dev` (parallel-run flakes found in R11-04) | qa | sonnet / low | in-progress (sonnet/low) | test/R11-D01-e2e-prod-server | |
+| R11-D02 | OCR bake-off pyproject declares CPU torch index (plain uv lock dropped it; found in #355 review) | ai-ml | sonnet / low | done (merged; 0 package version changes) | fix/R11-D02-bakeoff-cpu-index | #356 |
+| R11-D03 | make bundle-check fails on main: 10 routes > 180 KB first-load (worst review 237.4 KB vs 162.9 in ADR-0008); found in #357 review; blocks owner merge of #352 | frontend | sonnet / medium | in-progress | fix/R11-D03-first-load-budget | |
+| R11-09b | Remove unused zustand from apps/web (deferred from R11-09, JS lockfile) | frontend | sonnet / low | todo (after D01/D03) | | |
 
 ## Run 11 batches
 - B1 (12:20, free 8 GB avail): R11-01a sonnet/medium, R11-01c sonnet/medium, R11-02 opus/high, R11-04 sonnet/medium (heavy, docker; no stack), R11-08 sonnet/medium, R11-09 sonnet/low. Stack owner order later: R11-05 then R11-06.
 - 12:40 parent session crashed; all workers died. Resumed 12:50: R11-04 R2 and R11-01b R2 restarted (sonnet/low) in their existing worktrees; R11-01c (heavy, partial uncommitted work kept in its worktree) waits for > 3 GB free (1.9 GB at resume; two laya MCP servers hold ~3.4 GB each, both owned by live sessions, not killed).
 - B2 (2026-12-06 resume, free 3-4 GB avail): orchestrator opus/high; #355 reviewed (opus/high) and merged; #353 conflict resolved by orchestrator (Makefile .PHONY only); R11-03 sonnet/medium (heavy), R11-09 R2 sonnet/low, R11-D02 sonnet/low; tracker haiku/low. Deadline now 2026-12-13 23:59 +07 (brief update 2026-12-06).
+- B3 (2026-12-06): merged #355, #353, #356, #348, #357 (all CI python/web/Semgrep green, branch updated to main before each merge). Started R11-07 sonnet/medium, R11-D03 sonnet/medium, R11-D01 sonnet/low. Note: scheduled `security` workflow runs on main show Semgrep/Image-scan failures on an old sha 3700d2d (not PR-related; owner to check schedule).
 ## Run 11 decisions
 - R11-01b: zod 4.6.7 accepted despite +11.4 KB first-load (worst route 174.3 KB, budget 180); ADR-0008 revisit trigger (>172 KB) fired, logged; zod/mini is the lever if headroom is needed. Decided by AI under owner full authority, owner may revert.
 - R11-08: checkov skips inline per resource with reasons; ALB deletion protection default true. Decided by AI under owner full authority, owner may revert.
@@ -402,6 +405,7 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 ## Run 11 blockers / owner actions
 - Owner merge: #352 (CI bundle-check step, .github/workflows) after #351 (merged).
 - Legal (owner/DPO): cross-region S3 replication (CKV_AWS_144) is an overseas transfer; kept OFF by default pending legal sign-off. Follow-ups documented in docs/security/iac-scan-2026-12.md: ALB access logs, RDS enhanced monitoring, least-privilege admin set, trail CWL/SNS, GuardDuty org auto-enable.
+- Do NOT merge #352 (bundle-check CI gate) until R11-D03 is merged: main currently fails the first-load budget.
 
 ## Resume point (2026-12-05 shutdown)
 Main @ cb35ff7 (green). Owner shut the machine down ~13:20; no worker is running. RUN11 is NOT complete.

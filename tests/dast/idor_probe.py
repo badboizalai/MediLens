@@ -7,6 +7,7 @@ Usage: uv run --project apps/api python tests/dast/idor_probe.py BASE_URL OUT_DI
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -20,6 +21,18 @@ BODIES = {  # schema-valid, synthetic; keyed by (method, path template)
     ("post", "/v1/profiles/{profile_id}/documents"): {
         "content_type": "application/pdf",
         "size_bytes": 1000,
+    },
+    ("post", "/v1/profiles/{profile_id}/ct-uploads"): {
+        "content_type": "application/zip",
+        "size_bytes": 1000,
+    },
+    ("post", "/v1/ct-uploads/{upload_id}/parts:presign"): {
+        "parts": [{"part_number": 1, "size_bytes": 1000}]
+    },
+    ("put", "/v1/profiles/{profile_id}/anatomy"): {
+        "organ_status": [],
+        "devices": [],
+        "variants": [],
     },
     ("patch", "/v1/documents/{document_id}/fields/{field_id}"): {"user_value": "synthetic"},
     ("post", "/v1/profiles/{profile_id}/reported-findings"): {"text": "synthetic knee pain"},
@@ -49,12 +62,23 @@ with httpx.Client(base_url=base, timeout=10) as api:
         for m in item
     ]
     leaks, rows = [], []
+    for t, _ in ops:  # a path id missing from seed.py must fail loudly, never skip the route
+        missing = set(re.findall(r"{(\w+)}", t)) - victim.keys()
+        if missing:
+            sys.exit(f"seed.py has no id for {sorted(missing)} used by {t}")
     for t, m in ops:  # controls first: the attacks below may revoke or edit B's data
         if m == "get" and not t.startswith("/v1/admin/"):
             owner = "c" if t.startswith("/v1/shared/") else "b"  # shared views are grantee-only
             rows.append((f"{owner}(control)", "GET", t, call(owner, "get", t.format(**victim))))
             if rows[-1][-1] in {0, 403, 404}:
                 leaks.append((*rows[-1], "control failed: ids not reachable by owner"))
+    ct = "/v1/ct-uploads/{upload_id}/parts:presign"  # needs CT_ENABLED=true, else all 404
+    if any(t == ct for t, _ in ops):
+        rows.append(
+            ("b(control)", "POST", ct, call("b", "post", ct.format(**victim), BODIES[("post", ct)]))
+        )
+        if rows[-1][-1] in {0, 403, 404}:
+            leaks.append((*rows[-1], "control failed: CT disabled or upload_id not B's"))
     for t, m in ops:
         for actor in ("a", "admin"):
             if actor == "admin" and t.startswith("/v1/admin/"):
@@ -67,8 +91,11 @@ with httpx.Client(base_url=base, timeout=10) as api:
     grant = f"/v1/admin/break-glass/{ids['admin']['grant_id']}/documents"
     r = api.get(grant, headers={"Authorization": f"Bearer {tok['admin']}"})
     rows.append(("admin(grant)", "GET", grant, r.status_code))
-    if r.status_code != 200 or [d["id"] for d in r.json()] != [ids["b"]["document_id"]]:
-        leaks.append((*rows[-1], "active grant must list exactly B's document"))
+    if r.status_code != 200 or {d["id"] for d in r.json()} != {
+        ids["b"]["document_id"],
+        ids["b"]["upload_id"],
+    }:
+        leaks.append((*rows[-1], "active grant must list exactly B's documents"))
 
 for row in rows:
     print(*row, sep="\t")

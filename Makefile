@@ -41,6 +41,8 @@ test: ## Run all unit tests
 	pnpm test
 bundle-size: ## Per-route first-load JS from a built apps/web (run pnpm --filter @medilens/web build first)
 	python3 tools/web/bundle_size.py
+bundle-check: ## Fail if apps/web build exceeds the ADR-0008 bundle budgets (build first)
+	python3 tools/web/bundle_size.py --max-first-load-kb 180 --max-lazy-kb 150 --lazy-allow 'static/chunks/cornerstone*=1000'
 
 coverage: ## Coverage: API (overall + domain layers) and web
 	uv run pytest apps/api --cov=medilens --cov-report=term --cov-report=json:coverage-api.json
@@ -57,14 +59,16 @@ E2E_WORKERS ?= 4
 # Keep E2E_PW_IMAGE equal to @playwright/test in apps/web. More than ~4 workers cause page.goto timeouts on the dev server (R11-04).
 e2e-docker: ## Playwright E2E, all engines, in the official Playwright image (no sudo, no host browsers)
 	@AUTH_SECRET=e2e-only-synthetic-secret-not-for-real-use NEXT_PUBLIC_API_BASE_URL= AUTH_OIDC_ISSUER=http://127.0.0.1:9/e2e AUTH_OIDC_CLIENT_ID=e2e AUTH_OIDC_CLIENT_SECRET=e2e \
-	  pnpm --filter @medilens/web exec next dev -p $(E2E_PORT) > /tmp/e2e-web.log 2>&1 & srv=$$!; \
-	trap 'pkill -P $$srv 2>/dev/null; kill $$srv 2>/dev/null' EXIT; \
-	until bash -c "exec 3<>/dev/tcp/localhost/$(E2E_PORT)" 2>/dev/null; do sleep 2; done; \
+	  setsid pnpm --filter @medilens/web exec next dev -p $(E2E_PORT) > /tmp/e2e-web.log 2>&1 & srv=$$!; \
+	trap 'kill -- -$$srv 2>/dev/null' EXIT; \
+	until bash -c "exec 3<>/dev/tcp/localhost/$(E2E_PORT)" 2>/dev/null; do kill -0 $$srv 2>/dev/null || { tail /tmp/e2e-web.log; exit 1; }; sleep 2; done; \
+	fail=0; \
 	for p in $(E2E_PROJECTS); do \
 	  docker run --rm --network host --ipc=host --user "$$(id -u):$$(id -g)" -e HOME=/tmp -e NODE_PATH=/work/apps/web/node_modules \
 	    -e E2E_BASE_URL=http://localhost:$(E2E_PORT) -v "$$PWD":/work -w /work $(E2E_PW_IMAGE) \
-	    apps/web/node_modules/.bin/playwright test -c tests/e2e/playwright.config.ts --project=$$p --workers=$(E2E_WORKERS) --reporter=line --output=/tmp/pw-out 2>&1 | tail -n 8 | sed "s/^/[$$p] /"; \
-	done
+	    apps/web/node_modules/.bin/playwright test -c tests/e2e/playwright.config.ts --project=$$p --workers=$(E2E_WORKERS) --reporter=line --output=/tmp/pw-out > /tmp/e2e-$$p.log 2>&1; \
+	  rc=$$?; tail -n 8 /tmp/e2e-$$p.log | sed "s/^/[$$p] /"; [ $$rc -eq 0 ] || fail=1; \
+	done; exit $$fail
 load: ## k6 load test
 	k6 run tests/load/smoke.js
 
@@ -77,6 +81,9 @@ skills-package: ## Zip each skill into dist/skills
 	tools/package_skills.sh
 tf-check: ## terraform fmt + init -backend=false + validate (no creds)
 	@export AWS_EC2_METADATA_DISABLED=true; terraform fmt -check -recursive -diff infra/terraform && for d in infra/terraform/modules/* infra/terraform/envs/* infra/terraform/org; do echo "== $$d"; (cd $$d && terraform init -backend=false -input=false >/dev/null && terraform validate) || exit 1; done
+iac-scan: ## tflint + checkov over infra/terraform (docker + uvx, no creds)
+	docker run --rm -v $(CURDIR)/infra/terraform:/data -w /data ghcr.io/terraform-linters/tflint --recursive
+	uvx checkov --config-file infra/terraform/.checkov.yaml -d infra/terraform
 governance: ## Run the CI governance checks locally
 	python3 tools/validate_skills.py
 	uv run --with jsonschema python tools/check_contracts.py
@@ -87,4 +94,4 @@ governance: ## Run the CI governance checks locally
 	@paths=""; for p in regulatory docs/ux apps/web/messages; do [ -e "$$p" ] && paths="$$paths $$p"; done; \
 	[ -z "$$paths" ] || python3 .claude/skills/medilens-regulatory-privacy-officer/scripts/claims_lint.py $$paths
 
-.PHONY: help setup up down api-dev web-dev worker-dev migrate api-client lint api-lint format typecheck test e2e e2e-docker load skills-check skills-sync skills-package governance coverage i18n-check tf-check
+.PHONY: help setup up down api-dev web-dev worker-dev migrate api-client lint api-lint format typecheck test e2e e2e-docker load skills-check skills-sync skills-package governance coverage i18n-check tf-check bundle-check iac-scan

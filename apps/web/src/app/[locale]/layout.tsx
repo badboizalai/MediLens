@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
+import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
+import { locales } from '@/i18n';
 import { getMessages, getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { WebMcpProvider } from '@/lib/webmcp/WebMcpProvider';
@@ -21,6 +23,7 @@ export default async function RootLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  if (!(locales as readonly string[]).includes(locale)) notFound();
   const messages = await getMessages();
   return (
     <html lang={locale}>

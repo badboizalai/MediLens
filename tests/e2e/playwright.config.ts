@@ -19,11 +19,8 @@ export default defineConfig({
     ? undefined
     : {
         // Production server (build once, then the standalone server): `next dev` compiles on demand and flakes under parallel workers (R11-D01).
-        command:
-          'pnpm --filter @medilens/web build && s=$(dirname $(find .next/standalone -name server.js -not -path "*/node_modules/*" | head -1)) && ' +
-          // output: 'standalone' rejects `next start`; copy the static assets next to the standalone server, as the Dockerfile does.
-          'mkdir -p $s/.next && cp -r .next/static $s/.next/ && { [ ! -d public ] || cp -r public $s/; } && PORT=3000 HOSTNAME=localhost node $s/server.js',
-        cwd: '../../apps/web',
+        command: 'bash serve-prod.sh 3000',
+        cwd: '.',
         url: 'http://localhost:3000/en',
         reuseExistingServer: !process.env.CI,
         timeout: 600_000,

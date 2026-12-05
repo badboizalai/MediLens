@@ -56,12 +56,12 @@ E2E_PW_IMAGE ?= mcr.microsoft.com/playwright:v1.55.1-noble
 E2E_PORT ?= 3100
 E2E_PROJECTS ?= chromium firefox webkit android-pixel7 ios-iphone14
 E2E_WORKERS ?= 4
-# Keep E2E_PW_IMAGE equal to @playwright/test in apps/web. More than ~4 workers cause page.goto timeouts on the dev server (R11-04).
+# Keep E2E_PW_IMAGE equal to @playwright/test in apps/web. More than ~4 workers cause page.goto timeouts (R11-04).
 e2e-docker: ## Playwright E2E, all engines, in the official Playwright image (no sudo, no host browsers)
 	@AUTH_SECRET=e2e-only-synthetic-secret-not-for-real-use NEXT_PUBLIC_API_BASE_URL= AUTH_OIDC_ISSUER=http://127.0.0.1:9/e2e AUTH_OIDC_CLIENT_ID=e2e AUTH_OIDC_CLIENT_SECRET=e2e \
-	  setsid pnpm --filter @medilens/web exec next dev -p $(E2E_PORT) > /tmp/e2e-web.log 2>&1 & srv=$$!; \
+	  setsid bash tests/e2e/serve-prod.sh $(E2E_PORT) > /tmp/e2e-web.log 2>&1 & srv=$$!; \
 	trap 'kill -- -$$srv 2>/dev/null' EXIT; \
-	until bash -c "exec 3<>/dev/tcp/localhost/$(E2E_PORT)" 2>/dev/null; do kill -0 $$srv 2>/dev/null || { tail /tmp/e2e-web.log; exit 1; }; sleep 2; done; \
+	n=0; until bash -c "exec 3<>/dev/tcp/localhost/$(E2E_PORT)" 2>/dev/null; do n=$$((n+1)); [ $$n -lt 300 ] && kill -0 $$srv 2>/dev/null || { tail /tmp/e2e-web.log; exit 1; }; sleep 2; done; \
 	fail=0; \
 	for p in $(E2E_PROJECTS); do \
 	  docker run --rm --network host --ipc=host --user "$$(id -u):$$(id -g)" -e HOME=/tmp -e NODE_PATH=/work/apps/web/node_modules \

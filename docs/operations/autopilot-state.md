@@ -366,3 +366,64 @@ Merged this run (squash, each with a B4 review + verdict, re-tested on head merg
 Final verification on main @ 3700d2d (clean worktree): api / worker / ai-gateway / phi-service pytest exit 0 (0 failures), root `uv run pytest` exit 0; lint-imports 12 kept / 0 broken; single alembic head 0010; ruff check clean; ruff format clean with repo ruff and CI ruff 0.17.2; `make governance` PASS; web lint clean, typecheck 0, vitest web 108 + design-system 16 passed, `next build` compiled; main CI success.
 Honest gaps (not claimed done): field F1 / ECE / end-to-end region accuracy need model predictions (Bedrock credentials); region accuracy 1.000 and VietOCR CER 4.18% are synthetic-only; GLBs are stylised placeholders; WebKit/iPhone e2e not run (host libs); semantic cache, quota and rate limits are per-process; regex guardrails (RT-006 open).
 Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-off (docs/gates/G2.md), G2-CS (9 hazard rows draft-pending-CSO, oncology BR-046..051, 20 KnowledgeArticles, D79 kit), D87 usability test, LIC-002/LIC-003; 3) deployment: Terraform apply (staging reviewers, kms_admin_role_arns), pgvector on RDS, `GRANT api_events_consumer`, RESULTS_BUCKET + consumer s3:GetObject extractions/*, API s3:GetObject+kms on pre/* + MEDILENS_S3_PAGES_BUCKET, NEXT_PUBLIC_STORAGE_ORIGIN incl. pages bucket, ship data/terminology in API + worker images, analytics_job definer role (S7-T69b); 4) workflow PRs (human): e2e job with `playwright install --with-deps`, pin ruff in CI and pre-commit to one version, worker image build + Trivy; 5) Bedrock access → run golden-v2 predictions and `extraction_eval run` for G2 F1/ECE; 6) remove finished worktrees under .claude/worktrees (denied to AI). Session is long → /compact before the next run.
+
+# Run 10 — year-2 engineering hardening week (owner: "schedule auto continue in this week", 2026-12-05)
+Started: 2026-12-05 04:50 +07. Stop: backlog done/blocked or 2026-12-11 23:59 +07. Base: main @ a16b78e (CI green). Brief: Run 9 "Engineering next" + `docs/plan/year-2-roadmap.md` §1, no human gate, no AWS, no real data. CT stays behind flags OFF; BR-042 holds.
+Owner PRs #146, #192, #235, #243, #281 untouched. Removed old worktrees state-run6, state-run7, tracker-run8 (no unpushed commits). Memory at start: 5 GB available.
+
+## Run 10 backlog
+| ID | Task | Owner | Model | Effort | Paths | Depends | Status | Branch | PR | Rounds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R10-01 | Burned-in-text OCR for CT de-id, fail closed | imaging+security | opus | high | apps/worker imaging/burned_in.py, ct_intake.py OCR line, tests | — | merged | feat/R10-01-burned-in-ocr | #326 | 1 |
+| R10-02 | Persist CT intake outputs + manifest.json (worker never writes clinical tables) | imaging+backend | sonnet | medium (r2 sonnet low) | apps/worker jobs/ct_intake.py, storage, tests | — | merged | feat/R10-02-ct-persist-manifest | #328 | 2 |
+| R10-03 | Re-presign CT multipart part URLs (POST /v1/ct-uploads/{id}/parts:presign) | backend | sonnet | medium | apps/api document module, tests | — | merged | feat/R10-03-ct-part-represign | #331 | 1 |
+| R10-04 | Runtime CT viewer flag (GET /v1/flags → AppConfig ct_viewer_enabled) | frontend | sonnet | medium | apps/api shared/client_flags.py, apps/web ct-viewer, CompareView | — | merged | feat/R10-04-runtime-ct-flag | #329 | 1 |
+| R10-05 | i18n-check ICU plurals (ctMesh.unknown already existed; checker was wrong) | frontend+writer | sonnet | low | technical-writer i18n_check.py + test, SKILL.md 1.0.1 | — | merged | fix/R10-05-i18n-check-icu | #324 | 1 |
+| R10-06 | Authz matrix measured with Testcontainers DB: 34/34 routes, 0 deviations | qa | sonnet | medium | docs/qa/authz-matrix.md, pentest-scope-v2 | R10-03, R10-04 | merged | test/R10-06-authz-matrix-db | #339 | 1 |
+| R10-07 | Shared Redis rate limiter (upload fail-open, SSE fail-closed) | backend | sonnet | medium (r2 sonnet low) | document rate_limit.py, infra/redis_limiter.py, get_limiter, config | — | merged | feat/R10-07-shared-rate-limiter | #325 | 2 |
+| R10-08 | Playwright + axe (chromium 33/35, axe 24/24 clean; suite mocks API) | qa+frontend | sonnet | medium | docs/qa/e2e-a11y-run-2026-12.md | — | merged | test/R10-08-e2e-axe-local | #334 | 1 |
+| R10-09 | k6 local: smoke p95 5 ms; read 200/s p95 162 ms but 166.7 rps < 190 (single host); NFR-04 not measured | qa/sre | sonnet | medium | docs/qa/load-run-2026-12.md, tests/load/seed.py | stack slot | merged | test/R10-09-k6-local | #340 | 1 |
+| R10-10 | ZAP 2.17.1 baseline (web, API, OpenAPI, /docs): High 0; 5 Medium types → /docs CSP fixed, web script nonce (D07) | security | opus | high | docs/security/zap-baseline-2026-12.md, core/middleware.py, tests | stack slot | merged | test/R10-10-zap-baseline | #341 | 1 |
+| R10-D07 | Web nonce CSP, drop script-src unsafe-inline (ZAP 10055) | security+frontend | opus | high | apps/web middleware.ts, next.config.headers.mjs, tests | R10-10 | merged | fix/R10-D07-web-csp-nonce | #342 | 1 |
+| R10-D08 | Localized dynamic not-found so 404 scripts carry the nonce; bad locale → 404 | frontend | sonnet | medium (r2 sonnet low) | apps/web [locale]/not-found, [...rest], layout, messages | R10-D07 | merged (#343 auto-closed when base branch deleted) | fix/R10-D08-localized-not-found | #344 | 2 |
+| R10-11 | FHIR bundles through HL7 validator 7.0.9: 0 errors, no fix needed | clinical-informaticist | sonnet | medium | tools/fhir, docs/interop | — | merged | fix/R10-11-fhir-validator | #332 | 1 |
+| R10-12 | terraform fmt + validate on every module/env (all clean; `make tf-check`) | devops | sonnet | low | Makefile, infra/terraform/README.md | — | merged | chore/R10-12-terraform-validate | #327 | 1 |
+| R10-13 | Bundle-size script + report (worst route 162.9 KB gz; Cornerstone3D +869 KB gz lazy) | frontend | sonnet | medium | tools/web, tools/tests, docs/qa, Makefile | — | merged | perf/R10-13-bundle-size | #337 | 1 |
+| R10-14 | Dependency audit: minor/patch fixes; majors = owner decisions | security | sonnet | medium | lockfiles, package.json pins, docs/security report | — | merged | fix/R10-14-dependency-audit | #330 | 1 |
+| R10-02b | API ingests CT manifest via ct.mesh_ready (completed, no extraction_fields) | backend+imaging | sonnet | medium (r2 sonnet low) | contracts, api_events_consumer, ingest, worker emit | R10-02 | merged | feat/R10-02b-ct-manifest-ingest | #335 | 2 |
+| R10-04b | Docs sweep: NEXT_PUBLIC_CT_VIEWER_ENABLED → runtime flag | technical-writer | haiku | low | docs/, safety/, regulatory/, prod appconfig.tf comment | R10-04 | merged | docs/R10-04b-ct-flag-docs | #333 | 1 |
+| R10-D01 | TC-E2E-01/03 stale copy (test drift, not product); chromium 35/35 | qa | sonnet | medium | tests/e2e | R10-08 | merged | fix/R10-D01-e2e-upload-specs | #338 | 1 |
+| R10-D02 | TC-E2E-03 outdated badType copy | qa | sonnet | medium | tests/e2e | R10-08 | merged (in #338) | fix/R10-D01-e2e-upload-specs | #338 | 1 |
+| R10-D09 | Blocking Semgrep finding from #332 (tools/fhir subprocess, false positive: local dev CLI, list argv) → scoped nosemgrep | security | opus | high | tools/fhir/validate_export.py | — | merged | fix/R10-D09-semgrep-fhir-subprocess | #346 | 1 |
+| R10-D03 | Host lacks browser libs (firefox/webkit) | — | — | — | host | — | blocked: owner (`playwright install-deps` or CI runner) | | | |
+| R10-D04 | make up/down fail without .env; R10-D05 local ct_viewer_enabled setting | devops+backend | sonnet | low | Makefile, core/config.py, feature-flags.md | — | merged | fix/R10-D04-local-dev-flags | #336 | 1 |
+| R10-D06 | Load seed granted only one of the two upload-gating consents (harness) | qa | sonnet | medium | tests/load/seed.py | R10-09 | merged (in #340) | test/R10-09-k6-local | #340 | 1 |
+| R10-15 | Risk register v0.7: R44 closed, R49–R53 added; roadmap gap table refreshed | product | haiku | low | docs/project/risk-register.md, docs/plan/year-2-roadmap.md | end | merged | docs/R10-15-risk-register-roadmap | #345 | 1 |
+
+## Run 10 batches
+- **Batch 1** (04:55, 5 GB available): R10-01 (opus high), R10-02, R10-03, R10-04, R10-07 (sonnet medium), R10-05, R10-12 (sonnet low), R10-14 (sonnet medium). Heavy: R10-04 (web). R10-11/R10-13 heavy → batch 2; stack tasks R10-08 → R10-09 → R10-10 serialized.
+- Merged #324, #326 (05:20), #325, #327, #329 (05:45) on green python + web CI. #325 r2: denied SSE acquires no longer refresh the slot TTL (lockout bug), structlog. #328 r1 CHANGES REQUESTED: worker wrote clinical.extraction_runs directly (bypasses the S3 + event + definer ingest boundary) → r2 stores manifest.json; orchestrator merged main (README conflict).
+- **Batch 2** (05:40, 4–5 GB available): R10-08 (stack slot), R10-11, R10-13 (heavy); R10-02b stacked on #328; R10-04b (haiku low).
+- Merged #328, #330, #332–#334 (06:30). #335 r1 CHANGES REQUESTED (manifest flattened into reviewable extraction_fields) → r2 fields=[]. #331 had no CI because of a router.py import conflict with #325 → orchestrator merged main. #332: orchestrator pinned the validator jar to 7.0.9.
+- **Batch 3** (06:15): R10-09 (stack slot), R10-D01/D02, R10-D04/D05.
+- Merged #331, #335–#340 (07:00–08:00) on green python + web CI. **Batch 4**: R10-06 (sonnet medium), then R10-10 ZAP (opus high, stack slot).
+
+- **Resume** (2026-12-05 11:03, 8 GB available): previous orchestrator stopped after merging #341/#342. #343 (D08) was auto-closed by GitHub when its base branch was deleted → reopened as #344 (comment on #343). R10-15 resumed in its worktree (haiku low).
+- **Batch 5** (11:05–11:50): #344 r1 CHANGES REQUESTED (CI web: page-titles test, 404 had no title) → r2 localized 404 title (measured on prod build) → merged. #345, #346 merged on green python + web + Semgrep. Semgrep SAST is green again on main for the first time since #332.
+
+## Run 10 decisions
+- R10-02: CT segmentation manifest is stored by the worker (`ct/{doc}/manifest.json`) and ingested by the API through an event (R10-02b), never written by the worker into clinical tables (ADR-0005/0006 pattern). The ingested run stays `completed`, not `confirmed`.
+- R10-07: Redis backend opt-in (`RATE_LIMIT_BACKEND=redis`); upload limit fails open, SSE cap fails closed when Redis is down.
+- R10-14: only patch/minor bumps; majors listed for the owner.
+
+## Run 10 blockers / owner decisions
+- **CSO/owner**: must a segmentation mesh manifest be confirmed by the user before CT findings move from the template to the personal mesh? Until decided, `mesh_regions()` reads only `confirmed` runs, so findings keep the template fallback even when a manifest exists (R10-02 goal only partly met).
+- **Owner (deps)**: replace/drop vietocr + imgaug (pillow ==10.2.0 pin, 4 Critical), paddlepaddle 3 migration, vitest 3 / vite 6 / zod 4 majors (#330 report).
+- **Deploy**: set `RATE_LIMIT_BACKEND=redis` when >1 API task; run the skipped real-PaddleOCR test in the worker image before CT leaves the flag; validate burned-in OCR on licensed public CT (single full-range window may miss mid-grey text).
+
+## Run 10 handover (2026-12-05 ~11:55 +07)
+Backlog R10-01..R10-15 plus defects D01–D09 merged (22 PRs, #324–#346 minus #343); only R10-D03 blocked (owner/host). All merges on green python + web CI; worktrees removed (owner S18 worktrees and run9 tracker kept).
+Measured (local only, not prod): authz 34/34 routes, 0 deviations; Playwright chromium 35/35, axe 24/24 clean; k6 smoke p95 5 ms, read 200/s p95 162 ms at 166.7 rps (< 190 target, single WSL host); FHIR validator 7.0.9 0 errors; ZAP High 0, Medium 5 types → 2 fixed (docs CSP, web script nonce), rest accepted with reasons; worst route 162.9 KB gz, Cornerstone3D +869 KB gz lazy; terraform fmt/validate clean.
+Honest gaps: NFR-04 end-to-end not measured; firefox/webkit not run; burned-in OCR real PaddleOCR path not run and not validated on real CT; findings still use the template fallback (manifest confirm decision open); `pnpm audit` (non-blocking) still red on majors.
+Owner actions: (1) decide CT mesh manifest confirm flow with CSO (R49); (2) decide dependency majors and vietocr/imgaug replacement (R51, #330 report); (3) `playwright install-deps` or CI runner for firefox/webkit (D03); (4) set the bundle-size gate (#337 report); (5) on deploy set RATE_LIMIT_BACKEND=redis when >1 API task (R52); run k6 on staging (R53); (6) merge/close tracker PRs #146, #192, #243, #281, #323 as you see fit.
+RUN10: COMPLETE

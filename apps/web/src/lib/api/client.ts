@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 /**
  * Typed client for the upload flow (BR-010), matching apps/api document router:
@@ -15,7 +15,7 @@ const createResponse = z.object({
   document_id: z.string().uuid(),
   upload_url: z.string().url(),
   method: z.string().default('PUT'),
-  headers: z.record(z.string()).default({}),
+  headers: z.record(z.string(), z.string()).default({}),
   expires_in: z.number(),
 });
 const documentOut = z.object({

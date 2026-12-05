@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 /** Typed calls for the extraction review API (S7-T63): fields, edit+confirm one field, confirm document. */
 const field = z.object({

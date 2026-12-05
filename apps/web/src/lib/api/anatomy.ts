@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { ApiError } from './client';
 
 /** GET /v1/profiles/{id}/anatomy (patient module). Enums mirror apps/api patient/domain/models.py. */

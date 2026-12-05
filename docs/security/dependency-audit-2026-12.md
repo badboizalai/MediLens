@@ -41,3 +41,11 @@ Tests: `uv sync` OK, `make lint` OK, `uv run pytest apps/worker/tests -q -x` pas
 Medium/Low (28 moderate, 4 low): not fixed, tracked.
 
 Tests: `pnpm install --frozen-lockfile` OK, `tsc --noEmit` clean, `vitest run` 36 files / 255 tests passed (web).
+
+## Run 11 follow-up (R11-01a): JS dev-tooling majors
+- Changed: vitest 2.1.9 -> 3.2.6 and @vitest/coverage-v8 -> 3.2.6 (apps/web, packages/design-system); vite 5.4.11 -> 6.4.4 (packages/design-system). No config or test changes were needed.
+- Added one override, `tinypool: ^2.1.2` (root package.json): vitest 3.2.6 still depends on tinypool ^1.1.1, which carries the two tinypool Criticals (fixed only in 2.1.2). Vitest 3 + tinypool 2 passes all tests and coverage. Drop the override once vitest ships with tinypool >= 2.1.2. No existing override became unnecessary.
+- Counts before (all): Critical 3, High 2, Moderate 29, Low 4. Prod: Critical 0, High 1, Moderate 6.
+- Counts after (all): Critical 0, High 1 (zod, R11-01b), Moderate 17, Low 1. Prod: unchanged (High 1 zod, Moderate 6).
+- Tests: `pnpm install --frozen-lockfile` OK; `tsc --noEmit` clean; vitest web 39 files / 267 tests, design-system 1 file / 16 tests (all pass; was 36 / 255 in web at the earlier audit); `build-storybook` OK; `make lint` OK.
+- Decision: decided by AI under owner's full authority 2026-12-05, owner may revert.

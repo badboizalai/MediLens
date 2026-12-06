@@ -30,7 +30,7 @@ Static IaC tests prove the setting is written in Terraform. They do not prove an
 | SEC-ID-06 | Lockout after 5, rate limits, CAPTCHA after 3 | `tests/security/test_sec_id_cognito_policy.py` | partial | Advanced security ENFORCED asserted; CAPTCHA not built; k6 sign-in not in CI (`tests/load/`) |
 | SEC-ID-07 | Sign out all devices, sessions list | - | untested | Not built |
 | SEC-ID-08 | Email alert on new device/country | - | untested | Not built |
-| SEC-ID-09 | Clinician registration verified | `docs/security/security-requirements.md` | outside-code | Process (product-manager, Admin approval); no workflow or evidence found, finding F5 |
+| SEC-ID-09 | Clinician registration verified | `docs/security/security-requirements.md` | outside-code | Process (product-manager, Admin approval); no workflow or evidence found, finding F5; owner action (R15-01): process decision |
 
 ### Authorization
 | ID | Requirement | Evidence | Status | Notes |
@@ -40,8 +40,8 @@ Static IaC tests prove the setting is written in Terraform. They do not prove an
 | SEC-AZ-03 | PostgreSQL RLS by profile_id | `apps/api/tests/db/test_rls_and_migration.py`; `apps/api/tests/db/test_rls_role_guard.py` | tested | |
 | SEC-AZ-04 | Share scope and expiry checked at access time | `apps/api/tests/sharing/test_sharing_api.py`; `apps/api/tests/sharing/test_cedar_policy.py`; `apps/api/tests/sharing/test_shared_share.py` | tested | Checked per request, no cache; catalog says planned (F1) |
 | SEC-AZ-05 | Admin cannot read PHI; break-glass 1 h, alert, audit | `apps/api/tests/admin/test_admin.py` | tested | Catalog says planned (F1) |
-| SEC-AZ-06 | Separation of duties for content approval | `docs/security/security-requirements.md` | outside-code | Process (product-manager); no workflow or repo evidence found, finding F5 |
-| SEC-AZ-07 | Mass assignment prevented (DTO allowlists) | `apps/api/src/medilens/modules/extraction/api/router.py` (`EditRequest`); `apps/api/tests/test_request_dtos_forbid_extra.py` (test_request_body_rejects_unknown_fields); `docs/security/reviews/2026-12-dast-fuzz.md` | tested | Every request body schema sets `additionalProperties: false` (F2 fixed in #419) |
+| SEC-AZ-06 | Separation of duties for content approval | `docs/security/security-requirements.md` | outside-code | Process (product-manager); no workflow or repo evidence found, finding F5; owner action (R15-01): process decision |
+| SEC-AZ-07 | Mass assignment prevented (DTO allowlists) | `apps/api/src/medilens/modules/extraction/api/router.py` (`EditRequest`); `apps/api/tests/test_request_dtos_forbid_extra.py` (test_request_body_rejects_unknown_fields); `docs/security/reviews/2026-12-dast-fuzz.md` | tested | Every request body schema sets `additionalProperties: false` (F2 fixed in #419). Schema-level assertion (OpenAPI additionalProperties false from pydantic extra=forbid); no live-request test |
 
 ### Data protection
 | ID | Requirement | Evidence | Status | Notes |
@@ -52,19 +52,19 @@ Static IaC tests prove the setting is written in Terraform. They do not prove an
 | SEC-DP-04 | S3 BPA, TLS-only, BucketOwnerEnforced, versioning, Object Lock | `tests/security/test_sec_dp_04_s3_exposure.py`; `apps/api/tests/audit/test_audit_anchor.py` | partial | Static only; Access Analyzer and Config human-only |
 | SEC-DP-05 | Presigned URLs <= 5 min with type and size limits | `apps/api/tests/document/test_upload.py` (test_happy_path, test_presigned_url_expiry_is_at_most_five_minutes); `apps/api/tests/document/test_s3_multipart.py`; `apps/api/tests/dsr/test_dsr.py` (test_export_contains_only_callers_data: DSR original-file URL expiry <= 300 s) | tested | Catalog says "only expiry tested": stale (F1). CT parts 1 h is a documented exception. DSR original-file URL was 900 s: finding F3, fixed by #403 (R13-D41), guarded by the DSR test (mutating the TTL to 900 fails it) |
 | SEC-DP-06 | No PHI/PII in logs, traces, error tracking | `apps/phi-service/tests/test_phi.py` (test_no_phi_in_logs); `apps/ai-gateway/tests/test_gateway.py` (test_logs_contain_no_raw_pii); `apps/api/tests/test_middleware.py`; `apps/api/tests/test_sec_ap_09_error_leakage.py` | partial | No repo-wide log scan; worker logs untested |
-| SEC-DP-07 | Prod snapshot copy-down blocked | `infra/terraform/org/scp/deny-disable-security-services.json` | outside-code | SCP in `infra/terraform/org`; snapshot-sharing SCP does not exist, finding F5 |
+| SEC-DP-07 | Prod snapshot copy-down blocked | `infra/terraform/org/scp/deny-disable-security-services.json` (Sid DenySnapshotAndImageSharing); `tests/security/test_sec_f5_controls.py` (test_dp07_snapshot_sharing_denied_in_existing_scp, test_dp07_scp_count_within_ou_quota) | partial | Static IaC test; SCP not applied; cross-account AWS Backup copy not covered (ADR-0010) |
 | SEC-DP-08 | Deletion by crypto-shredding | `apps/phi-service/tests/test_phi.py`; `apps/api/tests/dsr/test_phi_key_shredder.py` | tested | DSR wiring exists (test_phi_key_shredder); catalog says "planned DSR-SHRED" (F1) |
 | SEC-DP-09 | Dynamic watermark on shared images | - | untested | Not built |
 
 ### Application
 | ID | Requirement | Evidence | Status | Notes |
 | --- | --- | --- | --- | --- |
-| SEC-AP-01 | Schema validation, reject unknown fields | `apps/api/tests/test_errors.py`; `apps/api/tests/test_contract.py`; `apps/api/tests/test_request_dtos_forbid_extra.py` (test_request_body_rejects_unknown_fields) | tested | Unknown fields rejected on all request bodies (F2 fixed in #419) |
+| SEC-AP-01 | Schema validation, reject unknown fields | `apps/api/tests/test_errors.py`; `apps/api/tests/test_contract.py`; `apps/api/tests/test_request_dtos_forbid_extra.py` (test_request_body_rejects_unknown_fields) | tested | Unknown fields rejected on all request bodies (F2 fixed in #419). Schema-level assertion (OpenAPI additionalProperties false from pydantic extra=forbid); no live-request test |
 | SEC-AP-02 | ORM / parameterised queries only | `apps/api/tests/test_sec_ap_02_no_sql_string_building.py`; `.github/workflows/security.yml` (Semgrep) | tested | AST scan of all `apps/*/src` fails on f-string/concat/format SQL |
 | SEC-AP-03 | React escaping; innerHTML only via DOMPurify | `apps/web/src/__tests__/web-storage-and-html.sec.test.ts` | partial | Only one allowlisted static `<style>` sink, no eval/innerHTML; no ESLint rule, no DOMPurify (none needed today) |
 | SEC-AP-04 | Strict CSP with nonces, frame-ancestors none, headers | `apps/web/src/__tests__/middleware.test.ts`; `apps/web/src/__tests__/security-headers.test.ts`; `tests/e2e/csp.spec.ts`; `apps/api/tests/test_security_headers.py` | tested | Catalog says planned and review H6 says open: both stale since R10-D07 (F1) |
 | SEC-AP-05 | CSRF: SameSite cookies + token | `apps/api/tests/test_sec_ap_05_no_cookie_auth.py`; `apps/api/tests/test_security_headers.py` | partial | API is Bearer-only: no Set-Cookie, cookie does not authenticate, no credentialed CORS. The web BFF cookie has no CSRF test |
-| SEC-AP-06 | SSRF: worker egress allowlisted | `docs/security/security-requirements.md` | outside-code | Network control (SEC-AR-03/IN-05, planned, not in Terraform); finding F5 |
+| SEC-AP-06 | SSRF: worker egress allowlisted | `infra/terraform/modules/network/main.tf`; `tests/security/test_sec_f5_controls.py` (test_ap06_worker_sg_egress_never_uses_cidr) | partial | Static, not applied: worker SG egress has no CIDR rule in any env, only vpce SG, S3 prefix list, DB and internal services; no domain-level egress proxy (ADR-0010) |
 | SEC-AP-07 | Uploads: magic bytes, size, malware scan, sandbox | `apps/api/tests/document/test_malicious_uploads.py`; `apps/api/tests/document/test_upload.py`; `apps/worker/tests/intake/test_validate.py`; `docs/security/reviews/2026-10-upload-sec-ap-07.md` | partial | No sandbox; scan gate off by default; no EICAR in CI |
 | SEC-AP-07a | Promote only the scanned VersionId | `docs/security/threat-model.md` (U-06) | untested | Not built |
 | SEC-AP-08 | Rate limits per user/IP/endpoint; quotas | `apps/api/tests/document/test_rate_limit.py`; `apps/api/tests/document/test_rate_limit_redis.py`; `apps/ai-gateway/tests/test_cache_quota.py`; `tests/security/test_sec_in_waf_and_bedrock.py` (WAF rate rule) | tested | k6 not in CI |
@@ -83,7 +83,7 @@ Static IaC tests prove the setting is written in Terraform. They do not prove an
 | SEC-AI-05 | Topic guardrails, emergencies to 115 | `apps/ai-gateway/tests/test_guardrails.py`; `tests/redteam/test_redteam_gate.py` (test_questions_gate) | tested | Catalog says planned (F1) |
 | SEC-AI-06 | LLM vendor terms in a Vendor Assessment | `regulatory/README.md` | outside-code | Document, unsigned (human-only: regulatory-privacy-officer) |
 | SEC-AI-07 | Token limits, timeouts, circuit breakers | `apps/ai-gateway/tests/test_gateway.py` (test_timeout); `apps/ai-gateway/tests/test_cache_quota.py` | partial | Circuit breaker not built |
-| SEC-AI-08 | Redacted prompt/response logs, 30-day retention | `apps/ai-gateway/tests/test_guardrails.py` (test_guardrail_log_has_no_prompt) | untested | No Langfuse config or retention found in repo |
+| SEC-AI-08 | Redacted prompt/response logs, 30-day retention | `apps/ai-gateway/tests/test_guardrails.py` (test_guardrail_log_has_no_prompt) | untested | No Langfuse config or retention found in repo; owner action (R15-01): Langfuse hosting decision |
 | SEC-AI-09 | Model/prompt versions stored; changes via PR + eval | `apps/ai-gateway/tests/test_registry.py`; `.github/workflows/eval.yml` | partial | Eval workflow runs on PR paths; no check that every prompt change bumps `prompt_version` |
 | SEC-AI-10 | Cache key scoped by tenant, profile, prompt, model | `apps/ai-gateway/tests/test_gateway.py`; `apps/ai-gateway/tests/test_cache_quota.py` | tested | |
 
@@ -115,7 +115,7 @@ Static IaC tests prove the setting is written in Terraform. They do not prove an
 | --- | --- | --- | --- | --- |
 | SEC-AR-01 | Only PHI Service touches PHI store | `apps/phi-service/tests/test_phi.py`; `apps/api/tests/db/test_rls_and_migration.py` | partial | IaC boundary not applied or tested |
 | SEC-AR-02 | Clinical DB holds no email/name/phone | `apps/api/tests/db/test_rls_and_migration.py` (test_no_phi_columns_in_clinical_schema) | tested | |
-| SEC-AR-03 | Worker subnet has no NAT/IGW route | `docs/security/security-requirements.md` | outside-code | Planned; not in Terraform, finding F5 |
+| SEC-AR-03 | Worker subnet has no NAT/IGW route | `infra/terraform/modules/network/main.tf`; `tests/security/test_sec_f5_controls.py` (test_ar03_worker_route_table_has_no_default_route) | partial | Static, not applied: worker route table has no default route |
 | SEC-AR-04 | All LLM calls via AI Gateway; Bedrock denied elsewhere | `apps/ai-gateway/tests/test_gateway.py` (allowlist); `tests/security/test_sec_in_waf_and_bedrock.py` (staging + prod deny) | partial | No test that no other module imports an LLM client |
 | SEC-AR-05 | Hash-chained audit log, daily integrity check | `apps/api/tests/audit/test_audit_chain.py`; `apps/api/tests/audit/test_audit_anchor.py` | partial | Job not scheduled (runbook `docs/runbooks/audit-integrity.md`) |
 | SEC-AR-06 | Per-record DEK; shred on deletion | `apps/phi-service/tests/test_phi.py`; `apps/api/tests/dsr/test_phi_key_shredder.py` | partial | Per-profile, not per-record |
@@ -149,7 +149,7 @@ The pack (`docs/security/evidence-pack.md` section 2) uses the 4.0.3 V1..V14 gro
 | V2 Authentication | partial | SEC-ID-01..06 rows above | partial | |
 | V3 Session management | partial | SEC-ID-05; `apps/web/src/__tests__/web-storage-and-html.sec.test.ts` | partial | Session maxAge <= 30 min asserted; no sign-out-all |
 | V4 Access control | strong | SEC-AZ-01..05; `apps/api/tests/authz/test_route_matrix.py`; `docs/qa/authz-matrix.md` | tested | Claim holds for the API; Cedar covers sharing only (SEC-AR-07) |
-| V5 Validation, sanitisation | partial | SEC-AP-01/02/03; `apps/api/tests/test_sec_ap_02_no_sql_string_building.py`; `apps/api/tests/test_request_dtos_forbid_extra.py` | partial | Unknown fields rejected (F2 fixed in #419); SEC-AP-03 still partial |
+| V5 Validation, sanitisation | partial | SEC-AP-01/02/03; `apps/api/tests/test_sec_ap_02_no_sql_string_building.py`; `apps/api/tests/test_request_dtos_forbid_extra.py` | partial | Unknown fields rejected (F2 fixed in #419; schema-level assertion (OpenAPI additionalProperties false from pydantic extra=forbid); no live-request test); SEC-AP-03 still partial |
 | V6 Stored cryptography | partial | SEC-DP-02/03/08 | partial | |
 | V7 Error handling, logging | partial | SEC-AP-09, SEC-DP-06, SEC-LG-01, SEC-AR-05 | partial | |
 | V8 Data protection | partial | `apps/api/tests/dsr/test_dsr.py`; `apps/api/tests/dsr/test_consents.py`; `apps/api/tests/document/test_ai_consent.py`; `apps/api/tests/test_security_headers.py` (Cache-Control no-store) | partial | Vendor assessment unsigned |
@@ -174,7 +174,7 @@ SEC rows counted: 72 typed (6 legacy placeholders excluded).
 | outside-code | 24 | 19 |
 | total | 72 | 72 |
 
-After R15-02 (Run 14 F2 and F4 fixes): tested 22, partial 25, untested 6, outside-code 19, total 72. Moves: SEC-AP-01 and SEC-AZ-07 partial to tested (#419). SEC-ID-04 stays partial (refresh rotation not built); its 15-min access-token cap is tested (#413).
+After R15-02 (Run 14 F2, F4 and F5 evidence): tested 22, partial 28, untested 6, outside-code 16, total 72. Moves: SEC-AP-01 and SEC-AZ-07 partial to tested (#419, schema-level); SEC-DP-07, SEC-AR-03, SEC-AP-06 outside-code to partial (static IaC tests from #422). SEC-ID-04 stays partial (refresh rotation not built); its 15-min access-token cap is tested (#413).
 
 Moves: SEC-AP-02 partial to tested; SEC-ID-02, SEC-ID-03, SEC-ID-06, SEC-DP-04, SEC-IN-06 outside-code to partial (static IaC tests); SEC-AP-03, SEC-AP-05 untested to partial.
 ASVS: 17 rows (14 chapters + 3 items). V4 and the three V14.x items are tested; 11 chapters are partial or outside-code, as the pack already says.
@@ -184,5 +184,5 @@ ASVS: 17 rows (14 chapters + 3 items). V4 and the three V14.x items are tested; 
 - **F2.** SEC-AP-01 and SEC-AZ-07 were marked implemented but request DTOs ignored unknown fields. **Fixed** in #419 (R14-08): request DTOs reject unknown fields; regression test `apps/api/tests/test_request_dtos_forbid_extra.py::test_request_body_rejects_unknown_fields`.
 - **F3.** SEC-DP-05: the DSR export presigned original-file URL lived 900 s (`ORIGINAL_URL_TTL_SECONDS`), above the 5-minute rule with no recorded exception. **Fixed** in #403 (R13-D41), `ORIGINAL_URL_TTL_SECONDS = 300`; regression test `apps/api/tests/dsr/test_dsr.py::test_export_contains_only_callers_data` (R14-09: mutated to 900, test fails).
 - **F4.** SEC-ID-04: the API validator did not cap `exp - iat` at 15 minutes; the cap existed only in the Cognito client setting. **Fixed** in #413 (R14-10): the API caps access-token lifetime at 15 min and requires `iat`; regression test `apps/api/tests/identity/test_sec_id_04_token_algorithms.py::test_sec_id_04_token_lifetime_is_capped_at_15_minutes`.
-- **F5.** Claimed controls with no evidence in the repo: SEC-ID-09, SEC-AZ-06 (process), SEC-DP-07 (SCP absent), SEC-AP-06 and SEC-AR-03 (`aws_route_table.worker` in `infra/terraform/modules/network/main.tf` has no default route, but it is not applied and has no plan-level test; AP-06 still lacks a domain egress allowlist or proxy), SEC-AI-08 (no Langfuse config). (tracked as R14-07 / R14-10)
+- **F5.** Claimed controls had no evidence. After R15-01 (#422, ADR-0010) these are evidenced statically (Terraform text, not applied): SEC-DP-07 (SCP statement DenySnapshotAndImageSharing; `test_dp07_snapshot_sharing_denied_in_existing_scp`, `test_dp07_scp_count_within_ou_quota`; cross-account AWS Backup copy not covered), SEC-AR-03 (`test_ar03_worker_route_table_has_no_default_route`), SEC-AP-06 (`test_ap06_worker_sg_egress_never_uses_cidr`; no domain-level egress proxy). Still owner actions: SEC-ID-09 and SEC-AZ-06 (process), SEC-AI-08 (Langfuse hosting decision). (tracked as R14-07 / R14-10)
 - **F6.** Several R13-04 tests are second layers: `alg`/`kid` rejection in `token_validator.py` is also enforced by PyJWT, so removing only that guard does not fail `test_sec_id_04_token_algorithms.py`; widening the allowed algorithms does.

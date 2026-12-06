@@ -75,3 +75,12 @@ uv run python -m bakeoff --engines paddle,vietocr --golden ../golden-v1 --refere
 ```
 
 Raw per-page results were written to `/tmp` and are not committed; engine weights are downloaded by the engines and not stored in the repo.
+
+## Run 15 (R15-05): detector tuning, rejected
+
+Goal: lower VietOCR-pipeline CER locally (CPU, cached models). Decision record: `docs/architecture/adr/0009-offline-ocr-default.md`. Synthetic and local, same host and metrics as above.
+
+- Re-run (baseline reproduced exactly: v0 4.40 %, v1 4.56 %). Candidate `det_db_unclip_ratio` 1.5 (default) -> 2.0: overall v0 4.40 -> 2.88, v1 4.56 -> 3.69. Every subset improved except **v1 degraded: 8.44 -> 9.16**, so the no-subset-regression rule fails and the default is unchanged.
+- Also tried: unclip 1.75 (v0 3.41, v1 3.63; degraded worse on both sets), and the worker crop+deskew preprocess with 2.0 (v0 4.18 -> 2.77, no subset worse, v0 only). Earlier exploration on v0 (looser thresholds 2.95, padding 6 px 3.24, beam 4.28, autocontrast 4.61, unclip 2.5/3.0 worse) is in the ADR table.
+- Paddle-only variants (2x up-scale, autocontrast, looser detector, drop_score 0) stayed far above VietOCR, so routing is unchanged.
+- Open follow-up: adopt 2.0 if the owner accepts the degraded-subset trade, or apply it only to non-degraded pages.

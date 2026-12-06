@@ -43,7 +43,7 @@ Command, per project `p`:
 | firefox | 7 pass, 3 skipped (3D list tests), fallback test pass | 31 pass | 0 | 39 pass, 3 skipped |
 
 First Firefox run (before the spec change): 2 failures, both in the 3D accessible-alternative tests (`Liver.*moderate` button not found). Cause: headless Firefox in the docker image cannot create a WebGL context (`AllowWebgl2:false`, `FEATURE_FAILURE_WEBGL_EXHAUSTED_DRIVERS`). The viewer did the right thing: it fell back to the 2D map and showed "Switched to the 2D map because the 3D view could not load." So this is an environment limit, not a product defect; no `apps/web` change.
-Handling: the 3D list tests skip when `canvas.getContext('webgl2')` is unavailable (reason documented in the spec), and a new test asserts the fallback (notice visible, 2D region `heart` named "Heart ... mild"). Assertions of the 3D tests are unchanged.
+Handling: the 3D list tests skip only on Firefox when `canvas.getContext('webgl2')` is unavailable (a missing WebGL on chromium/webkit fails) (reason documented in the spec), and a new test asserts the fallback (notice visible, 2D region `heart` named "Heart ... mild"). Assertions of the 3D tests are unchanged.
 
 ### Honest gaps
 - The 3D accessible-alternative list (Enter/Space select, live region, Escape, Clear selection focus) is NOT verified on Firefox: it needs WebGL. Run it on Firefox with a WebGL-capable browser (a headed desktop run or a CI runner with software GL) before G4.

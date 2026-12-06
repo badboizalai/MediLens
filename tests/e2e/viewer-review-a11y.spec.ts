@@ -98,8 +98,8 @@ test.describe('R13-09 body viewer 2D map', () => {
 });
 
 // R15-04: headless Firefox in the official docker image has no WebGL (AllowWebgl2:false), so the viewer falls back to the 2D map
-// and the 3D accessible-alternative list never renders. Environment limit, not a product defect: skip the list tests there
-// (never weakened; they run on chromium and webkit) and assert the fallback instead.
+// and the 3D accessible-alternative list never renders. Environment limit, not a product defect: skip the list tests on Firefox only
+// (never weakened; on chromium and webkit a missing WebGL must fail, not skip) and assert the fallback instead.
 const hasWebgl = (page: Page) => page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'));
 
 test('R15-04 without WebGL the viewer falls back to the 2D map and says so', async ({ page, context, baseURL }) => {
@@ -112,9 +112,9 @@ test('R15-04 without WebGL the viewer falls back to the 2D map and says so', asy
 });
 
 test.describe('R13-09 body viewer 3D accessible alternative', () => {
-  test.beforeEach(async ({ page, context, baseURL }) => {
+  test.beforeEach(async ({ page, context, baseURL, browserName }) => {
     await setup(page, context, baseURL!);
-    test.skip(!(await hasWebgl(page)), 'no WebGL in this browser build (headless Firefox in docker); see R15-04 note above');
+    test.skip(browserName === 'firefox' && !(await hasWebgl(page)), 'no WebGL in this browser build (headless Firefox in docker); see R15-04 note above');
     await openBody(page, '3d');
   });
 

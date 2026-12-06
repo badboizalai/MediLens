@@ -21,7 +21,7 @@ variable "source_account_ids" {
 variable "break_glass_role_arn" {
   type        = string
   default     = null
-  description = "Only principal (besides the vault account root user) exempt from the delete/lifecycle deny. Null = root user only."
+  description = "Only principal (besides the vault account root user) exempt from the delete/lifecycle/policy-change deny. Null = root user only. Later policy changes must run as the vault-account root user or this role (e.g. pass the CI deploy role here), because everyone else is denied."
 
   validation {
     condition     = var.break_glass_role_arn == null || can(regex("^arn:aws:iam::[0-9]{12}:role/.+$", var.break_glass_role_arn))

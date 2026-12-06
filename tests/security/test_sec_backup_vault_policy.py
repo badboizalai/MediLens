@@ -13,6 +13,7 @@ DESTRUCTIVE = {
     "backup:DeleteRecoveryPoint",
     "backup:DeleteBackupVaultAccessPolicy",
     "backup:UpdateRecoveryPointLifecycle",
+    "backup:PutBackupVaultAccessPolicy",
 }
 
 

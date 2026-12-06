@@ -15,7 +15,8 @@
       "Action": [
         "backup:DeleteRecoveryPoint",
         "backup:DeleteBackupVaultAccessPolicy",
-        "backup:UpdateRecoveryPointLifecycle"
+        "backup:UpdateRecoveryPointLifecycle",
+        "backup:PutBackupVaultAccessPolicy"
       ],
       "Resource": "*",
       "Condition": { "ArnNotEquals": { "aws:PrincipalArn": ${exempt_arns} } }

@@ -24,16 +24,12 @@ migrate: ## Apply DB migrations
 	cd apps/api && uv run alembic upgrade head
 API_SCHEMA = packages/api-client/src/schema.d.ts
 OPENAPI_TS = pnpm dlx openapi-typescript@7.13.0
+# Dump into a shell variable first so a failed dump stops the recipe; spec goes via stdin (no temp files).
+GEN_SCHEMA = spec=$$(cd apps/api && uv run python ../../tools/api/dump_openapi.py) && printf '%s' "$$spec" | $(OPENAPI_TS)
 api-client: ## Regenerate TS client schema from the API app (offline, no server)
-	cd apps/api && uv run python ../../tools/api/dump_openapi.py > ../../.openapi.json
-	$(OPENAPI_TS) .openapi.json -o $(API_SCHEMA)
-	rm -f .openapi.json
+	$(GEN_SCHEMA) -o $(API_SCHEMA)
 api-client-check: ## Fail if the committed api-client schema drifts from the API spec
-	cd apps/api && uv run python ../../tools/api/dump_openapi.py > ../../.openapi.json
-	$(OPENAPI_TS) .openapi.json -o .schema.check.d.ts
-	rm -f .openapi.json
-	diff -u $(API_SCHEMA) .schema.check.d.ts > .schema.check.diff || { cat .schema.check.diff; rm -f .schema.check.*; echo "api-client schema drift: run make api-client"; exit 1; }
-	rm -f .schema.check.*
+	@$(GEN_SCHEMA) | diff -u $(API_SCHEMA) - || { echo "api-client schema drift: run make api-client"; exit 1; }
 
 lint: ## Lint Python + TS + skills
 	uv run ruff check . && uv run ruff format --check .

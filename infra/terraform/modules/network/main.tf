@@ -193,6 +193,25 @@ resource "aws_vpc_security_group_ingress_rule" "vpce_from_worker" {
   description                  = "HTTPS from worker"
 }
 
+# Worker egress allowlist (SEC-AP-06): 443 to the interface endpoints and the S3 gateway prefix list only.
+resource "aws_vpc_security_group_egress_rule" "worker_to_vpce" {
+  security_group_id            = aws_security_group.worker.id
+  referenced_security_group_id = aws_security_group.vpce.id
+  ip_protocol                  = "tcp"
+  from_port                    = 443
+  to_port                      = 443
+  description                  = "HTTPS to interface endpoints"
+}
+
+resource "aws_vpc_security_group_egress_rule" "worker_to_s3" {
+  security_group_id = aws_security_group.worker.id
+  prefix_list_id    = aws_vpc_endpoint.s3.prefix_list_id
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  description       = "HTTPS to S3 gateway endpoint"
+}
+
 # ---------- VPC endpoints ----------
 resource "aws_vpc_endpoint" "s3" {
   vpc_id            = aws_vpc.this.id

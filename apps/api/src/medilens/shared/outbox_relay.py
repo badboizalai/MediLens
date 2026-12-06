@@ -80,8 +80,8 @@ def main() -> None:
         try:
             if relay_once(engine, publish):
                 continue  # drain backlog before sleeping
-        except Exception:
-            log.exception("outbox relay iteration failed")
+        except Exception as e:  # class name only: exception text can quote row values (PHI)
+            log.error("outbox relay iteration failed error=%s", type(e).__name__)
         time.sleep(POLL_INTERVAL_SECONDS)
 
 

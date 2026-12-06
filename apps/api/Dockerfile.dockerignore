@@ -1,0 +1,9 @@
+# Allow-list: the build context is the repo root, so exclude everything except what the image copies.
+# Keeps data/raw, ml/datasets/real, imaging/dicom-real, env files, venvs and node_modules out.
+*
+!apps/api/pyproject.toml
+!apps/api/src
+!data/terminology
+**/__pycache__
+**/*.pyc
+**/.env*

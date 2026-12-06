@@ -4,6 +4,8 @@ Chosen by ml/eval/ocr_bakeoff/REPORT.md (lowest CER, 4.40% vs 15.63% on golden-v
 Heavy deps (`ocr` extra) are imported lazily in load() so base installs stay light.
 """
 
+import os
+
 from medilens_worker.ocr.types import OcrBox
 
 
@@ -25,7 +27,13 @@ class PaddleVietOcrEngine:
             from vietocr.tool.predictor import Predictor  # noqa: PLC0415
 
             self._det = PaddleOCR(lang="vi", use_angle_cls=False, show_log=False)
-            cfg = Cfg.load_config_from_name("vgg_transformer")
+            # The image bakes the merged config (VietOCR otherwise fetches its yml over HTTP on every load).
+            baked = os.environ.get("VIETOCR_CONFIG")
+            cfg = (
+                Cfg.load_config_from_file(baked)
+                if baked
+                else Cfg.load_config_from_name("vgg_transformer")
+            )
             cfg["device"] = "cpu"
             cfg["predictor"]["beamsearch"] = False
             cfg["cnn"]["pretrained"] = False

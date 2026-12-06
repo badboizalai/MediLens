@@ -381,6 +381,10 @@ Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-of
 | R12-04 | Coverage to 70% (RULES C4) for R11-07 report gaps: worker `ocr/adapters.py` 54%, `main.py` 57%; api `knowledge/ingest.py` 0% | qa | sonnet / medium | in-progress | test/R12-04-coverage-gaps | |
 | R12-05 | Cornerstone3D Playwright smoke: synthetic slices, flag ON in test only, BR-042 label visible, 0 CSP violations | frontend + qa | sonnet / medium (heavy) | in-progress | test/R12-05-cornerstone-smoke | |
 | R12-06 | Risk register v0.9 + Run 12 handover text | product | haiku / low | todo (last) | | |
+| R12-X01 | R39/NFR-12: worker Unit list from Unit config (reason: risk R39 open, AI-doable) | backend | sonnet / medium (Opus high review) | in-progress | refactor/R12-X01-config-driven-units | |
+| R12-X02 | Worker torch from CPU wheel index (reason: Run 11 honest gap, CUDA wheels in image); after R12-03 (uv.lock) | ai-ml + devops | sonnet / medium | todo | | |
+| R12-X03 | Pin Dockerfile base images by digest (reason: risk R33); after R12-03 (Dockerfiles) | devops + security | sonnet / low | todo | | |
 
 ## Run 12 batches
 - B1 (09:20, free 7 GB avail): R12-01, R12-03, R12-04, R12-05 sonnet/medium; R12-02 sonnet/low. No local stack needed (R12-05 uses the e2e prod server only).
+- 09:45 owner update (brief "Update 2026-12-06 ~09:40"): cap 8 workers / 4 heavy; self-selected R12-Xnn items. Started R12-X01 sonnet/medium. Noted stale risk rows for R12-06: R38 (AppConfig readers exist: apps/api core/flags.py, ai-gateway fallback.py), R50 timeout exists (burned_in.py).

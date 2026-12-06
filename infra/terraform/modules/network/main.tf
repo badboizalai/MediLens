@@ -212,6 +212,17 @@ resource "aws_vpc_security_group_egress_rule" "worker_to_s3" {
   description       = "HTTPS to S3 gateway endpoint"
 }
 
+# App tasks reach S3 (presigned upload/download, DSR export, audit anchor) via the gateway endpoint.
+# The envs' client_https rule only covers the VPC CIDR, which does not include S3 gateway addresses.
+resource "aws_vpc_security_group_egress_rule" "app_to_s3" {
+  security_group_id = aws_security_group.app.id
+  prefix_list_id    = aws_vpc_endpoint.s3.prefix_list_id
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  description       = "HTTPS to S3 gateway endpoint"
+}
+
 # ---------- VPC endpoints ----------
 resource "aws_vpc_endpoint" "s3" {
   vpc_id            = aws_vpc.this.id

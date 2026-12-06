@@ -92,15 +92,25 @@ class SqlDocumentRepository:
             ).scalar_one()
         )
 
-    def mark_uploaded(self, document_id: UUID, sha256: str) -> None:
+    def mark_uploaded(self, document_id: UUID, sha256: str) -> bool:
         try:
             with self._session.begin_nested():
-                self._session.execute(
-                    text("UPDATE clinical.documents SET status = :s, sha256 = :h WHERE id = :id"),
-                    {"s": STATUS_UPLOADED, "h": sha256, "id": document_id},
+                # the status guard makes a simultaneous second complete a no-op once the first commits
+                res = self._session.execute(
+                    text(
+                        "UPDATE clinical.documents SET status = :s, sha256 = :h "
+                        "WHERE id = :id AND status = :pending"
+                    ),
+                    {
+                        "s": STATUS_UPLOADED,
+                        "h": sha256,
+                        "id": document_id,
+                        "pending": STATUS_PENDING,
+                    },
                 )
         except IntegrityError as e:  # ux_documents_profile_sha256: concurrent duplicate
             raise DuplicateDocument("This file was already uploaded for this profile.") from e
+        return res.rowcount == 1
 
     def mark_rejected(self, document_id: UUID) -> None:
         self._session.execute(

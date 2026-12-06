@@ -23,6 +23,18 @@ jobs:
       - run: uv run ruff check . && uv run ruff format --check .
       - run: cd apps/api && uv run lint-imports
       - run: uv run pytest
+  worker-ocr:
+    runs-on: ubuntu-latest
+    env:
+      # CPU-only torch wheels (same as apps/worker/Dockerfile); avoids CUDA downloads.
+      UV_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
+      UV_INDEX_STRATEGY: unsafe-best-match
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: { python-version: "3.10", enable-cache: true }
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgomp1
+      - run: uv run --project apps/worker --extra ocr pytest apps/worker/tests/ocr apps/worker/tests/imaging -q
   web:
     runs-on: ubuntu-latest
     steps:

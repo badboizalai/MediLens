@@ -24,7 +24,8 @@ def test_ai_gateway_log_retention_within_30_days(env: str) -> None:
     block = re.search(r'module "ai_gateway" \{(.*?)\n\}', text, re.S).group(1)
     m = re.search(r"log_retention_days\s*=\s*(\d+)", block)
     days = int(m.group(1)) if m else _module_default()
-    assert days <= MAX_DAYS, f"{env} ai-gateway logs kept {days} d (> {MAX_DAYS})"
+    # 0 means never-expire in CloudWatch, so it must be rejected too
+    assert 1 <= days <= MAX_DAYS, f"{env} ai-gateway logs kept {days} d (not in 1..{MAX_DAYS})"
     # the log group must actually take the value from the variable
     assert (
         "retention_in_days = var.log_retention_days"

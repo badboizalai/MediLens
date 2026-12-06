@@ -134,7 +134,7 @@ resource "aws_vpc_security_group_egress_rule" "client_to_db" {
 
 resource "aws_vpc_security_group_egress_rule" "client_https" {
   description       = "client https"
-  for_each          = { app = module.network.app_security_group_id, worker = module.network.worker_security_group_id }
+  for_each          = { app = module.network.app_security_group_id }
   security_group_id = each.value
   ip_protocol       = "tcp"
   from_port         = 443

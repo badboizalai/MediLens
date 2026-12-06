@@ -107,6 +107,7 @@ resource "aws_organizations_policy" "region_allowlist" {
 # Attached to the three OUs (member accounts). SCPs do not apply to the
 # management account; protect it with Identity Center and MFA instead.
 locals {
+  # AWS quota is 5 SCPs per OU including FullAWSAccess: keep at most 4 here.
   scp_ids = {
     deny_leave_org        = aws_organizations_policy.deny_leave_org.id
     deny_disable_security = aws_organizations_policy.deny_disable_security.id

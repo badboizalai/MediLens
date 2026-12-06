@@ -4,7 +4,7 @@ from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session, sessionmaker
 
 from medilens.core.config import get_settings
@@ -24,6 +24,7 @@ _PROBLEMS = {
 
 
 class SearchIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     query: str = Field(min_length=1, max_length=500)
     k: int = Field(default=5, ge=1, le=MAX_K)
 

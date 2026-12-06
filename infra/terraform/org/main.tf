@@ -98,12 +98,6 @@ resource "aws_organizations_policy" "deny_root" {
   content = file("${path.module}/scp/deny-root.json")
 }
 
-resource "aws_organizations_policy" "deny_snapshot_sharing" {
-  name    = "medilens-deny-snapshot-sharing"
-  type    = "SERVICE_CONTROL_POLICY"
-  content = file("${path.module}/scp/deny-snapshot-sharing.json")
-}
-
 resource "aws_organizations_policy" "region_allowlist" {
   name    = "medilens-region-allowlist"
   type    = "SERVICE_CONTROL_POLICY"
@@ -113,11 +107,11 @@ resource "aws_organizations_policy" "region_allowlist" {
 # Attached to the three OUs (member accounts). SCPs do not apply to the
 # management account; protect it with Identity Center and MFA instead.
 locals {
+  # AWS quota is 5 SCPs per OU including FullAWSAccess: keep at most 4 here.
   scp_ids = {
     deny_leave_org        = aws_organizations_policy.deny_leave_org.id
     deny_disable_security = aws_organizations_policy.deny_disable_security.id
     deny_root             = aws_organizations_policy.deny_root.id
-    deny_snapshot_sharing = aws_organizations_policy.deny_snapshot_sharing.id
     region_allowlist      = aws_organizations_policy.region_allowlist.id
   }
   scp_attachments = {

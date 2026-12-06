@@ -33,9 +33,8 @@ def test_sec_dp_04_owner_enforced_and_versioned(tf: Callable[[str, str], str]) -
 def test_sec_dp_04_policy_denies_plain_http(tf: Callable[[str, str], str]) -> None:
     for name in ("bucket", "logs"):
         doc = tf(F, f'data "aws_iam_policy_document" "{name}"')
-        assert re.search(
-            r'effect\s*=\s*"Deny"[\s\S]*?aws:SecureTransport[\s\S]*?"false"', doc
-        ), name
+        deny_insecure = r'effect\s*=\s*"Deny"[\s\S]*?aws:SecureTransport[\s\S]*?"false"'
+        assert re.search(deny_insecure, doc), name
 
 
 def test_sec_dp_04_audit_bucket_is_object_locked_compliance(tf: Callable[[str, str], str]) -> None:

@@ -42,8 +42,7 @@ def test_sec_dp_01_alb_terminates_tls_12_plus_and_redirects_http(
     for name in ("https", "https_blue_green", "test"):
         ln = tf("modules/alb/main.tf", f'resource "aws_lb_listener" "{name}"')
         assert re.search(r'protocol\s*=\s*"HTTPS"', ln), name
-        assert re.search(
-            r'ssl_policy\s*=\s*"ELBSecurityPolicy-TLS13-1-2-', ln
-        ), name  # TLS 1.2 floor
+        tls12_floor = r'ssl_policy\s*=\s*"ELBSecurityPolicy-TLS13-1-2-'
+        assert re.search(tls12_floor, ln), name
     redirect = tf("modules/alb/main.tf", 'resource "aws_lb_listener" "http_redirect"')
     assert 'type = "redirect"' in re.sub(r"\s+", " ", redirect) and "HTTPS" in redirect

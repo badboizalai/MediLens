@@ -75,3 +75,9 @@ Tests: `pnpm install --frozen-lockfile` OK, `tsc --noEmit` clean, `vitest run` 3
 - Tests: web 39 files / 267 tests pass; `tsc --noEmit` clean; web build OK; `make lint` OK.
 - Decision: decided by AI under owner's full authority 2026-12-05, owner may revert.
 - CSP fix (round 2): zod 4 probes JIT with `new Function`, which the production CSP (no unsafe-eval) reports as a violation; all web imports now go through `apps/web/src/lib/zod.ts`, which sets `z.config({ jitless: true })` (test: `src/__tests__/zod-jitless.test.ts`).
+
+## Run 12 (R12-03): scheduled `security` workflow failures
+- Scheduled runs failed on 2026-11-09/16/23/30 (last: 46421840927 at 3700d2d, jobs Semgrep SAST, pnpm audit, Image scan api; its logs have expired, so the exact findings are not recoverable). Causes were fixed in later merges: R10-14 (#330 high/critical advisories), R10-10 (#341 ZAP/CSP), R11-01a/b/c (#349, #354, #355 JS and worker advisories), R11-D06 (#369).
+- Fresh `workflow_dispatch` on main f77eba8 (run 47597139061): Semgrep 0 findings (141 rules, 1312 files); pip-audit api/worker/phi-service/ai-gateway "No known vulnerabilities found"; Trivy api HIGH/CRITICAL fixable: clean (exit 0); pnpm audit `--prod --audit-level high`: 8 moderate, 0 high/critical (matches local run).
+- No dependency, Dockerfile or ignore change was needed, so no new ignore entry (and no expiry) exists. Residual: 8 prod Moderates, below the workflow threshold (see R11-01 sections).
+- Owner action: none required. Note `sca-node` has `continue-on-error: true`, so it reports success even when it fails; make it blocking now that it is clean (workflow edit, out of scope here).

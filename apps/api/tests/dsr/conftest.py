@@ -175,6 +175,7 @@ def seed(c, storage: FakeStorage, sub: str, other: UUID | None) -> dict[str, UUI
         f"ocr/{doc}/0001.json",
         f"extractions/{doc}/{run}.json",
         f"retake/{doc}.json",
+        f"ct/{doc}/manifest.json",  # CT derived artefacts (ADR-0007)
     }
     return {sub: u, f"{sub}_profile": p, f"{sub}_gone": gone, f"{sub}_doc": doc}
 

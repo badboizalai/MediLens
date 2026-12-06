@@ -366,3 +366,21 @@ Merged this run (squash, each with a B4 review + verdict, re-tested on head merg
 Final verification on main @ 3700d2d (clean worktree): api / worker / ai-gateway / phi-service pytest exit 0 (0 failures), root `uv run pytest` exit 0; lint-imports 12 kept / 0 broken; single alembic head 0010; ruff check clean; ruff format clean with repo ruff and CI ruff 0.17.2; `make governance` PASS; web lint clean, typecheck 0, vitest web 108 + design-system 16 passed, `next build` compiled; main CI success.
 Honest gaps (not claimed done): field F1 / ECE / end-to-end region accuracy need model predictions (Bedrock credentials); region accuracy 1.000 and VietOCR CER 4.18% are synthetic-only; GLBs are stylised placeholders; WebKit/iPhone e2e not run (host libs); semantic cache, quota and rate limits are per-process; regex guardrails (RT-006 open).
 Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-off (docs/gates/G2.md), G2-CS (9 hazard rows draft-pending-CSO, oncology BR-046..051, 20 KnowledgeArticles, D79 kit), D87 usability test, LIC-002/LIC-003; 3) deployment: Terraform apply (staging reviewers, kms_admin_role_arns), pgvector on RDS, `GRANT api_events_consumer`, RESULTS_BUCKET + consumer s3:GetObject extractions/*, API s3:GetObject+kms on pre/* + MEDILENS_S3_PAGES_BUCKET, NEXT_PUBLIC_STORAGE_ORIGIN incl. pages bucket, ship data/terminology in API + worker images, analytics_job definer role (S7-T69b); 4) workflow PRs (human): e2e job with `playwright install --with-deps`, pin ruff in CI and pre-commit to one version, worker image build + Trivy; 5) Bedrock access → run golden-v2 predictions and `extraction_eval run` for G2 F1/ECE; 6) remove finished worktrees under .claude/worktrees (denied to AI). Session is long → /compact before the next run.
+
+# Run 12 — Run 11 gap closure (owner: "tiếp tục", 2026-12-06)
+- Started: 2026-12-06 09:13 +07 · Deadline: 2026-12-13 23:59 +07 · Base: main @ f77eba8 (green)
+- Brief: `~/.claude/projects/-home-badboizalai-Project-MediLens/autopilot/run12-brief.md` (authority + token economy from run11-brief). Orchestrator: Opus (high). Every Agent call records model + effort.
+- Run 11 tracker: PR #347 (`RUN11: COMPLETE`). Reversible engineering decisions by AI under owner's full authority (owner may revert); clinical/safety/legal/privacy decisions and gates stay human-only.
+
+## Run 12 backlog
+| ID | Task | Owner skill | Model / effort | Status | Branch | PR |
+| --- | --- | --- | --- | --- | --- | --- |
+| R12-01 | Worker unit tests: `ocr/preprocess` (1%), `queue/sqs` (0%); synthetic images, fakes; behaviour unchanged | qa + ai-ml | sonnet / medium | in-progress | test/R12-01-worker-ocr-sqs-tests | |
+| R12-02 | Generate `packages/api-client/src/schema.d.ts` from current OpenAPI (file never existed in git) + `make api-client-check`; CI wiring = separate needs-owner PR | frontend | sonnet / low | in-progress | feat/R12-02-api-client-schema | |
+| R12-03 | Scheduled `security` workflow failures: dispatch run 47597139061 on main; fix non-workflow causes (bumps / documented ignores with reason + expiry) | security | sonnet / medium (Opus high review) | in-progress | fix/R12-03-security-scheduled | |
+| R12-04 | Coverage to 70% (RULES C4) for R11-07 report gaps: worker `ocr/adapters.py` 54%, `main.py` 57%; api `knowledge/ingest.py` 0% | qa | sonnet / medium | in-progress | test/R12-04-coverage-gaps | |
+| R12-05 | Cornerstone3D Playwright smoke: synthetic slices, flag ON in test only, BR-042 label visible, 0 CSP violations | frontend + qa | sonnet / medium (heavy) | in-progress | test/R12-05-cornerstone-smoke | |
+| R12-06 | Risk register v0.9 + Run 12 handover text | product | haiku / low | todo (last) | | |
+
+## Run 12 batches
+- B1 (09:20, free 7 GB avail): R12-01, R12-03, R12-04, R12-05 sonnet/medium; R12-02 sonnet/low. No local stack needed (R12-05 uses the e2e prod server only).

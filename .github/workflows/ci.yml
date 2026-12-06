@@ -34,6 +34,14 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with: { python-version: "3.10", enable-cache: true }
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgomp1
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.paddleocr
+            /tmp/vgg_transformer.pth
+          key: ocr-models-${{ hashFiles('apps/worker/pyproject.toml') }}
+      # download models outside the burned-in OCR timeout (cold runner)
+      - run: uv run --project apps/worker --extra ocr python -c "from medilens_worker.ocr.adapters import PaddleVietOcrEngine as E; E().load()"
       - run: uv run --project apps/worker --extra ocr pytest apps/worker/tests/ocr apps/worker/tests/imaging -q
   web:
     runs-on: ubuntu-latest

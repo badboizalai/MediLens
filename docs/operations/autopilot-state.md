@@ -377,6 +377,16 @@ Path plan: R15-01 owns infra/terraform + its static tests; R15-02 owns docs/secu
 | R15-02 | sec-traceability + SEC catalog after Run 14 (F2 #419, F4 #413, F5 R15-01) | haiku / low | done (merged; R2 sonnet/low: F5 rows after #422 + schema-level F2 note; totals 22/28/6/16 recounted) | docs/R15-02-sec-traceability-run14 | #421 | 2 |
 | R15-03 | Kill surviving mutants: redact 33/36, API security 259/261 | sonnet / medium | done (merged; redact 36/36, API 259/261 with 2 equivalent) | test/R15-03-mutation-survivors | #423 | 1 |
 | R15-04 | Keyboard a11y + axe on Firefox/WebKit (Playwright docker) | sonnet / medium | done (merged; R2 WebGL skip limited to firefox) | test/R15-04-a11y-firefox-webkit | #424 | 2 |
-| R15-05 | Offline OCR default: PaddleOCR vs VietOCR settings/routing, ADR, no CER regression | sonnet / medium | in-progress | | | |
+| R15-05 | Offline OCR default: PaddleOCR vs VietOCR settings/routing, ADR, no CER regression | sonnet / medium (x2: first died at usage limit, resumed in same worktree) | done (merged; default kept, ADR-0009) | perf/R15-05-offline-ocr-default | #425 | 1 |
 
 Merged batch 1: #423, #422, #421, #424 (python, web, Semgrep green on each). Orchestrator stopped a leftover next-server on :3155 started from the R15-04 worktree.
+Merged batch 2: #425 (after the 5-hour usage limit reset). Main at d5a026e.
+
+## Run 15 handover (2026-12-07)
+- Done: all 5 tasks merged (#421-#425), each with python, web and Semgrep CI green; no RULES.md, settings or workflow files touched. Round 2+: R15-01 (3 rounds), R15-02, R15-04.
+- Measured: F5 static tests red on old main / green after #422 (tests/security 29 passed); SEC matrix tested/partial/untested/outside 22/28/6/16 (recounted from rows); mutation redact 33/36 -> 36/36, API 259/261 unchanged (2 equivalent, reasons recorded); a11y in Playwright docker v1.55.1: chromium 41 pass/1 skip, webkit 41/1, firefox 39/3 (3D list skipped: no WebGL), axe serious/critical 0 on all three; OCR (VietOCR pipeline, synthetic, local CPU) unclip 2.0 gives v0 4.40 -> 2.88 and v1 4.56 -> 3.69 but v1 degraded 8.44 -> 9.16, so the default is unchanged (ADR-0009).
+- Decisions (AI-decided, owner may revert): ADR-0010 snapshot-sharing deny folded into the existing deny-disable-security SCP (5-SCP-per-OU quota), worker egress narrowed to vpce SG / S3 prefix list / DB / internal services (worker removed from env client_https); ADR-0009 keep OCR default.
+- Honest gaps: F5 evidence is static Terraform text only (nothing planned/applied); F2 evidence is schema-level (no live-request test); Firefox 3D a11y list unverified (no WebGL in docker); Linux WebKit is not Safari, no screen reader; OCR regression has no confidence interval and earlier-run ADR rows were not re-run.
+- Owner actions: terraform apply #422 via CI; app SG has no S3 gateway prefix-list egress (pre-existing); cross-account AWS Backup copy needs a vault access policy when AWS Backup lands; SEC-ID-09, SEC-AZ-06 (process), SEC-AI-08 (Langfuse hosting); add firefox/webkit to the CI e2e matrix (workflow); decide OCR unclip 2.0 trade or quality-gated variant; merge tracker PR #420 and the untouched PRs #352, #373, #381, #382, #385, #407.
+- Agent calls: sonnet/medium R15-01, 03, 04, 05 (05 twice: usage limit); haiku/low R15-02; sonnet/low round 2-3 for R15-01 (x2), R15-02, R15-04; reviews and tracker by the orchestrator (opus/high). Worktrees of this run removed. /compact advised before the next run.
+RUN15: COMPLETE

@@ -65,7 +65,6 @@ from medilens.shared import api_events_consumer
 from medilens.shared.auth import Principal, get_current_user
 from medilens.shared.outbox_relay import relay_once, sqs_publisher
 from medilens_phi.crypto import AesGcmEncryptor
-from medilens_phi.main import create_app as create_phi_app
 from medilens_phi.repository import InMemoryProfileKeyRepository, InMemorySubjectRepository
 from medilens_worker.extraction import deps as extract_deps
 from medilens_worker.ocr import service as ocr_service
@@ -157,6 +156,9 @@ def db(pg_url: str) -> Iterator[str]:  # noqa: F811
 def phi() -> Iterator[dict]:
     """The real phi-service app under uvicorn on a random port (in-memory repositories)."""
     repo, keys = InMemorySubjectRepository(), InMemoryProfileKeyRepository()
+    os.environ.setdefault("ENV", "local")  # phi main builds a module-level app on import
+    from medilens_phi.main import create_app as create_phi_app
+
     app = create_phi_app(
         service_secret=PHI_SECRET, encryptor=AesGcmEncryptor(os.urandom(32)), repo=repo, keys=keys
     )
@@ -627,7 +629,6 @@ def test_postgres_rows_are_gone(world: World) -> None:
     assert left == {}
 
 
-@pytest.mark.xfail(strict=True, reason="R13-D73: CtUploaded outbox payload has no profile_id")
 def test_outbox_events_are_gone(world: World) -> None:
     assert "clinical.outbox" not in world.after["db"]
 
@@ -653,7 +654,7 @@ def test_worker_idempotency_keys_are_gone(world: World) -> None:
     "prefix",
     [
         "quarantine", "raw", "pre", "ocr", "extractions", "retake",
-        pytest.param("ct", marks=pytest.mark.xfail(strict=True, reason="R13-D71: ct/ prefix not erased")),
+        "ct",
     ],
 )  # fmt: skip
 def test_s3_current_objects_are_gone(world: World, prefix: str) -> None:
@@ -665,9 +666,6 @@ def test_s3_current_objects_are_gone(world: World, prefix: str) -> None:
     assert left == []
 
 
-@pytest.mark.xfail(
-    strict=True, reason="R13-D72: delete_prefix leaves noncurrent versions and delete markers"
-)
 def test_s3_versions_and_delete_markers_are_gone(world: World) -> None:
     assert (
         world.after["s3"].get("noncurrent", []) + world.after["s3"].get("delete_marker", []) == []

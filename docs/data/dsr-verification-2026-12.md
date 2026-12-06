@@ -23,14 +23,14 @@ Assertions are in `test_dsr_full_delete.py`. "xfail" = leftover found; the defec
 | `clinical.knowledge_chunks` | per-profile text and embedding | `SqlKnowledgeDsr` | same | clean |
 | `clinical.share_grants` | shares given and received | `SqlSharingDsr`, `erase_user` (grantee) | same; `test_second_user_is_untouched` | clean |
 | `audit.break_glass_grants` | support grant on the profile | `erase_user` | same | clean |
-| `clinical.outbox` | event with profile/document ids | `erase_user` by `payload.profile_id` | `test_outbox_events_are_gone` | **D73** (`CtUploaded` had no `profile_id`), fix PR #395 |
+| `clinical.outbox` | event with profile/document ids | `erase_user` by `payload.profile_id` | `test_outbox_events_are_gone` | **D73** fixed (#395): `CtUploaded` had no `profile_id` |
 | `audit.audit_events` | who did what, ids only | actor pseudonymised in `erase_user` | `test_audit_events_only_pseudonymised` | as documented; chain intact |
 | `audit.erasure_receipts` | receipt id, hash of the IdP subject | kept | swept, holds no needle | as documented |
 | `worker.document_status` | status per document id | `SqlDocumentDsr` | `test_worker_document_status_rows_are_gone` | clean (see D79) |
 | `worker.idempotency_keys` | `<document id>:<step>:<attempt>` | none | `test_worker_idempotency_keys_are_gone` | **D75** |
 | S3 `quarantine/{profile}/`, `raw/`, `pre/`, `ocr/`, `extractions/`, `retake/` current objects | originals, derived images, OCR text, results | `S3DsrStorage.delete_prefix` | `test_s3_current_objects_are_gone[...]` | clean |
-| S3 `ct/{doc}/` | de-identified slices, mesh, manifest | none | `test_s3_current_objects_are_gone[ct]` | **D71**, fix PR #390 |
-| S3 noncurrent versions and delete markers (buckets are versioned) | the same bytes, readable until lifecycle (1 day quarantine, 90 days phi) | none | `test_s3_versions_and_delete_markers_are_gone` | **D72**, fix PR #394 |
+| S3 `ct/{doc}/` | de-identified slices, mesh, manifest | none | `test_s3_current_objects_are_gone[ct]` | **D71** fixed (#390) |
+| S3 noncurrent versions and delete markers (buckets are versioned) | the same bytes, readable until lifecycle (1 day quarantine, 90 days phi) | none | `test_s3_versions_and_delete_markers_are_gone` | **D72** fixed (#394) |
 | S3 open multipart uploads | uploaded CT parts | none | `test_s3_open_multipart_uploads_are_gone` | **D74** |
 | phi-service subjects and per-profile key | direct identifiers under the profile key | `HttpPhiKeyShredder` | `test_phi_service_key_is_shredded` (410, key gone) | clean; ciphertext stays by design (crypto-shred) |
 | SQS worker queue, worker DLQ, api-events | job and event bodies with document ids; `document.validate` carries `storageKey` with the profile id | none | `test_sqs_has_no_message_about_the_user` | **D76** |
@@ -43,9 +43,9 @@ Fixed (one PR each, regression test first, each flips the matching strict xfail 
 
 | Id | Leftover | PR |
 |---|---|---|
-| R13-D71 | `ct/<doc>/` objects never deleted (ADR-0007 requires derived CT artefacts gone) | #390 |
-| R13-D72 | noncurrent versions and delete markers keep the bytes after `delete_objects` on a versioned bucket; `verify_erased` could not see them | #394 |
-| R13-D73 | `CtUploaded` outbox row has no `profile_id`, so `erase_user` and `verify_erased` skip it; its key embeds the profile id | #395 |
+| R13-D71 | `ct/<doc>/` objects never deleted (ADR-0007 requires derived CT artefacts gone) | #390 (fixed, merged) |
+| R13-D72 | noncurrent versions and delete markers keep the bytes after `delete_objects` on a versioned bucket; `verify_erased` could not see them | #394 (fixed, merged) |
+| R13-D73 | `CtUploaded` outbox row has no `profile_id`, so `erase_user` and `verify_erased` skip it; its key embeds the profile id | #395 (fixed, merged) |
 
 Reported, not fixed (the test keeps a strict xfail):
 

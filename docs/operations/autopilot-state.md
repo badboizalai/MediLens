@@ -379,7 +379,7 @@ Started 2026-12-06 13:22 +07 from main e3d03c3 (CI green). Deadline 2026-12-13 2
 | R13-04 | SEC-xx / ASVS L2 → tests traceability; missing tests | security | sonnet / high (was opus / high) | in-progress | | |
 | R13-05 | Local image smoke of #382 branch (read-only), compose + synthetic data; is R56 fixed | devops + qa | sonnet / medium (heavy, stack) | in-progress |  |  |
 | R13-06 | DB perf on Testcontainers PG (10k docs / 100k findings), EXPLAIN ANALYZE hot queries, index migration, before/after | backend + data | sonnet / medium (heavy) | done (merged; 2 indexes: patient_profiles(owner_user_id) timeline 2.20->0.56 ms, body_findings(condition_id) FHIR export 4.33->0.46 ms; local, RLS on) | perf/R13-06-db-indexes | #391 |
-| R13-07 | Full local DSR delete across all stores (LocalStack S3/SQS + PG); assert nothing left; fix leftovers | data + security | sonnet / high (was opus / high; Testcontainers) | in-progress | | |
+| R13-07 | Full local DSR delete across all stores (LocalStack S3/SQS + PG); assert nothing left; fix leftovers | data + security | sonnet / high (was opus / high; Testcontainers) | in-review R2 (Testcontainers PG + LocalStack S3/SQS/KMS + Redis, real app/relay/worker/consumer/mart/phi-service; 11 leftovers found; 21 passed, 9 strict xfail; R2 drops D71-73 xfails + CI fix) | test/R13-07-dsr-full-delete | #397 |
 | R13-08 | Offline OCR CER/WER baseline on synthetic golden set (local OCR only) → docs/ai/ | ai-ml | sonnet / medium (heavy) | done (merged; golden-v0 paddle CER 15.63 %, vietocr 4.40 % reproduced; WER + v1 replication added; synthetic, local) | docs/R13-08-ocr-baseline | #389 |
 | R13-09 | Keyboard + screen-reader a11y for 3D/2D viewer and review screen (Playwright + axe in docker); fix real failures | frontend | sonnet / medium (heavy) | done (merged; 10 a11y e2e pass in docker chromium, axe serious/critical 0; fixed 3D Clear-selection focus loss, WCAG 2.4.3) | test/R13-09-viewer-review-a11y | #392 |
 | R13-10 | needs-owner PR: Actions off deprecated Node 20 action versions | devops | sonnet / low | ready for owner (9 actions bumped, PR CI all green); needs-owner | ci/R13-10-actions-node24 | #385 |
@@ -389,6 +389,17 @@ Started 2026-12-06 13:22 +07 from main e3d03c3 (CI green). Deadline 2026-12-13 2
 | R13-D32 | BR-030 spec/code mismatch: code caps share expiry at 7 d, no default; BRD says default 7, max 90 | product + backend | — | blocked: owner/product decision (code is stricter) | | |
 | R13-D33 | BR-032 mismatch: erase is an immediate hard delete; BRD says soft delete then purge at day 30 | product + data | — | blocked: owner/product decision (privacy/legal) | | |
 | R13-D34 | BR-001 (minor flag), BR-014 (edit history), BR-022 (answer path, no-info fallback, citations) not implemented | product | — | blocked: product scope, not in a verification run | | |
+| R13-D71 | DSR erase missed ct/<doc>/ objects (CT slices, mesh, manifest) | data + security | sonnet / high | done (merged) | | #390 |
+| R13-D72 | DSR erase on versioned buckets left noncurrent versions + delete markers (PHI readable until lifecycle) | data + security | sonnet / high | done (merged) | | #394 |
+| R13-D73 | CtUploaded outbox payload lacked profile_id, row survived DSR | data + backend | sonnet / high | done (merged) | | #395 |
+| R13-D74 | DSR: open S3 multipart uploads not aborted | data | — | todo | | |
+| R13-D75 | DSR: worker.idempotency_keys rows not deleted | data | — | todo | | |
+| R13-D76 | DSR: SQS messages (4/14-day retention) still name erased ids | data + security | — | todo (assess: ids only, retention-bound) | | |
+| R13-D77 | DSR: Redis rate-limit keys keyed by IdP subject not deleted | data + security | — | todo | | |
+| R13-D78 | DSR: analytics.product_events lag up to 24 h; missing from inventory | data | — | todo (assess + inventory) | | |
+| R13-D79 | DSR: no deletion event, worker recreates worker.document_status for erased docs | data + backend | — | todo | | |
+| R13-D80 | IaC: api_task IAM role lacks s3:ListBucket/Delete on PHI bucket (and ListBucket on quarantine); D72 also needs ListBucketVersions/DeleteObjectVersion; DELETE /v1/me would fail in AWS | devops + security | — | todo (Terraform code only, no apply) | | |
+| R13-D81 | ai-gateway in-memory caches have no erase hook | mlops + security | — | todo (assess TTL) | | |
 | R13-X01 | Concurrency/idempotency forced-interleaving tests on Testcontainers PG (reason: races are untested; verification depth) | backend + qa | sonnet / medium | in-progress | test/R13-X01-concurrency | |
 | R13-X02 | Structure-aware PDF/DOCX fuzz (reason: R13-01 PDF fuzz was random bytes only) | security + backend | sonnet / medium | in-progress | test/R13-X02-structured-fuzz | |
 | R13-11 | Risk register v1.0, Run 13 decisions, handover text | product | haiku / low | todo | | |

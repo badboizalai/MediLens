@@ -210,7 +210,12 @@ class UploadService:
         # No sha256 here: hashing 1 GiB in a request is too slow; dedup is not enforced for CT.
         self._repo.mark_uploaded(doc.id, "")
         self._outbox.add(  # same transaction as mark_uploaded; a repeat complete returned early
-            EVENT_CT_UPLOADED, {"document_id": str(doc.id), "storage_key": doc.storage_key}
+            EVENT_CT_UPLOADED,
+            {
+                "document_id": str(doc.id),
+                "profile_id": str(doc.profile_id),  # DSR deletes outbox rows by profile_id
+                "storage_key": doc.storage_key,
+            },
         )
         return Document(doc.id, doc.profile_id, doc.storage_key, doc.mime, STATUS_UPLOADED)
 

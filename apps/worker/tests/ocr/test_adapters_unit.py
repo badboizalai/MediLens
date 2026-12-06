@@ -121,3 +121,49 @@ def test_recognize_lazy_loads_when_unloaded(monkeypatch):
     e = PaddleVietOcrEngine()
     assert e.recognize(_png()) == []
     assert "paddle" in made and e._det is not None
+
+
+def test_gate_routes_unclip_by_page_quality():
+    from medilens_worker.ocr.gate import (
+        CLEAN_MIN_QUALITY,
+        UNCLIP_CLEAN,
+        UNCLIP_DEFAULT,
+        unclip_ratio,
+    )
+
+    assert unclip_ratio(CLEAN_MIN_QUALITY, gated=True) == UNCLIP_CLEAN == 2.0
+    assert unclip_ratio(CLEAN_MIN_QUALITY - 0.01, gated=True) == UNCLIP_DEFAULT == 1.5
+    assert unclip_ratio(1.0, gated=False) == UNCLIP_DEFAULT  # flag off: never 2.0
+
+
+def _gated_engine(monkeypatch, quality):
+    made = _fake_modules(monkeypatch)
+    e = PaddleVietOcrEngine(gated_unclip=True)
+    e._quality_of = lambda img: quality
+    e.load()
+    return e, made
+
+
+def test_gated_clean_page_uses_unclip_2_detector(monkeypatch):
+    e, made = _gated_engine(monkeypatch, 0.78)
+    e._det, e._det_clean = _Det([]), _Det([])
+    e.recognize(_png())
+    assert not e._det.calls and len(e._det_clean.calls) == 1
+
+
+def test_gated_degraded_page_keeps_default_detector(monkeypatch):
+    e, made = _gated_engine(monkeypatch, 0.33)
+    e._det, e._det_clean = _Det([]), _Det([])
+    e.recognize(_png())
+    assert len(e._det.calls) == 1 and not e._det_clean.calls
+
+
+def test_load_builds_second_detector_only_when_gated(monkeypatch):
+    made = _fake_modules(monkeypatch)
+    PaddleVietOcrEngine().load()
+    assert "det_db_unclip_ratio" not in made["paddle"]
+    made.clear()
+    _fake_modules(monkeypatch)
+    e = PaddleVietOcrEngine(gated_unclip=True)
+    e.load()
+    assert e._det_clean is not None

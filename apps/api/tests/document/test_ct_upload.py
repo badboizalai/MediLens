@@ -89,6 +89,10 @@ def test_happy_path(env: Env) -> None:
     }
     assert rows(env) == [("application/zip", "uploaded")]
     assert env.query("SELECT event_type FROM clinical.outbox") == [("CtUploaded",)]
+    # erase_user finds outbox rows by payload.profile_id: without it the row outlives the user
+    assert env.query("SELECT payload ->> 'profile_id' FROM clinical.outbox") == [
+        (str(env.alice_profile),)
+    ]
 
 
 def test_complete_is_idempotent(env: Env) -> None:

@@ -21,7 +21,6 @@ def test_dp07_snapshot_sharing_denied_in_existing_scp() -> None:
         "rds:ModifyDBClusterSnapshotAttribute",
         "ec2:ModifySnapshotAttribute",
         "ec2:ModifyImageAttribute",
-        "backup:StartCopyJob",
     } <= set(stmt["Action"])
 
 

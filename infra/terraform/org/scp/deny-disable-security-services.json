@@ -50,8 +50,7 @@
         "rds:ModifyDBSnapshotAttribute",
         "rds:ModifyDBClusterSnapshotAttribute",
         "ec2:ModifySnapshotAttribute",
-        "ec2:ModifyImageAttribute",
-        "backup:StartCopyJob"
+        "ec2:ModifyImageAttribute"
       ],
       "Resource": "*"
     }

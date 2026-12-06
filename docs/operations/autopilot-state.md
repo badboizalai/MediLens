@@ -366,3 +366,75 @@ Merged this run (squash, each with a B4 review + verdict, re-tested on head merg
 Final verification on main @ 3700d2d (clean worktree): api / worker / ai-gateway / phi-service pytest exit 0 (0 failures), root `uv run pytest` exit 0; lint-imports 12 kept / 0 broken; single alembic head 0010; ruff check clean; ruff format clean with repo ruff and CI ruff 0.17.2; `make governance` PASS; web lint clean, typecheck 0, vitest web 108 + design-system 16 passed, `next build` compiled; main CI success.
 Honest gaps (not claimed done): field F1 / ECE / end-to-end region accuracy need model predictions (Bedrock credentials); region accuracy 1.000 and VietOCR CER 4.18% are synthetic-only; GLBs are stylised placeholders; WebKit/iPhone e2e not run (host libs); semantic cache, quota and rate limits are per-process; regex guardrails (RT-006 open).
 Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-off (docs/gates/G2.md), G2-CS (9 hazard rows draft-pending-CSO, oncology BR-046..051, 20 KnowledgeArticles, D79 kit), D87 usability test, LIC-002/LIC-003; 3) deployment: Terraform apply (staging reviewers, kms_admin_role_arns), pgvector on RDS, `GRANT api_events_consumer`, RESULTS_BUCKET + consumer s3:GetObject extractions/*, API s3:GetObject+kms on pre/* + MEDILENS_S3_PAGES_BUCKET, NEXT_PUBLIC_STORAGE_ORIGIN incl. pages bucket, ship data/terminology in API + worker images, analytics_job definer role (S7-T69b); 4) workflow PRs (human): e2e job with `playwright install --with-deps`, pin ruff in CI and pre-commit to one version, worker image build + Trivy; 5) Bedrock access → run golden-v2 predictions and `extraction_eval run` for G2 F1/ECE; 6) remove finished worktrees under .claude/worktrees (denied to AI). Session is long → /compact before the next run.
+
+# Run 13 — verification depth (owner: "tiếp tục, tương tự, chạy nhiều worker hơn", 2026-12-06 13:20)
+Started 2026-12-06 13:22 +07 from main e3d03c3 (CI green). Deadline 2026-12-13 23:59 +07. Cap 10 workers / 5 heavy; one full local stack at a time. Defect ids: R13-D<task><n> (e.g. R13-D11 = first defect from R13-01).
+
+## Run 13 backlog
+| ID | Task | Owner skill | Model / effort | Status | Branch | PR |
+| --- | --- | --- | --- | --- | --- | --- |
+| R13-01 | Hypothesis/fuzz tests for trust-boundary parsers (CT ZIP, DICOM reader, de-id, FHIR import, PDF/DOCX import, MIME sniff); fail closed | security + backend | sonnet / medium (Opus high review) | done (merged; 35 fuzz tests, ~5.5k examples, ~8 s; xfail dropped after D11) | test/R13-01-parser-fuzz | #387 |
+| R13-02 | Mutation testing (local) on authz/ownership, `scope_to_profiles`, `redact`/`drop_phi`, consent gate; kill survivors | qa + security | sonnet / medium (Opus high review) | done (merged; redact 22->33/36 killed, API targets 194->259/261 killed, survivors equivalent; no defects) | test/R13-02-mutation-security | #404 |
+| R13-03 | BR-xxx → tests traceability matrix (docs/qa/); tests for untested BRs, BR-042 first | qa + business-analyst | sonnet / medium | done (merged; 38 BRs: 14 tested, 17 partial, 4 untested, 3 config-only; 15 new tests) | test/R13-03-br-traceability | #388 |
+| R13-04 | SEC-xx / ASVS L2 → tests traceability; missing tests | security | sonnet / high (was opus / high) | done (merged; 72 SEC + FE-SEC + 17 ASVS rows; tested/partial/untested/outside 19/21/8/24 -> 20/27/6/19; ~30 mutations; findings F1-F6 reported) | test/R13-04-sec-traceability, test/R13-04b-sec-infra-static | #398, #400 |
+| R13-05 | Local image smoke of #382 branch (read-only), compose + synthetic data; is R56 fixed | devops + qa | sonnet / medium (heavy, stack) | done (merged; #382 worker image OK offline, doc to needs_review 10.6 s; api image needed #399) | test/R13-05-image-smoke | #401 |
+| R13-06 | DB perf on Testcontainers PG (10k docs / 100k findings), EXPLAIN ANALYZE hot queries, index migration, before/after | backend + data | sonnet / medium (heavy) | done (merged; 2 indexes: patient_profiles(owner_user_id) timeline 2.20->0.56 ms, body_findings(condition_id) FHIR export 4.33->0.46 ms; local, RLS on) | perf/R13-06-db-indexes | #391 |
+| R13-07 | Full local DSR delete across all stores (LocalStack S3/SQS + PG); assert nothing left; fix leftovers | data + security | sonnet / high (was opus / high; Testcontainers) | done (merged; R2 sonnet/low + orchestrator ENV scoping; 16 passed, 6 strict xfail D74-D79) | test/R13-07-dsr-full-delete | #397 |
+| R13-08 | Offline OCR CER/WER baseline on synthetic golden set (local OCR only) → docs/ai/ | ai-ml | sonnet / medium (heavy) | done (merged; golden-v0 paddle CER 15.63 %, vietocr 4.40 % reproduced; WER + v1 replication added; synthetic, local) | docs/R13-08-ocr-baseline | #389 |
+| R13-09 | Keyboard + screen-reader a11y for 3D/2D viewer and review screen (Playwright + axe in docker); fix real failures | frontend | sonnet / medium (heavy) | done (merged; 10 a11y e2e pass in docker chromium, axe serious/critical 0; fixed 3D Clear-selection focus loss, WCAG 2.4.3) | test/R13-09-viewer-review-a11y | #392 |
+| R13-10 | needs-owner PR: Actions off deprecated Node 20 action versions | devops | sonnet / low | ready for owner (9 actions bumped, PR CI all green); needs-owner | ci/R13-10-actions-node24 | #385 |
+| R13-D11 | CT ZIP + DOCX: corrupt EOCD offset raised bare ValueError → retryable crash instead of *_invalid (found by R13-01 fuzz) | security + backend | sonnet / medium | done (merged) | fix/R13-D11-ct-zip-bad-offset | #386 |
+| R13-03b | Remaining BR gaps from #388: untested BR-001, 014, 022, 049; partial BR-030 (90-day cap), BR-032 (30-day hard delete) | qa | sonnet / medium | done (merged; BR-031 tested, BR-049 partial; totals 14/19/2/3; BR-010 tested after D31) | test/R13-03b-br-gaps | #396 |
+| R13-D31 | Worker PDF page cap 50 vs BR-010 30 (web already 30) | backend | sonnet / medium | done (merged) | fix/R13-D31-pdf-page-cap | #393 |
+| R13-D32 | BR-030 spec/code mismatch: code caps share expiry at 7 d, no default; BRD says default 7, max 90 | product + backend | — | blocked: owner/product decision (code is stricter) | | |
+| R13-D33 | BR-032 mismatch: erase is an immediate hard delete; BRD says soft delete then purge at day 30 | product + data | — | blocked: owner/product decision (privacy/legal) | | |
+| R13-D34 | BR-001 (minor flag), BR-014 (edit history), BR-022 (answer path, no-info fallback, citations) not implemented | product | — | blocked: product scope, not in a verification run | | |
+| R13-D71 | DSR erase missed ct/<doc>/ objects (CT slices, mesh, manifest) | data + security | sonnet / high | done (merged) | | #390 |
+| R13-D72 | DSR erase on versioned buckets left noncurrent versions + delete markers (PHI readable until lifecycle) | data + security | sonnet / high | done (merged) | | #394 |
+| R13-D73 | CtUploaded outbox payload lacked profile_id, row survived DSR | data + backend | sonnet / high | done (merged) | | #395 |
+| R13-D74 | DSR: open S3 multipart uploads not aborted | data | — | deferred (owner: no new agents) | | |
+| R13-D75 | DSR: worker.idempotency_keys rows not deleted | data | — | deferred (owner: no new agents) | | |
+| R13-D76 | DSR: SQS messages (4/14-day retention) still name erased ids | data + security | — | deferred (owner: no new agents) | | |
+| R13-D77 | DSR: Redis rate-limit keys keyed by IdP subject not deleted | data + security | — | deferred (owner: no new agents) | | |
+| R13-D78 | DSR: analytics.product_events lag up to 24 h; missing from inventory | data | — | deferred (owner: no new agents) | | |
+| R13-D79 | DSR: no deletion event, worker recreates worker.document_status for erased docs | data + backend | — | deferred (owner: no new agents) | | |
+| R13-D80 | IaC: api_task IAM role lacks s3:ListBucket/Delete on PHI bucket (and ListBucket on quarantine); D72 also needs ListBucketVersions/DeleteObjectVersion; DELETE /v1/me would fail in AWS | devops + security | — | deferred (owner: no new agents) | | |
+| R13-D81 | ai-gateway in-memory caches have no erase hook | mlops + security | — | deferred (owner: no new agents) | | |
+| R13-D41 | DSR export presigned original URL lived 900 s vs SEC-DP-05 5 min | security | sonnet / high | done (merged) | fix/R13-D41-dsr-original-url-ttl | #403 |
+| R13-D51 | api image crashed at import: httpx (core/flags.py) was a dev-only dependency | backend + devops | sonnet / medium | done (merged) | fix/R13-D51-api-httpx-runtime-dep | #399 |
+| R13-DX11 | Concurrent upload complete queued two events (double processing) | backend | sonnet / medium | done (merged) | fix/R13-DX11-complete-double-event | #406 |
+| R13-DX12 | Concurrent confirm projected a run twice (duplicate findings) | backend | sonnet / medium | done (merged) | fix/R13-DX12-confirm-double-projection | #408 |
+| R13-DX13 | Concurrent consent grant inserts two rows (no unique index); concurrent erase writes two receipts; pending-upload cap check-then-insert | backend | — | deferred (owner: no new agents) | | |
+| R13-D42 | SEC findings: catalog status stale (F1); DTOs accept unknown fields vs SEC-AP-01/AZ-07 (F2); API does not cap token lifetime (F4); 6 items without evidence (F5) | security | — | deferred (owner: no new agents) | | |
+| R13-X01 | Concurrency/idempotency forced-interleaving tests on Testcontainers PG (reason: races are untested; verification depth) | backend + qa | sonnet / medium | done (merged; 14 forced-interleaving tests, 20x green; fixes DX11/DX12; F3-F5 reported) | test/R13-X01-concurrency | #405 |
+| R13-X02 | Structure-aware PDF/DOCX fuzz (reason: R13-01 PDF fuzz was random bytes only) | security + backend | sonnet / medium | done (merged; 54 tests, ~2k examples, no defects; DOCX ratio-cap false positive noted) | test/R13-X02-structured-fuzz | #402 |
+| R13-11 | Risk register v1.0, Run 13 decisions, handover text | product | orchestrator (opus / high), no agent | risk register v1.0 written by orchestrator; awaiting owner merge (author may not self-merge, RULES A3) | docs/R13-11-risk-register-v10 | #407 |
+
+## Run 13 batches
+- B1 (13:25, free 7 GB avail): R13-01, 02, 03, 06, 08, 09 sonnet/medium; R13-10 sonnet/low; R13-04, R13-07 opus/high. Heavy: 06, 07, 08, 09 (07 and 06 on Testcontainers, not compose). R13-05 held: it is the only compose-stack worker and its image builds are the heaviest load on a 15 GB host; dispatch once a heavy worker finishes.
+- 13:45 usage limit hit: all B1 workers stopped; R13-10 had already opened #385. 13:52 coordinator: max 6 workers at once, opus only for orchestrator and code/security/safety reviews. B2 (13:55, 6 GB avail): resumed R13-01, 02, 03, 06 in their worktrees (sonnet/medium); restarted R13-04, R13-07 fresh as sonnet/high (worktrees had no changes). Queue: R13-08, R13-09 (resume worktrees), R13-05, R13-11.
+- 14:00–15:00: merged #386, #388, #387, #389, #392 (CI python/web/Semgrep green). Dispatched R13-08, R13-09 (resumed), R13-03b, R13-05 (sole compose stack) as slots freed.
+
+- 15:40 owner via coordinator: no new agents; let the 6 running finish (R13-02, 04, 05, X01, X02, R13-07 R2), orchestrator reviews/merges, writes risk register + handover itself.
+- 16:00-16:50: merged #389-#406, #408 after review; orchestrator fixed CI on #398 (TS fixture cast) and #400 (format that both ruff 0.17.1 and pre-commit ruff accept), retargeted #400 to main after #398 merged; wrote risk register v1.0 (#407).
+
+## Run 13 decisions
+Decided by AI under owner's full authority 2026-12-06, owner may revert:
+- hypothesis (MPL-2.0) added as a dev-only dependency of api and worker for fuzz tests (#387).
+- Worker PDF page cap 50 -> 30 to match BR-010 and the web client (#393).
+- httpx moved from dev to runtime dependency of the api (#399).
+- Indexes patient_profiles(owner_user_id), body_findings(condition_id) via CREATE INDEX CONCURRENTLY in migration 0018 (#391).
+- DSR erase deletes every S3 version and delete marker (#394); DSR export original URL TTL 900 -> 300 s (#403).
+- Upload complete is compare-and-set on status=pending (#406); run projection locks the run row FOR UPDATE (#408).
+- R13-04 and R13-07 ran on sonnet/high instead of opus/high after the coordinator's 13:52 instruction (opus only for orchestrator and reviews).
+- Not decided (owner/product): BR-030 7 d vs 90 d share expiry, BR-032 immediate hard delete vs soft delete + 30 d purge, BR-001/014/022 unimplemented, DTO unknown-field policy (SEC-AP-01).
+
+## Run 13 handover (2026-12-06 ~16:55 +07)
+- Main after #408 merge, CI python/web/Semgrep green on every merged PR. Merged in Run 13 (22): #386-#406 except #385, plus #408.
+- Defects found and fixed (10): D11 zip bad offset crash (#386), D31 PDF page cap (#393), D41 presign TTL (#403), D51 api image httpx (#399), D71 ct/ prefix, D72 S3 versions, D73 CT outbox profile_id (#390, #394, #395), DX11 double upload event (#406), DX12 double projection (#408), plus the 3D Clear-selection focus loss (#392).
+- Measured: fuzz 35 + 54 tests (~7.5k examples, no unhandled exceptions after D11); mutation redact 22->33/36 killed, API security targets 194->259/261; BR matrix 38 rules (14 tested, 19 partial, 2 untested, 3 config-only); SEC matrix 72 SEC + FE-SEC + 17 ASVS (20/27/6/19); DB perf timeline 2.20->0.56 ms, FHIR export 4.33->0.46 ms (local); OCR synthetic CER paddle 15.63 %, VietOCR 4.40 % (golden-v0, local CPU); a11y 10/10 keyboard specs, axe serious/critical 0; image smoke: worker image offline OCR, one synthetic doc to needs_review in 10.6 s; DSR full delete 11 leftovers found, 3 fixed, 6 strict xfail; concurrency 14 tests 20x green.
+- Honest gaps: no real screen reader; chromium only for the a11y spec; e2e specs not in CI; image smoke used moto SQS and repo-side Alembic; DSR test seeds users/profiles directly and skips backups, real AWS and Orthanc; DB/OCR numbers are local and synthetic.
+- Deferred (owner: no new agents): R13-D74..D81 (DSR leftovers, D80 IAM), R13-DX13 (consent/erase/pending-cap races), R13-D42 (SEC F1-F5), BR-049 no-animation test.
+- Owner actions: merge #407 (risk register v1.0, orchestrator-authored, RULES A3), #385 (Node 24 actions, needs-owner), #382 together with #399 already on main (api+worker images), #381, #373, #352; decide BR-030/BR-032/BR-001/014/022 (R57) and the D80 IAM change; stop leftover Testcontainers containers if ryuk has not (a blanket docker stop was denied to agents); remove finished worktrees under .claude/worktrees. Tracker PRs: #384 (this run), #370, #347, #323, #281, #243, #192, #146.
+- Agent calls (model / effort): sonnet/medium R13-01, 02, 03, 03b, 05, 06, 08, 09, X01, X02 (01, 02, 03, 06, 08, 09 twice: usage limit at 13:45); sonnet/high R13-04, R13-07 (opus/high first dispatch died at the limit); sonnet/low R13-10, R13-07 R2; reviews, risk register and handover by the orchestrator (opus/high). /compact advised before the next run.
+RUN13: COMPLETE

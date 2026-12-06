@@ -373,13 +373,16 @@ Path plan: R14-04 owns migration 0019 (only new migration in the batch); R14-05/
 
 | ID | Task | Model / effort | Status | Branch | PR | Rounds |
 | --- | --- | --- | --- | --- | --- | --- |
-| R14-01 | DSR leftovers part 1: D74 multipart, D77 Redis rl keys, D78 analytics events | sonnet / medium | in-progress | fix/R14-01-dsr-api-leftovers | | 0 |
-| R14-02 | DSR leftovers part 2: D75 idempotency keys, D76 SQS messages, D79 worker recreate | sonnet / medium | in-progress | fix/R14-02-dsr-worker-leftovers | | 0 |
-| R14-03 | D80: api_task IAM S3 delete/list, scoped, Terraform only + static test | sonnet / medium | in-progress | fix/R14-03-api-iam-s3-delete | | 0 |
-| R14-04 | DX13/F3: concurrent consent grant, unique index (0019) | sonnet / medium | in-progress | fix/R14-04-consent-unique | | 0 |
+| R14-01 | DSR leftovers part 1: D74 multipart, D77 Redis rl keys, D78 analytics events | sonnet / medium | in-review: round 2 (CI: analytics engine cache keyed on empty URL) | fix/R14-01-dsr-api-leftovers | #415 | 1 |
+| R14-02 | DSR leftovers part 2: D75 idempotency keys, D76 SQS messages, D79 worker recreate | sonnet / medium | ready-to-merge (rebase after #415) | fix/R14-02-dsr-worker-leftovers | #414 | 2 |
+| R14-03 | D80: api_task IAM S3 delete/list, scoped, Terraform only + static test | sonnet / medium | done (merged) | fix/R14-03-api-iam-s3-delete | #411 | 1 |
+| R14-04 | DX13/F3: concurrent consent grant, unique index (0019) | sonnet / medium | changes-requested: round 2 (0019 kept lowest id active; granted() reads last row) | fix/R14-04-consent-unique | #416 | 1 |
 | R14-05 | DX13/F4: concurrent erase writes one receipt | sonnet / medium | in-progress | fix/R14-05-erase-receipt-race | | 0 |
 | R14-06 | DX13/F5: pending-upload cap under concurrency | sonnet / medium | in-progress | fix/R14-06-pending-cap-race | | 0 |
-| R14-07 | SEC F1 (+F5 catalog): stale catalog statuses | sonnet / medium | in-progress | docs/R14-07-sec-catalog-status | | 0 |
+| R14-07 | SEC F1 (+F5 catalog): stale catalog statuses | sonnet / medium | done (merged) | docs/R14-07-sec-catalog-status | #410 | 1 |
 | R14-08 | SEC F2: request DTOs reject unknown fields | sonnet / medium | in-progress | fix/R14-08-dto-forbid-extra | | 0 |
-| R14-09 | SEC F3: DSR export URL TTL evidence, matrix update | sonnet / medium | in-progress | test/R14-09-sec-f3-evidence | | 0 |
-| R14-10 | SEC F4 (+F5 code part): API caps token lifetime | sonnet / medium | in-progress | fix/R14-10-token-lifetime-cap | | 0 |
+| R14-09 | SEC F3: DSR export URL TTL evidence, matrix update | sonnet / medium | done (merged; R2 F5 wording) | test/R14-09-sec-f3-evidence | #412 | 2 |
+| R14-10 | SEC F4 (+F5 code part): API caps token lifetime | sonnet / medium | done (merged) | fix/R14-10-token-lifetime-cap | #413 | 1 |
+
+Merged batch 1 (2026-12-06): #410, #411, #413, #412.
+Follow-ups (not new scope, owner): S3DsrStorage.presign_original needs s3:GetObject on raw/* for the DSR export original link in AWS (API role lacks it; widening PHI read is an owner decision). Deploy env for #415: MARTS_PSEUDO_SALT and a DELETE-capable ANALYTICS_DATABASE_URL on the API. DAST/k6 runs over 15 min must re-mint tokens (#413).

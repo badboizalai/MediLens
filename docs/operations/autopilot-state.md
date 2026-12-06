@@ -373,8 +373,10 @@ Path plan: R15-01 owns infra/terraform + its static tests; R15-02 owns docs/secu
 
 | ID | Task | Model / effort | Status | Branch | PR | Rounds |
 | --- | --- | --- | --- | --- | --- | --- |
-| R15-01 | F5 security controls (Terraform/static, test-first); human/workflow parts → owner actions | sonnet / medium | in-progress | | | |
-| R15-02 | sec-traceability + SEC catalog after Run 14 (F2 #419, F4 #413, F5 R15-01) | haiku / low | in-progress | | | |
-| R15-03 | Kill surviving mutants: redact 33/36, API security 259/261 | sonnet / medium | in-progress | | | |
-| R15-04 | Keyboard a11y + axe on Firefox/WebKit (Playwright docker) | sonnet / medium | in-progress | | | |
+| R15-01 | F5 security controls (Terraform/static, test-first); human/workflow parts → owner actions | sonnet / medium | done (merged; R2 SCP quota fold + env-wide worker egress; R3 drop backup:StartCopyJob; ADR-0010) | fix/R15-01-f5-security-controls | #422 | 3 |
+| R15-02 | sec-traceability + SEC catalog after Run 14 (F2 #419, F4 #413, F5 R15-01) | haiku / low | done (merged; R2 sonnet/low: F5 rows after #422 + schema-level F2 note; totals 22/28/6/16 recounted) | docs/R15-02-sec-traceability-run14 | #421 | 2 |
+| R15-03 | Kill surviving mutants: redact 33/36, API security 259/261 | sonnet / medium | done (merged; redact 36/36, API 259/261 with 2 equivalent) | test/R15-03-mutation-survivors | #423 | 1 |
+| R15-04 | Keyboard a11y + axe on Firefox/WebKit (Playwright docker) | sonnet / medium | done (merged; R2 WebGL skip limited to firefox) | test/R15-04-a11y-firefox-webkit | #424 | 2 |
 | R15-05 | Offline OCR default: PaddleOCR vs VietOCR settings/routing, ADR, no CER regression | sonnet / medium | in-progress | | | |
+
+Merged batch 1: #423, #422, #421, #424 (python, web, Semgrep green on each). Orchestrator stopped a leftover next-server on :3155 started from the R15-04 worktree.

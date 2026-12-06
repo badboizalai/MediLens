@@ -21,7 +21,8 @@ KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 
 
 def _claims(**over: Any) -> dict[str, Any]:
-    return {"sub": "user-1", "iss": ISS, "aud": AUD, "exp": int(time.time()) + 300, **over}
+    now = int(time.time())
+    return {"sub": "user-1", "iss": ISS, "aud": AUD, "iat": now, "exp": now + 300, **over}
 
 
 def _b64(obj: dict[str, Any]) -> str:
@@ -74,6 +75,10 @@ def test_sec_ap_09_401_gives_the_same_generic_answer_for_every_failure(
         jwt.encode(no_exp, KEY, "RS256", {"kid": "k1"}),  # missing exp
         jwt.encode(_claims(), KEY, "RS256", {"kid": "nope"}),  # unknown kid
         jwt.encode(_claims(iss="https://evil.test"), KEY, "RS256", {"kid": "k1"}),
+        jwt.encode(_claims(exp=int(time.time()) + 3600), KEY, "RS256", {"kid": "k1"}),  # too long
+        jwt.encode(
+            {k: v for k, v in _claims().items() if k != "iat"}, KEY, "RS256", {"kid": "k1"}
+        ),  # missing iat
     ]
     details = set()
     for t in toks:
@@ -83,3 +88,11 @@ def test_sec_ap_09_401_gives_the_same_generic_answer_for_every_failure(
             assert hint not in r.text, hint
         details.add(r.json()["detail"])
     assert len(details) == 1  # no oracle for which check failed
+
+
+def test_sec_id_04_token_lifetime_is_capped_at_15_minutes(client: TestClient) -> None:
+    now = int(time.time())
+    ok = _claims(iat=now, exp=now + 900)
+    long = _claims(iat=now, exp=now + 901)
+    assert _get(client, jwt.encode(ok, KEY, "RS256", {"kid": "k1"})).status_code == 200
+    assert _get(client, jwt.encode(long, KEY, "RS256", {"kid": "k1"})).status_code == 401

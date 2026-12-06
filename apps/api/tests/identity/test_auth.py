@@ -29,6 +29,7 @@ def token(key: Any = KEY, kid: str = "k1", **over: Any) -> str:
         "sub": "user-1",
         "iss": ISS,
         "aud": AUD,
+        "iat": int(time.time()),
         "exp": int(time.time()) + 300,
         "realm_access": {"roles": ["patient"]},
     }

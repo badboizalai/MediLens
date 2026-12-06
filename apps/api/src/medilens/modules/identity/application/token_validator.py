@@ -1,6 +1,6 @@
 """Validate an OIDC access token and map it to a Principal (API only validates; PKCE lives in web/BFF).
 
-Rule (always): RS256 + known `kid`, `exp`/`iss`/`sub` present, `iss` == configured issuer, and any
+Rule (always): RS256 + known `kid`, `exp`/`iat`/`iss`/`sub` present, `exp - iat` <= 15 min, `iss` == configured issuer, and any
 `token_use` other than "access" (e.g. a Cognito ID token) is rejected. Then, by profile:
 - `client_ids` configured (Cognito, required outside local): `token_use` == "access" and
   `client_id` in the allowlist; `aud` is not checked because Cognito access tokens have none.
@@ -14,6 +14,8 @@ from typing import Any
 import jwt
 
 from medilens.shared.auth import InvalidToken, Principal
+
+MAX_TOKEN_LIFETIME_SECONDS = 900  # SEC-ID-04: matches the 15-minute Cognito access-token validity
 
 # Resolves the signing key for a token's `kid`; raises KeyError if unknown.
 KeyResolver = Callable[[str], Any]
@@ -60,8 +62,10 @@ class TokenValidator:
                 issuer=cfg.issuer,
                 audience=None if cfg.client_ids else cfg.audience,
                 leeway=cfg.leeway_seconds,
-                options={"require": ["exp", "iss", "sub"], "verify_aud": not cfg.client_ids},
+                options={"require": ["exp", "iat", "iss", "sub"], "verify_aud": not cfg.client_ids},
             )
+            if claims["exp"] - claims["iat"] > MAX_TOKEN_LIFETIME_SECONDS:
+                raise InvalidToken("lifetime exceeds cap")
             if claims.get("token_use", "access") != "access":
                 raise InvalidToken("not an access token")
             if cfg.client_ids and (

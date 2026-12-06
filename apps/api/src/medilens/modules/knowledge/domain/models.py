@@ -98,6 +98,12 @@ def _front_matter(raw: str) -> tuple[dict[str, Any], str]:
     return meta, body
 
 
+def is_approved(meta: dict[str, Any]) -> bool:
+    """BR-024/BR-051 + SEC-AZ-06: dated review by a named reviewer who is not the named author."""
+    who = [str(meta.get(k) or "").strip().casefold() for k in ("author", "reviewer")]
+    return bool(meta.get("cso_review_date")) and all(who) and who[0] != who[1]
+
+
 def chunk_article(raw: str) -> tuple[str, list[Chunk]]:
     """Split a KnowledgeArticle markdown file into per-language chunks that carry citations."""
     meta, body = _front_matter(raw)
@@ -105,7 +111,7 @@ def chunk_article(raw: str) -> tuple[str, list[Chunk]]:
     citations = [
         {"title": s.get("title", ""), "url": s.get("url", "")} for s in meta.get("sources", [])
     ]
-    reviewed = bool(meta.get("cso_review_date"))  # BR-024/BR-051
+    reviewed = is_approved(meta)
     chunks: list[Chunk] = []
     for section in re.split(r"^## ", body, flags=re.M)[1:]:
         heading, _, text = section.partition("\n")

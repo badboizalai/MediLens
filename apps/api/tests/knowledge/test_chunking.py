@@ -34,7 +34,10 @@ def test_article_chunks_carry_metadata() -> None:
     ]
     assert chunks[0].citations == [{"title": "WHO", "url": "https://example.org/a"}]
     assert not chunks[0].reviewed
-    assert chunk_article(RAW.replace("null", "2026-11-01"))[1][0].reviewed
+    approved = RAW.replace(
+        "cso_review_date: null", "author: a\nreviewer: b\ncso_review_date: 2026-11-01"
+    )
+    assert chunk_article(approved)[1][0].reviewed
 
 
 def test_split_respects_limit() -> None:

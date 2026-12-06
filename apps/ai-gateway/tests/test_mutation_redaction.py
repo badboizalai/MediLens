@@ -41,3 +41,23 @@ def test_counters_are_per_label_and_per_call():
 )
 def test_group_only_patterns_keep_the_label_prefix(text, expected):
     assert redact(text) == expected
+
+
+def test_group_only_pattern_keeps_text_after_the_captured_value(monkeypatch):
+    # R15-03: no shipped pattern has trailing text after its group, so inject one.
+    import re
+
+    from medilens_ai_gateway import redaction
+
+    monkeypatch.setattr(redaction, "_PATTERNS", [("X", re.compile(r"id=(\d+)\s+end"), True)])
+    assert redact("a id=123 end b") == "a id=[X_1] end b"
+    assert redact("id=9 end") == "id=[X_1] end"
+
+
+def test_non_group_only_pattern_replaces_the_whole_match_even_with_a_group(monkeypatch):
+    import re
+
+    from medilens_ai_gateway import redaction
+
+    monkeypatch.setattr(redaction, "_PATTERNS", [("X", re.compile(r"id=(\d+)"), False)])
+    assert redact("a id=123 b") == "a [X_1] b"

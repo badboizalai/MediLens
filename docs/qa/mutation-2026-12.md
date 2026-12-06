@@ -37,6 +37,36 @@ New tests: `apps/ai-gateway/tests/test_mutation_redaction.py` (7) and
 | `redact`: `group_only and m.lastindex` -> `or` | Group-only patterns always capture; the others have no capturing group, so `lastindex` is `None` for them. |
 | `redact`: `m.group(1)[e - base:]` and `e + base` in the group-only branch | Every group-only pattern ends with its capture group, so the suffix after the value is always `""`. A future pattern with trailing text needs its own test. |
 
+## Run 15 (R15-03, 2026-12-06, main e6c0044)
+
+Re-ran the same tool and config as above on current main (after #413 and #419).
+
+| Target | Mutants | Before (R13 end state) killed / survived | After killed / survived |
+| --- | ---: | --- | --- |
+| `ai-gateway/redaction.py` :: `redact` | 36 | 33 / 3 | 36 / 0 |
+| API security targets (6 files, unchanged selection) | 261 | 259 / 2 | 259 / 2 (both equivalent) |
+
+The API survivor set did not change: `auth.py` was not touched by Run 14, and the other targets
+still die. The three `redact` survivors (`..._15`, `..._26`, `..._27`) were equivalent only for the
+shipped patterns, so they are now killed by two tests that inject a synthetic pattern with
+`monkeypatch` in `apps/ai-gateway/tests/test_mutation_redaction.py`:
+
+| Mutant | Killed by |
+| --- | --- |
+| `redact__mutmut_15` (`group_only and m.lastindex` -> `or`) | `test_non_group_only_pattern_replaces_the_whole_match_even_with_a_group` |
+| `redact__mutmut_26` (`m.group(0)[e - base:]` -> `m.group(1)[...]`) and `redact__mutmut_27` (`e - base` -> `e + base`) | `test_group_only_pattern_keeps_text_after_the_captured_value` |
+
+Remaining equivalent survivors (API, `shared/auth.py::get_current_user`), no test added:
+
+| Mutant | Why equivalent |
+| --- | --- |
+| `get_current_user__mutmut_9` (`"authorization"` -> `"AUTHORIZATION"`) | Starlette `Request.headers` is case-insensitive; the real request cannot tell. |
+| `get_current_user__mutmut_10` (default `""` -> `"XXXX"`) | A missing header gives scheme `XXXX`, which is not `bearer`: same 401 and message. |
+
+Commands: as under "How to reproduce" (gateway: `--max-children 8`, 36 mutants in seconds; API
+"after" selection, about 20 s of mutation after stats). Scratch copies lived outside the repo and
+no mutmut cache is committed. No production defect found.
+
 ## How to reproduce
 
 Scratch dir (outside the repo) = copy of `apps/api` (`src`, `tests`, `migrations`, `alembic.ini`) plus

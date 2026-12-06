@@ -156,8 +156,11 @@ def db(pg_url: str) -> Iterator[str]:  # noqa: F811
 def phi() -> Iterator[dict]:
     """The real phi-service app under uvicorn on a random port (in-memory repositories)."""
     repo, keys = InMemorySubjectRepository(), InMemoryProfileKeyRepository()
-    os.environ.setdefault("ENV", "local")  # phi main builds a module-level app on import
-    from medilens_phi.main import create_app as create_phi_app
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv(
+            "ENV", "local"
+        )  # phi main builds a module-level app on import; scoped, not leaked
+        from medilens_phi.main import create_app as create_phi_app
 
     app = create_phi_app(
         service_secret=PHI_SECRET, encryptor=AesGcmEncryptor(os.urandom(32)), repo=repo, keys=keys

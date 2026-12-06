@@ -25,8 +25,13 @@ afterAll(() => server.close());
 
 async function watermarkFor(viewer: string, shareId: string) {
   sub = viewer;
-  render(createElement(QueryClientProvider, { client: newClient() },
-    createElement(NextIntlClientProvider, { locale: 'en', messages: en }, createElement(SharedView, { shareId }))));
+  render(
+    <QueryClientProvider client={newClient()}>
+      <NextIntlClientProvider locale="en" messages={en}>
+        <SharedView shareId={shareId} />
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
+  );
   const text = (await screen.findByTestId('watermark')).textContent ?? '';
   cleanup();
   return text;

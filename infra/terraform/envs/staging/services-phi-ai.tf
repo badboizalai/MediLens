@@ -183,6 +183,7 @@ module "ai_gateway" {
   security_group_ids = [aws_security_group.internal["ai-gateway"].id]
   task_policy_json   = data.aws_iam_policy_document.ai_task.json
   log_kms_key_arn    = aws_kms_key.data.arn
+  log_retention_days = 30 # SEC-AI-08: gateway logs hold redacted prompt/response, <= 30 d
   environment        = { ENV = "staging" }
   secrets            = { AI_GATEWAY_SERVICE_SECRET = var.ai_gateway_secret_arn }
   tags               = local.tags

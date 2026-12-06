@@ -43,7 +43,10 @@ describe('web source hygiene', () => {
 });
 
 describe('auth session config', () => {
-  const cfg = buildAuthConfig({ AUTH_OIDC_ISSUER: 'https://idp.test', AUTH_OIDC_CLIENT_ID: 'c' });
+  const cfg = buildAuthConfig({
+    AUTH_OIDC_ISSUER: 'https://idp.test',
+    AUTH_OIDC_CLIENT_ID: 'c',
+  } as NodeJS.ProcessEnv);
 
   it('SEC-ID-05: session lives in the Auth.js cookie, short-lived, defaults not weakened', () => {
     expect(cfg.session?.strategy).toBe('jwt');

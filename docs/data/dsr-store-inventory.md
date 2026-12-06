@@ -12,6 +12,7 @@ Every place personal data lives, how it is exported and erased. Update this tabl
 | `clinical.share_grants` | shares given and received | export | deleted by profile and by grantee | same request |
 | `clinical.outbox` | events carrying profile/document ids | not exported | deleted by `payload.profile_id` | same request |
 | `worker.document_status` | job status per document | not exported | `SqlDocumentDsr` delete | same request |
+| `worker.idempotency_keys` | after erase: one `erased:<sha256(document id)>` tombstone plus renamed step keys `erased:<hash>:<step>:<n>` (no document id, no profile data) | not exported | **not deleted (accepted retention exception)**: `app_rw` has no DELETE on the `worker` schema, and the tombstone is the worker guard against recreating state (R13-D79); a DELETE grant would allow removing the renamed step keys | kept; no personal data |
 | S3 `quarantine/{profile}/`, `raw/{doc}/`, `pre/{doc}/`, `ocr/{doc}/`, `extractions/{doc}/` | original files, derived images, OCR text | presigned URL (15 min) for originals | `DsrStorage.delete_prefix` | same request |
 | S3 open multipart uploads | uploaded parts (CT) | not exported | `S3DsrStorage.delete_prefix` aborts them before deleting versions | same request |
 | Redis `medilens:rl:*:<IdP subject>` | rate-limit and SSE-slot counters keyed by the subject | not exported | `UsageLimiter.erase_subject` | same request |

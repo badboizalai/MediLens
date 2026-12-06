@@ -184,14 +184,47 @@ module "alb" {
 }
 
 # ---------- Services ----------
+locals {
+  dsr_phi_prefixes = ["raw", "pre", "ocr", "extractions", "retake", "ct"] # keep in sync with dsr.py _PER_DOC_PREFIXES
+}
+
 data "aws_iam_policy_document" "api_task" {
   statement {
     actions   = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:ChangeMessageVisibility", "sqs:GetQueueAttributes"]
     resources = [module.api_events_queue.queue_arn]
   }
   statement {
-    actions   = ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"]
+    actions   = ["s3:PutObject", "s3:GetObject", "s3:DeleteObject", "s3:DeleteObjectVersion", "s3:AbortMultipartUpload"]
     resources = ["${local.quarantine_arn}/quarantine/*"]
+  }
+  # DSR erase (R14-03): the buckets are versioned, so erase lists and deletes every version and
+  # delete marker per user-data prefix, and aborts open multipart uploads. No KMS change needed.
+  statement {
+    actions   = ["s3:DeleteObject", "s3:DeleteObjectVersion", "s3:AbortMultipartUpload"]
+    resources = [for p in local.dsr_phi_prefixes : "${local.phi_arn}/${p}/*"]
+  }
+  statement {
+    actions   = ["s3:ListBucket", "s3:ListBucketVersions"]
+    resources = [local.quarantine_arn]
+    condition {
+      test     = "StringLike"
+      variable = "s3:prefix"
+      values   = ["quarantine/*"]
+    }
+  }
+  statement {
+    actions   = ["s3:ListBucket", "s3:ListBucketVersions"]
+    resources = [local.phi_arn]
+    condition {
+      test     = "StringLike"
+      variable = "s3:prefix"
+      values   = [for p in local.dsr_phi_prefixes : "${p}/*"]
+    }
+  }
+  # shortcut: ListBucketMultipartUploads has no s3:prefix condition key, so bucket-wide; narrow if S3 adds one.
+  statement {
+    actions   = ["s3:ListBucketMultipartUploads"]
+    resources = [local.quarantine_arn, local.phi_arn]
   }
   statement {
     actions   = ["s3:GetObject"]

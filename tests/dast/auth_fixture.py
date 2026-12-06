@@ -38,7 +38,8 @@ for actor, roles in ACTORS.items():
         "sub": subs[actor],
         "iss": ISS,
         "aud": AUD,
-        "exp": int(time.time()) + 7200,
+        "iat": int(time.time()),
+        "exp": int(time.time()) + 900,  # API caps token lifetime at 15 min (SEC-ID-04)
         "realm_access": {"roles": roles},
     }
     (out / f"token_{actor}").write_text(jwt.encode(claims, key, "RS256", {"kid": "dast"}))

@@ -62,31 +62,28 @@ class SqlDsrRepository:
 
     def grant(self, user_id: UUID, consent_type: str, terms_version: str) -> dict[str, Any]:
         p = {"u": user_id, "t": consent_type, "v": terms_version}
+        # consents_active_uniq (0019) turns a concurrent duplicate into a no-op; the loser then
+        # reads the winner's row (READ COMMITTED: ON CONFLICT waits for the other tx to finish)
+        self._s.execute(
+            text(
+                "INSERT INTO identity.consents (user_id, type, terms_version, given_at) "
+                "VALUES (:u, :t, :v, now()) "
+                "ON CONFLICT (user_id, type, terms_version) WHERE withdrawn_at IS NULL DO NOTHING"
+            ),
+            p,
+        )
         row = (
             self._s.execute(
                 text(
                     "SELECT id, type, terms_version, given_at, withdrawn_at FROM identity.consents "
                     "WHERE user_id = :u AND type = :t AND terms_version = :v "
-                    "AND withdrawn_at IS NULL ORDER BY id DESC LIMIT 1"
+                    "AND withdrawn_at IS NULL"
                 ),
                 p,
             )
             .mappings()
-            .first()
+            .one()
         )
-        if row is None:
-            row = (
-                self._s.execute(
-                    text(
-                        "INSERT INTO identity.consents (user_id, type, terms_version, given_at) "
-                        "VALUES (:u, :t, :v, now()) "
-                        "RETURNING id, type, terms_version, given_at, withdrawn_at"
-                    ),
-                    p,
-                )
-                .mappings()
-                .one()
-            )
         return dict(row)
 
     def donation_profile_ids(self, as_of: datetime) -> list[UUID]:

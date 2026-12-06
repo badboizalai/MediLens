@@ -1,5 +1,6 @@
 """Per-message idempotency: key = document_id + step + attempt, held as a lease."""
 
+import hashlib
 import time
 from collections.abc import Callable
 from typing import Protocol
@@ -9,6 +10,12 @@ LEASE_SECONDS = 900  # keep >= the queue visibility timeout, else a live worker 
 
 def dedup_key(document_id: str, step: str, attempt: int) -> str:
     return f"{document_id}:{step}:{attempt}"
+
+
+def tombstone_key(document_id: str) -> str:
+    """Marks an erased document (DSR). A hash, so the row holds no id; the API writes the same
+    key in the erase transaction (document/infra/dsr.py)."""
+    return "erased:" + hashlib.sha256(document_id.encode()).hexdigest()
 
 
 class IdempotencyStore(Protocol):

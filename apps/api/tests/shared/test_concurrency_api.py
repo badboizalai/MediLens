@@ -441,3 +441,36 @@ def test_concurrent_revoke_is_idempotent_and_keeps_one_timestamp(engine: Engine)
     assert run_threads(revoke(t1), revoke(t2)) == [True, True]
     sql = "SELECT revoked_at FROM clinical.share_grants WHERE id = :i"
     assert scalar(engine, sql, i=grant.id) in (t1, t2)  # one write won; the other was a no-op
+
+
+# --- consent --------------------------------------------------------------------------------
+
+
+def test_concurrent_consent_grant_keeps_one_active_row(engine: Engine) -> None:
+    with engine.begin() as c:
+        user = c.execute(
+            text("INSERT INTO identity.users (external_sub) VALUES (:s) RETURNING id"),
+            {"s": str(uuid4())},
+        ).scalar_one()
+    factory = make_session_factory(engine)
+    barrier = threading.Barrier(2, timeout=WAIT)
+
+    def grant() -> dict[str, Any]:
+        with factory.begin() as s:
+            seen: list[int] = []
+
+            # hold both transactions at their first consents statement so neither commits before
+            # the other has looked: with check-then-insert both see "no row" and both insert
+            @sa_event.listens_for(s.connection(), "before_cursor_execute")
+            def _sync(conn, cur, stmt, params, ctx, many):  # type: ignore[no-untyped-def]
+                if "identity.consents" in stmt and not seen:
+                    seen.append(1)
+                    barrier.wait()
+
+            return SqlDsrRepository(s).grant(user, "data_donation", "v1")
+
+    r1, r2 = run_threads(grant, grant)
+    assert isinstance(r1, dict) and isinstance(r2, dict), (r1, r2)
+    assert r1["id"] == r2["id"]
+    sql = "SELECT count(*) FROM identity.consents WHERE user_id = :u AND withdrawn_at IS NULL"
+    assert scalar(engine, sql, u=user) == 1

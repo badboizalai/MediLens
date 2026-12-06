@@ -5,7 +5,7 @@ from collections.abc import Iterator, MutableMapping
 
 from sqlalchemy import Engine, create_engine, text
 
-from medilens_worker.pipeline.idempotency import LEASE_SECONDS
+from medilens_worker.pipeline.idempotency import LEASE_SECONDS, tombstone_key
 from medilens_worker.pipeline.state import DocStatus, guard_transition
 
 
@@ -78,6 +78,11 @@ class PgStatusRepo:
 
     def set(self, document_id: str, status: DocStatus) -> None:
         with self._e.begin() as c:  # row lock makes check-then-write atomic across workers
+            if c.execute(  # erased document (DSR): never recreate its status row
+                text("SELECT 1 FROM worker.idempotency_keys WHERE key = :k"),
+                {"k": tombstone_key(document_id)},
+            ).first():
+                return
             c.execute(
                 text(
                     "INSERT INTO worker.document_status (document_id, status) "

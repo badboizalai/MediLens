@@ -1,5 +1,5 @@
 import re
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from datetime import datetime
 from functools import lru_cache
 from typing import Annotated, Any
@@ -56,6 +56,11 @@ def get_dsr_stores() -> Sequence[ProfileStore]:
     raise RuntimeError("DSR stores are not wired")
 
 
+def get_subject_erasers() -> Sequence[Callable[[str], None]]:
+    """Wired in main.py: stores keyed by the IdP subject, not by profile."""
+    return ()
+
+
 @lru_cache  # a RuntimeError (missing config outside local) is not cached: every erase fails
 def get_phi_key_shredder() -> PhiKeyShredder:
     s = PhiServiceSettings()
@@ -66,8 +71,9 @@ def get_dsr_service(
     session: Annotated[Session, Depends(get_session)],
     stores: Annotated[Sequence[ProfileStore], Depends(get_dsr_stores)],
     shredder: Annotated[PhiKeyShredder, Depends(get_phi_key_shredder)],
+    subject_erasers: Annotated[Sequence[Callable[[str], None]], Depends(get_subject_erasers)],
 ) -> DsrService:
-    return DsrService(SqlDsrRepository(session), stores, shredder)
+    return DsrService(SqlDsrRepository(session), stores, shredder, subject_erasers)
 
 
 def get_consent_service(session: Annotated[Session, Depends(get_session)]) -> ConsentService:

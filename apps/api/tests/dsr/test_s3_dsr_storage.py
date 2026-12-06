@@ -27,7 +27,14 @@ def test_delete_prefix_removes_current_noncurrent_versions_and_markers(
     s3: tuple[S3DsrStorage, Stubber],
 ) -> None:
     storage, stub = s3
+    stub.add_response("list_multipart_uploads", {}, {"Bucket": QUARANTINE, "Prefix": PREFIX})
     stub.add_response("list_object_versions", {}, {"Bucket": QUARANTINE, "Prefix": PREFIX})
+    stub.add_response(
+        "list_multipart_uploads",
+        {"Uploads": [{"Key": KEY, "UploadId": "u1"}]},
+        {"Bucket": PHI, "Prefix": PREFIX},
+    )
+    stub.add_response("abort_multipart_upload", {}, {"Bucket": PHI, "Key": KEY, "UploadId": "u1"})
     stub.add_response(
         "list_object_versions",
         {

@@ -111,4 +111,5 @@ modules = [
   "medilens.modules.notification",
   "medilens.modules.audit",
   "medilens.modules.admin",
+  "medilens.modules.analytics",
 ]

@@ -374,13 +374,14 @@ Decisions (AI-decided, owner may revert): R16-04 asserts the existing 400 proble
 
 | ID | Task | Model / effort | Status | Branch | PR | Rounds |
 | --- | --- | --- | --- | --- | --- | --- |
-| R16-01 | SEC-ID-09 clinician registration verified | sonnet / medium | in-progress | fix/R16-01-sec-id-09 | | |
-| R16-02 | SEC-AZ-06 separation of duties for content approval | sonnet / medium | in-progress | fix/R16-02-sec-az-06 | | |
-| R16-03 | SEC-AI-08 redacted prompt logs, 30-day retention | sonnet / medium | in-progress | fix/R16-03-sec-ai-08 | | |
-| R16-04 | F2 live-request test: unknown fields on every mutating route | sonnet / medium | in-progress | test/R16-04-f2-live-unknown-fields | | |
-| R16-05 | Terraform app SG S3 prefix-list egress + static test | sonnet / medium | in-progress | fix/R16-05-app-s3-egress | | |
-| R16-06 | Terraform AWS Backup vault access policy (cross-account copy) + static test | sonnet / medium | in-progress | fix/R16-06-backup-vault-policy | | |
-| R16-07 | sec-traceability untested rows: SEC-ID-07, ID-08, DP-09 | sonnet / medium | in-progress | test/R16-07-untested-rows-a | | |
-| R16-08 | sec-traceability untested rows: SEC-AP-07a, AI-04, FE-SEC-06 | sonnet / medium | in-progress | test/R16-08-untested-rows-b | | |
-| R16-09 | 5 highest-risk partial rows to tested | sonnet / medium | in-progress | test/R16-09-partial-to-tested | | |
+| R16-01 | SEC-ID-09 clinician registration verified | sonnet / medium | done (merged; tests only: no clinician role honoured, no self-assignable role carrier) | fix/R16-01-sec-id-09 | #427 | 1 |
+| R16-02 | SEC-AZ-06 separation of duties for content approval | sonnet / medium | done (merged; is_approved: author != reviewer) | fix/R16-02-sec-az-06 | #433 | 1 |
+| R16-03 | SEC-AI-08 redacted prompt logs, 30-day retention | sonnet / medium | done (merged; R2 retention 0 = never-expire guard; prod gateway logs 365 -> 30 d) | fix/R16-03-sec-ai-08 | #431 | 2 |
+| R16-04 | F2 live-request test: unknown fields on every mutating route | sonnet / medium | ready-to-merge (10 JSON routes live, 4 no-body skipped) | test/R16-04-f2-live-unknown-fields | #434 | 1 |
+| R16-05 | Terraform app SG S3 prefix-list egress + static test | sonnet / medium | done (merged; app_to_s3 rule in network module) | fix/R16-05-app-s3-egress | #428 | 1 |
+| R16-06 | Terraform AWS Backup vault access policy (cross-account copy) + static test | sonnet / medium | done (merged; R2 deny PutBackupVaultAccessPolicy) | fix/R16-06-backup-vault-policy | #430 | 2 |
+| R16-07 | sec-traceability untested rows: SEC-ID-07, ID-08, DP-09 | sonnet / medium | ready-to-merge (R2 typecheck fix; DP-09 watermark test; ID-07/08 not built) | test/R16-07-untested-rows-a | #429 | 2 |
+| R16-08 | sec-traceability untested rows: SEC-AP-07a, AI-04, FE-SEC-06 | sonnet / medium | done (merged; AI-04 tested, FE-SEC-06 partial, AP-07a not built) | test/R16-08-untested-rows-b | #432 | 1 |
+| R16-09 | 5 highest-risk partial rows to tested | sonnet / medium | ready-to-merge (DP-06, AI-02, AR-04, AI-09, AP-11; 2 log.exception PHI fixes) | test/R16-09-partial-to-tested | #435 | 1 |
 | R16-10 | OCR unclip 2.0 gated by page quality, CER + bootstrap CI, ADR-0009 | sonnet / medium | in-progress | perf/R16-10-ocr-unclip-gated | | |
+Merged batch 1: #427, #428, #432, #433, #430, #431 (python, web, Semgrep green on each; review threads resolved before merge).

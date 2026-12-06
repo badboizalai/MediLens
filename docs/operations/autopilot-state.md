@@ -376,17 +376,18 @@ Started 2026-12-06 13:22 +07 from main e3d03c3 (CI green). Deadline 2026-12-13 2
 | R13-01 | Hypothesis/fuzz tests for trust-boundary parsers (CT ZIP, DICOM reader, de-id, FHIR import, PDF/DOCX import, MIME sniff); fail closed | security + backend | sonnet / medium (Opus high review) | in-progress | | |
 | R13-02 | Mutation testing (local) on authz/ownership, `scope_to_profiles`, `redact`/`drop_phi`, consent gate; kill survivors | qa + security | sonnet / medium (Opus high review) | in-progress | | |
 | R13-03 | BR-xxx → tests traceability matrix (docs/qa/); tests for untested BRs, BR-042 first | qa + business-analyst | sonnet / medium | in-progress | | |
-| R13-04 | SEC-xx / ASVS L2 → tests traceability; missing tests | security | opus / high | in-progress | | |
+| R13-04 | SEC-xx / ASVS L2 → tests traceability; missing tests | security | sonnet / high (was opus / high) | in-progress | | |
 | R13-05 | Local image smoke of #382 branch (read-only), compose + synthetic data; is R56 fixed | devops + qa | sonnet / medium (heavy, stack) | todo | | |
 | R13-06 | DB perf on Testcontainers PG (10k docs / 100k findings), EXPLAIN ANALYZE hot queries, index migration, before/after | backend + data | sonnet / medium (heavy) | in-progress | | |
-| R13-07 | Full local DSR delete across all stores (LocalStack S3/SQS + PG); assert nothing left; fix leftovers | data + security | opus / high (heavy, stack) | in-progress | | |
+| R13-07 | Full local DSR delete across all stores (LocalStack S3/SQS + PG); assert nothing left; fix leftovers | data + security | sonnet / high (was opus / high; Testcontainers) | in-progress | | |
 | R13-08 | Offline OCR CER/WER baseline on synthetic golden set (local OCR only) → docs/ai/ | ai-ml | sonnet / medium (heavy) | in-progress | | |
 | R13-09 | Keyboard + screen-reader a11y for 3D/2D viewer and review screen (Playwright + axe in docker); fix real failures | frontend | sonnet / medium (heavy) | in-progress | | |
-| R13-10 | needs-owner PR: Actions off deprecated Node 20 action versions | devops | sonnet / low | in-progress | | |
+| R13-10 | needs-owner PR: Actions off deprecated Node 20 action versions | devops | sonnet / low | ready for owner (9 actions bumped, PR CI all green); needs-owner | ci/R13-10-actions-node24 | #385 |
 | R13-11 | Risk register v1.0, Run 13 decisions, handover text | product | haiku / low | todo | | |
 
 ## Run 13 batches
 - B1 (13:25, free 7 GB avail): R13-01, 02, 03, 06, 08, 09 sonnet/medium; R13-10 sonnet/low; R13-04, R13-07 opus/high. Heavy: 06, 07, 08, 09 (07 and 06 on Testcontainers, not compose). R13-05 held: it is the only compose-stack worker and its image builds are the heaviest load on a 15 GB host; dispatch once a heavy worker finishes.
+- 13:45 usage limit hit: all B1 workers stopped; R13-10 had already opened #385. 13:52 coordinator: max 6 workers at once, opus only for orchestrator and code/security/safety reviews. B2 (13:55, 6 GB avail): resumed R13-01, 02, 03, 06 in their worktrees (sonnet/medium); restarted R13-04, R13-07 fresh as sonnet/high (worktrees had no changes). Queue: R13-08, R13-09 (resume worktrees), R13-05, R13-11.
 
 ## Run 13 decisions
 Decided by AI under owner's full authority 2026-12-06, owner may revert:

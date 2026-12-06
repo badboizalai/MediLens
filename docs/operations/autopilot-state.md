@@ -392,22 +392,25 @@ Started 2026-12-06 13:22 +07 from main e3d03c3 (CI green). Deadline 2026-12-13 2
 | R13-D71 | DSR erase missed ct/<doc>/ objects (CT slices, mesh, manifest) | data + security | sonnet / high | done (merged) | | #390 |
 | R13-D72 | DSR erase on versioned buckets left noncurrent versions + delete markers (PHI readable until lifecycle) | data + security | sonnet / high | done (merged) | | #394 |
 | R13-D73 | CtUploaded outbox payload lacked profile_id, row survived DSR | data + backend | sonnet / high | done (merged) | | #395 |
-| R13-D74 | DSR: open S3 multipart uploads not aborted | data | — | todo | | |
-| R13-D75 | DSR: worker.idempotency_keys rows not deleted | data | — | todo | | |
-| R13-D76 | DSR: SQS messages (4/14-day retention) still name erased ids | data + security | — | todo (assess: ids only, retention-bound) | | |
-| R13-D77 | DSR: Redis rate-limit keys keyed by IdP subject not deleted | data + security | — | todo | | |
-| R13-D78 | DSR: analytics.product_events lag up to 24 h; missing from inventory | data | — | todo (assess + inventory) | | |
-| R13-D79 | DSR: no deletion event, worker recreates worker.document_status for erased docs | data + backend | — | todo | | |
-| R13-D80 | IaC: api_task IAM role lacks s3:ListBucket/Delete on PHI bucket (and ListBucket on quarantine); D72 also needs ListBucketVersions/DeleteObjectVersion; DELETE /v1/me would fail in AWS | devops + security | — | todo (Terraform code only, no apply) | | |
-| R13-D81 | ai-gateway in-memory caches have no erase hook | mlops + security | — | todo (assess TTL) | | |
+| R13-D74 | DSR: open S3 multipart uploads not aborted | data | — | deferred (owner: no new agents) | | |
+| R13-D75 | DSR: worker.idempotency_keys rows not deleted | data | — | deferred (owner: no new agents) | | |
+| R13-D76 | DSR: SQS messages (4/14-day retention) still name erased ids | data + security | — | deferred (owner: no new agents) | | |
+| R13-D77 | DSR: Redis rate-limit keys keyed by IdP subject not deleted | data + security | — | deferred (owner: no new agents) | | |
+| R13-D78 | DSR: analytics.product_events lag up to 24 h; missing from inventory | data | — | deferred (owner: no new agents) | | |
+| R13-D79 | DSR: no deletion event, worker recreates worker.document_status for erased docs | data + backend | — | deferred (owner: no new agents) | | |
+| R13-D80 | IaC: api_task IAM role lacks s3:ListBucket/Delete on PHI bucket (and ListBucket on quarantine); D72 also needs ListBucketVersions/DeleteObjectVersion; DELETE /v1/me would fail in AWS | devops + security | — | deferred (owner: no new agents) | | |
+| R13-D81 | ai-gateway in-memory caches have no erase hook | mlops + security | — | deferred (owner: no new agents) | | |
 | R13-X01 | Concurrency/idempotency forced-interleaving tests on Testcontainers PG (reason: races are untested; verification depth) | backend + qa | sonnet / medium | in-progress | test/R13-X01-concurrency | |
 | R13-X02 | Structure-aware PDF/DOCX fuzz (reason: R13-01 PDF fuzz was random bytes only) | security + backend | sonnet / medium | in-progress | test/R13-X02-structured-fuzz | |
-| R13-11 | Risk register v1.0, Run 13 decisions, handover text | product | haiku / low | todo | | |
+| R13-11 | Risk register v1.0, Run 13 decisions, handover text | product | orchestrator (opus / high), no agent | in-progress | | |
 
 ## Run 13 batches
 - B1 (13:25, free 7 GB avail): R13-01, 02, 03, 06, 08, 09 sonnet/medium; R13-10 sonnet/low; R13-04, R13-07 opus/high. Heavy: 06, 07, 08, 09 (07 and 06 on Testcontainers, not compose). R13-05 held: it is the only compose-stack worker and its image builds are the heaviest load on a 15 GB host; dispatch once a heavy worker finishes.
 - 13:45 usage limit hit: all B1 workers stopped; R13-10 had already opened #385. 13:52 coordinator: max 6 workers at once, opus only for orchestrator and code/security/safety reviews. B2 (13:55, 6 GB avail): resumed R13-01, 02, 03, 06 in their worktrees (sonnet/medium); restarted R13-04, R13-07 fresh as sonnet/high (worktrees had no changes). Queue: R13-08, R13-09 (resume worktrees), R13-05, R13-11.
 - 14:00–15:00: merged #386, #388, #387, #389, #392 (CI python/web/Semgrep green). Dispatched R13-08, R13-09 (resumed), R13-03b, R13-05 (sole compose stack) as slots freed.
+
+- 15:40 owner via coordinator: no new agents; let the 6 running finish (R13-02, 04, 05, X01, X02, R13-07 R2), orchestrator reviews/merges, writes risk register + handover itself.
+- Resume point: wait for those 6; review + merge on green CI; then risk register v1.0 + handover + RUN13: COMPLETE.
 
 ## Run 13 decisions
 Decided by AI under owner's full authority 2026-12-06, owner may revert:

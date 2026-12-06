@@ -57,6 +57,7 @@ class DsrService:
     def erase(self, subject: str) -> UUID:
         """Idempotent: a repeat after success returns the original receipt."""
         digest = hashlib.sha256(subject.encode()).hexdigest()
+        self._repo.lock_subject(digest)  # a concurrent erase waits, then finds the receipt
         user = self._repo.resolve(subject)
         if user is None:
             receipt = self._repo.receipt_for(digest)

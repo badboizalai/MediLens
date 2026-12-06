@@ -439,8 +439,8 @@ def test_concurrent_presigns_at_cap_minus_one_admit_exactly_one(engine: Engine) 
 
 
 def test_concurrent_erase_of_one_account_completes_and_leaves_nothing(engine: Engine) -> None:
-    """Both requests resolve the user before either deletes; both finish, nothing is left over.
-    (Each writes its own receipt: see docs/qa/concurrency-2026-12.md, finding F4.)"""
+    """Both requests try to read the profile list before either deletes. Erase is serialised per
+    subject, so the second waits, then returns the first's receipt: one receipt, same id (F4)."""
     sub = str(uuid4())
     with engine.begin() as c:
         uid = c.execute(
@@ -450,7 +450,7 @@ def test_concurrent_erase_of_one_account_completes_and_leaves_nothing(engine: En
             text("INSERT INTO identity.patient_profiles (owner_user_id) VALUES (:u)"), {"u": uid}
         )
     factory = make_session_factory(engine)
-    barrier = threading.Barrier(2, timeout=WAIT)
+    barrier = threading.Barrier(2, timeout=2)  # only ever met if erase is NOT serialised
 
     class Shredder:
         def shred(self, _profile_id: UUID) -> None:
@@ -463,7 +463,10 @@ def test_concurrent_erase_of_one_account_completes_and_leaves_nothing(engine: En
 
             def profiles(user_id: UUID) -> list[dict[str, Any]]:
                 rows = real_profiles(user_id)
-                barrier.wait()  # both have read the profile list
+                try:
+                    barrier.wait()  # both have read the profile list (unserialised erase)
+                except threading.BrokenBarrierError:
+                    pass
                 return rows
 
             repo.profiles = profiles  # type: ignore[method-assign]
@@ -471,6 +474,8 @@ def test_concurrent_erase_of_one_account_completes_and_leaves_nothing(engine: En
 
     results = run_threads(erase, erase)
     assert all(isinstance(r, UUID) for r in results), results
+    assert results[0] == results[1]
+    assert scalar(engine, "SELECT count(*) FROM audit.erasure_receipts") == 1
     assert scalar(engine, "SELECT count(*) FROM identity.users WHERE id = :u", u=uid) == 0
     assert scalar(engine, "SELECT count(*) FROM identity.patient_profiles") == 0
 

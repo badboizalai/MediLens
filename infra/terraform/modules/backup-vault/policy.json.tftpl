@@ -1,0 +1,24 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowCopyIntoVaultFromSourceAccounts",
+      "Effect": "Allow",
+      "Principal": { "AWS": ${source_principals} },
+      "Action": "backup:CopyIntoBackupVault",
+      "Resource": ${vault_arn}
+    },
+    {
+      "Sid": "DenyDestructiveActionsExceptBreakGlass",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": [
+        "backup:DeleteRecoveryPoint",
+        "backup:DeleteBackupVaultAccessPolicy",
+        "backup:UpdateRecoveryPointLifecycle"
+      ],
+      "Resource": "*",
+      "Condition": { "ArnNotEquals": { "aws:PrincipalArn": ${exempt_arns} } }
+    }
+  ]
+}

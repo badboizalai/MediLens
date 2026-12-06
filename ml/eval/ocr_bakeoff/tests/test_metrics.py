@@ -2,7 +2,7 @@ import unicodedata
 
 import pytest
 
-from bakeoff.metrics import aggregate, cer_counts, levenshtein, normalize
+from bakeoff.metrics import aggregate, cer_counts, levenshtein, normalize, wer_counts
 
 
 def test_levenshtein_basic():
@@ -40,9 +40,36 @@ def test_cer_empty_prediction_is_100_percent():
 
 def test_aggregate_micro_average_and_groups():
     rows = [
-        {"lang": "vi", "quality": "good", "variant": "clean", "edits": 1, "chars": 10},
-        {"lang": "vi", "quality": "poor", "variant": "perspective", "edits": 4, "chars": 10},
-        {"lang": "en", "quality": "good", "variant": "clean", "edits": 0, "chars": 20},
+        {
+            "unit": "dental",
+            "lang": "vi",
+            "quality": "good",
+            "variant": "clean",
+            "edits": 1,
+            "chars": 10,
+            "w_edits": 1,
+            "words": 2,
+        },
+        {
+            "unit": "dental",
+            "lang": "vi",
+            "quality": "poor",
+            "variant": "perspective",
+            "edits": 4,
+            "chars": 10,
+            "w_edits": 1,
+            "words": 2,
+        },
+        {
+            "unit": "dental",
+            "lang": "en",
+            "quality": "good",
+            "variant": "clean",
+            "edits": 0,
+            "chars": 20,
+            "w_edits": 0,
+            "words": 4,
+        },
     ]
     agg = aggregate(rows)
     assert agg["overall"] == pytest.approx(5 / 40)
@@ -56,3 +83,32 @@ def test_aggregate_micro_average_and_groups():
 
 def test_aggregate_empty():
     assert aggregate([])["overall"] is None
+
+
+def test_wer_counts_and_aggregate():
+    assert wer_counts("Bệnh viện Thử Nghiệm", "Benh viện  Thử Nghiệm") == (1, 4)
+    rows = [
+        {
+            "unit": "dental",
+            "lang": "vi",
+            "quality": "good",
+            "variant": "clean",
+            "edits": 0,
+            "chars": 5,
+            "w_edits": 1,
+            "words": 3,
+        },
+        {
+            "unit": "oncology",
+            "lang": "en",
+            "quality": "good",
+            "variant": "clean",
+            "edits": 0,
+            "chars": 5,
+            "w_edits": 0,
+            "words": 1,
+        },
+    ]
+    agg = aggregate(rows)
+    assert agg["wer_overall"] == pytest.approx(1 / 4)
+    assert agg["wer_by_unit"]["dental"] == pytest.approx(1 / 3)

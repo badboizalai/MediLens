@@ -366,3 +366,20 @@ Merged this run (squash, each with a B4 review + verdict, re-tested on head merg
 Final verification on main @ 3700d2d (clean worktree): api / worker / ai-gateway / phi-service pytest exit 0 (0 failures), root `uv run pytest` exit 0; lint-imports 12 kept / 0 broken; single alembic head 0010; ruff check clean; ruff format clean with repo ruff and CI ruff 0.17.2; `make governance` PASS; web lint clean, typecheck 0, vitest web 108 + design-system 16 passed, `next build` compiled; main CI success.
 Honest gaps (not claimed done): field F1 / ECE / end-to-end region accuracy need model predictions (Bedrock credentials); region accuracy 1.000 and VietOCR CER 4.18% are synthetic-only; GLBs are stylised placeholders; WebKit/iPhone e2e not run (host libs); semantic cache, quota and rate limits are per-process; regex guardrails (RT-006 open).
 Owner actions (in order): 1) merge this state PR #97; 2) human gates: G2 sign-off (docs/gates/G2.md), G2-CS (9 hazard rows draft-pending-CSO, oncology BR-046..051, 20 KnowledgeArticles, D79 kit), D87 usability test, LIC-002/LIC-003; 3) deployment: Terraform apply (staging reviewers, kms_admin_role_arns), pgvector on RDS, `GRANT api_events_consumer`, RESULTS_BUCKET + consumer s3:GetObject extractions/*, API s3:GetObject+kms on pre/* + MEDILENS_S3_PAGES_BUCKET, NEXT_PUBLIC_STORAGE_ORIGIN incl. pages bucket, ship data/terminology in API + worker images, analytics_job definer role (S7-T69b); 4) workflow PRs (human): e2e job with `playwright install --with-deps`, pin ruff in CI and pre-commit to one version, worker image build + Trivy; 5) Bedrock access → run golden-v2 predictions and `extraction_eval run` for G2 F1/ECE; 6) remove finished worktrees under .claude/worktrees (denied to AI). Session is long → /compact before the next run.
+
+## Run 14 (2026-12-06 →) — Run 13 deferred defects
+Started: 2026-12-06 ~17:30 +07. Brief: owner "chạy all worker. 10 task trước." Main at start cedb684. All 10 dispatched at once, sonnet/medium, base main.
+Path plan: R14-04 owns migration 0019 (only new migration in the batch); R14-05/06 use row or advisory locks, no migration. R14-07 owns security-requirements.md + evidence-pack.md (F1 and the catalog half of F5); R14-09 owns sec-traceability.md. F3 was already fixed by #403 (R13-D41), so R14-09 adds/locates the regression evidence and closes F3 in the matrix.
+
+| ID | Task | Model / effort | Status | Branch | PR | Rounds |
+| --- | --- | --- | --- | --- | --- | --- |
+| R14-01 | DSR leftovers part 1: D74 multipart, D77 Redis rl keys, D78 analytics events | sonnet / medium | in-progress | fix/R14-01-dsr-api-leftovers | | 0 |
+| R14-02 | DSR leftovers part 2: D75 idempotency keys, D76 SQS messages, D79 worker recreate | sonnet / medium | in-progress | fix/R14-02-dsr-worker-leftovers | | 0 |
+| R14-03 | D80: api_task IAM S3 delete/list, scoped, Terraform only + static test | sonnet / medium | in-progress | fix/R14-03-api-iam-s3-delete | | 0 |
+| R14-04 | DX13/F3: concurrent consent grant, unique index (0019) | sonnet / medium | in-progress | fix/R14-04-consent-unique | | 0 |
+| R14-05 | DX13/F4: concurrent erase writes one receipt | sonnet / medium | in-progress | fix/R14-05-erase-receipt-race | | 0 |
+| R14-06 | DX13/F5: pending-upload cap under concurrency | sonnet / medium | in-progress | fix/R14-06-pending-cap-race | | 0 |
+| R14-07 | SEC F1 (+F5 catalog): stale catalog statuses | sonnet / medium | in-progress | docs/R14-07-sec-catalog-status | | 0 |
+| R14-08 | SEC F2: request DTOs reject unknown fields | sonnet / medium | in-progress | fix/R14-08-dto-forbid-extra | | 0 |
+| R14-09 | SEC F3: DSR export URL TTL evidence, matrix update | sonnet / medium | in-progress | test/R14-09-sec-f3-evidence | | 0 |
+| R14-10 | SEC F4 (+F5 code part): API caps token lifetime | sonnet / medium | in-progress | fix/R14-10-token-lifetime-cap | | 0 |

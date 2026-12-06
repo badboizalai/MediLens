@@ -28,6 +28,9 @@ def test_export_contains_only_callers_data(env: Env) -> None:
     assert {c["type"] for c in body["consents"]} == {"health_data_processing", "research_use"}
     p = next(p for p in body["profiles"] if p["id"] == str(env.ids["alice_profile"]))
     assert p["documents"][0]["original_url"].startswith("https://s3.test/")
+    # SEC-DP-05: presigned URLs live at most 5 minutes (R13-D41: was 900 s)
+    assert p["documents"][0]["original_url_expires_in"] <= 300
+    assert "exp=900" not in r.text
     assert "bob" not in r.text
     assert str(env.ids["bob_profile"]) not in r.text
 

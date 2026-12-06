@@ -39,6 +39,14 @@ describe('BodyViewer3D list alternative', () => {
     expect(onSelect).toHaveBeenLastCalledWith(null);
   });
 
+  it('Clear selection hands focus to the region button (WCAG 2.4.3)', async () => {
+    view();
+    const heart = screen.getByRole('button', { name: 'Heart: Severe' });
+    await userEvent.click(heart);
+    await userEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
+    expect(heart).toHaveFocus();
+  });
+
   it('has no axe violations with a selection', async () => {
     const { container } = view();
     await userEvent.click(screen.getByRole('button', { name: 'Liver: Mild' }));

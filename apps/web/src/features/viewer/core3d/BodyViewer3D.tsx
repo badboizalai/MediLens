@@ -90,7 +90,11 @@ export function BodyViewer3D({ regions, model, plan, onSelect, onLowFps }: BodyV
           <>
             <h3 className="text-base font-semibold">{t('detail')}</h3>
             <p className="text-sm" data-testid="detail">{current.label}: {ts(current.severity)}</p>
-            <button type="button" className="mt-2 min-h-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)]" onClick={() => select(null)}>
+            <button type="button" className="mt-2 min-h-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)]" onClick={(e) => {
+                // WCAG 2.4.3: this button unmounts on clear; hand focus to the region's own button.
+                e.currentTarget.closest('section')?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
+                select(null);
+              }}>
               {t('clear')}
             </button>
           </>

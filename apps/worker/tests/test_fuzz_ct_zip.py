@@ -88,7 +88,6 @@ def test_random_prefix_plus_truncation_fail_closed(prefix, cut):
         run(base, GOOD[:cut])
 
 
-@pytest.mark.xfail(raises=ValueError, reason="R13-D11: fixed in its own PR; drop once merged")
 @FUZZ
 @given(
     st.lists(st.tuples(st.integers(0, len(GOOD) - 1), st.integers(0, 255)), min_size=1, max_size=8)

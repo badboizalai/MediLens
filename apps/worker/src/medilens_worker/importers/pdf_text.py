@@ -91,8 +91,8 @@ def extract_text_layer(
     # mode, so per-run filtering would mean re-tracking Tr across q/Q; OCR reads only what renders.
     # shortcut: white-on-white, clipped and off-page text still pass; add a colour/bbox check
     # (or a 1-page OCR cross-check) if that is abused
-    # R46: hidden-text pages cost extra OCR calls; count them (always emitted, 0 when clean)
-    emit_metrics(HiddenTextPagesOcr=hidden_pages)
+    # R46: a hidden page sends the whole document to OCR; emit pages routed (0 when clean)
+    emit_metrics(HiddenTextOcrPages=len(pages) if hidden_pages else 0, HiddenTextPages=hidden_pages)
     if hidden_pages:
         return None
     if not pages or any(len("".join(p.split())) < MIN_CHARS_PER_PAGE for p in pages):

@@ -16,6 +16,6 @@ The gateway (`gateway.emit_metrics`) writes one CloudWatch EMF line per call to 
 ## Worker OCR volume (R46)
 | Question | Source |
 | --- | --- |
-| Hidden-text pages routed to OCR | EMF `HiddenTextPagesOcr` (count per text-layer PDF, 0 when clean), namespace `MediLens/Worker`, dimension `Service=worker`; CloudWatch Sum/Average. Emitted by `importers/pdf_text.py` via `medilens_worker.metrics.emit_metrics`; counts only, no text or ids |
+| Hidden-text pages routed to OCR | EMF `HiddenTextOcrPages` (pages routed to OCR per text-layer PDF: all pages when any page has hidden text, else 0; same line also carries `HiddenTextPages`, the hidden-page count), namespace `MediLens/Worker`, dimension `Service=worker`; CloudWatch Sum/Average. Emitted by `importers/pdf_text.py` via `medilens_worker.metrics.emit_metrics`; counts only, no text or ids |
 
 No cap on OCR calls yet; a cap is a product decision (follow-up). Terraform widget not added: the worker has no awslogs EMF wiring yet (same gap as above).

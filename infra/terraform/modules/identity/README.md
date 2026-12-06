@@ -17,3 +17,8 @@ Outputs: `issuer_url` (= `AUTH_OIDC_ISSUER` and the API's expected `iss`), `clie
 - Web config passes `clientSecret`; for this public client leave `AUTH_OIDC_CLIENT_SECRET` unset and confirm Auth.js uses token endpoint auth `none`.
 - Cognito access tokens carry `client_id` (no `aud`); id tokens carry `aud`. Confirm the API's audience check matches the token type it receives.
 - Keep `deletion_protection` on; disable only via a reviewed change.
+
+## SEC-ID-08 (new device/country email)
+- `aws_cognito_risk_configuration` notifies on low/medium/high takeover risk (low: allow, medium: `MFA_REQUIRED`, high: `BLOCK`) and blocks compromised credentials. Created only when `ses_source_arn` is set; empty (default) skips it, so envs without a verified SES identity keep applying.
+- Owner action: verify an SES identity (and leave sandbox) in the pool's region, then set `ses_source_arn` (and `risk_email_from`) in staging/prod tfvars.
+- Not covered: email on password or MFA change. Cognito does not send it; it needs an app-side mailer (SES send on password/MFA events, template, rate limit, privacy review) and is deliberately not built.

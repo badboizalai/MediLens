@@ -75,7 +75,9 @@ def dsr_stores(
         SqlDocumentDsr(session, storage),
         SqlKnowledgeDsr(session),
         SqlSharingDsr(session),
-        SqlAnalyticsDsr(analytics_engine(cfg.analytics_database_url), cfg.marts_pseudo_salt),
+        SqlAnalyticsDsr(
+            analytics_engine(cfg.analytics_database_url or cfg.database_url), cfg.marts_pseudo_salt
+        ),
     ]
 
 

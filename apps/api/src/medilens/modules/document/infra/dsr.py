@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from medilens.modules.document.domain.ports import DsrStorage
 
-ORIGINAL_URL_TTL_SECONDS = 900
+ORIGINAL_URL_TTL_SECONDS = 300  # SEC-DP-05: presigned URLs live at most 5 minutes
 _ERASE = {
     "document_pages": (
         text("DELETE FROM clinical.document_pages WHERE profile_id = :p"),
@@ -23,7 +23,8 @@ _ERASE = {
         text("SELECT 1 FROM clinical.documents WHERE profile_id = ANY(:ids) LIMIT 1"),
     ),
 }
-_PER_DOC_PREFIXES = ("raw/{}/", "pre/{}/", "ocr/{}/", "extractions/{}/", "retake/{}")
+# ct/: de-identified slices, mesh and manifest of a CT series (ADR-0007)
+_PER_DOC_PREFIXES = ("raw/{}/", "pre/{}/", "ocr/{}/", "extractions/{}/", "retake/{}", "ct/{}/")
 
 
 class SqlDocumentDsr:

@@ -24,7 +24,14 @@ _HYPERLINK_REL = "/relationships/hyperlink"
 _EMBEDDED_MARKERS = ("/embeddings/", "activex", "oleobject")
 # run properties that hide text from the reader; it must not reach the LLM either (V15-01)
 _HIDDEN_MARKERS = ("vanish", "specVanish", "webHidden")
-_ZIP_ERRORS = (zipfile.BadZipFile, zlib.error, RuntimeError, NotImplementedError, EOFError)
+_ZIP_ERRORS = (
+    zipfile.BadZipFile,
+    zlib.error,
+    RuntimeError,
+    NotImplementedError,
+    EOFError,
+    ValueError,
+)  # ValueError: bad offsets (R13-D11)
 
 
 class DocxRejected(NonRetryable):

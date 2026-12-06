@@ -17,11 +17,13 @@ dependencies = [
   "PyJWT[crypto]>=2.9",
   "pyyaml>=6.0",  # location-synonyms.v1.yaml for the patient-reported NER (S11-T102)
   "cedarpy>=4.12.2",
+  "httpx>=0.27",  # core/flags.py (AppConfig) imports it at runtime; was dev-only so the image crashed on import
 ]
 
 [dependency-groups]
 dev = [
     "pytest>=8",
+    "hypothesis>=6.100",
     "httpx>=0.27",
     "import-linter>=2.1",
     "mypy>=1.13",

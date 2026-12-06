@@ -24,7 +24,7 @@ imaging = ["numpy>=1.26,<2", "scikit-image>=0.25,<0.27"]
 
 [dependency-groups]
 # keep in sync with the `imaging` extra above
-dev = ["pytest>=8", "numpy>=1.26,<2", "scikit-image>=0.25,<0.27", "alembic>=1.14", "moto[s3]>=5", "testcontainers[postgres]>=4.8"]
+dev = ["pytest>=8", "hypothesis>=6.100", "numpy>=1.26,<2", "scikit-image>=0.25,<0.27", "alembic>=1.14", "moto[s3]>=5", "testcontainers[postgres]>=4.8"]
 
 [build-system]
 requires = ["hatchling"]

@@ -12,7 +12,7 @@ from medilens_worker.ocr.service import PageStore
 from medilens_worker.pipeline.state import NonRetryable, RetryLater
 
 MAX_BYTES = 20 * 1024 * 1024  # same limit as the API (BR-010)
-MAX_PDF_PAGES = 50  # assumption: no documented limit; a record longer than this is out of scope
+MAX_PDF_PAGES = 30  # BR-010
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 FHIR_JSON = "application/fhir+json"
 _HEIC_BRANDS = {b"heic", b"heix", b"heim", b"heis", b"mif1", b"msf1"}  # copied from the API sniff

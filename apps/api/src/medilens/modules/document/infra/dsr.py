@@ -23,7 +23,8 @@ _ERASE = {
         text("SELECT 1 FROM clinical.documents WHERE profile_id = ANY(:ids) LIMIT 1"),
     ),
 }
-_PER_DOC_PREFIXES = ("raw/{}/", "pre/{}/", "ocr/{}/", "extractions/{}/", "retake/{}")
+# ct/: de-identified slices, mesh and manifest of a CT series (ADR-0007)
+_PER_DOC_PREFIXES = ("raw/{}/", "pre/{}/", "ocr/{}/", "extractions/{}/", "retake/{}", "ct/{}/")
 
 
 class SqlDocumentDsr:

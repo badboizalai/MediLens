@@ -12,3 +12,10 @@ The gateway (`gateway.emit_metrics`) writes one CloudWatch EMF line per call to 
 ## Known gaps
 - EMF extraction needs the ai-gateway container to log the bare JSON message to CloudWatch Logs (awslogs). The gateway has no logging config yet; a formatter that prefixes level/time would stop metrics. Verify in staging before relying on the alarm.
 - No new mart view: per-run cost is already in `mart_run_metrics`; cache and escalation are not stored in the DB, so they live in CloudWatch only.
+
+## Worker OCR volume (R46)
+| Question | Source |
+| --- | --- |
+| Hidden-text pages routed to OCR | EMF `HiddenTextPagesOcr` (count per text-layer PDF, 0 when clean), namespace `MediLens/Worker`, dimension `Service=worker`; CloudWatch Sum/Average. Emitted by `importers/pdf_text.py` via `medilens_worker.metrics.emit_metrics`; counts only, no text or ids |
+
+No cap on OCR calls yet; a cap is a product decision (follow-up). Terraform widget not added: the worker has no awslogs EMF wiring yet (same gap as above).

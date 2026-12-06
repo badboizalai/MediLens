@@ -366,6 +366,75 @@ def test_concurrent_complete_of_same_content_keeps_one_document(engine: Engine) 
     assert scalar(engine, "SELECT count(*) FROM clinical.outbox") == 1
 
 
+# --- pending-upload cap (F5) -------------------------------------------------------------------
+
+
+class _Presign:
+    def presign_put(self, _key: str, _mime: str, _size: int, _ttl: int) -> Any:
+        return object()
+
+
+def test_concurrent_presigns_at_cap_minus_one_admit_exactly_one(engine: Engine) -> None:
+    """Profile holds cap-1 pending uploads; two presigns race: one gets the last slot, the other
+    gets TooManyPendingUploads (check-then-insert used to admit both)."""
+    from medilens.modules.document.domain.models import (
+        MAX_PENDING_UPLOADS,
+        TooManyPendingUploads,
+    )
+
+    sub = str(uuid4())
+    with engine.begin() as c:
+        uid = c.execute(
+            text("INSERT INTO identity.users (external_sub) VALUES (:s) RETURNING id"), {"s": sub}
+        ).scalar_one()
+        pid = c.execute(
+            text("INSERT INTO identity.patient_profiles (owner_user_id) VALUES (:u) RETURNING id"),
+            {"u": uid},
+        ).scalar_one()
+        for _ in range(MAX_PENDING_UPLOADS - 1):
+            c.execute(
+                text(
+                    "INSERT INTO clinical.documents (profile_id, storage_key, sha256, mime, status)"
+                    " VALUES (:p, :k, '', 'image/png', 'uploaded-pending')"
+                ),
+                {"p": pid, "k": f"quarantine/{pid}/{uuid4()}"},
+            )
+    factory = make_session_factory(engine)
+    barrier = threading.Barrier(2, timeout=WAIT)
+
+    def presign() -> str:
+        with factory() as s:
+            repo = SqlDocumentRepository(s)
+            real = repo.count_pending
+
+            def synced() -> int:
+                n = real()  # with the lock the loser blocks inside real(), so it never pairs up
+                try:
+                    barrier.wait(timeout=1)  # without the lock both arrive with the same count
+                except threading.BrokenBarrierError:
+                    pass
+                return n
+
+            repo.count_pending = synced  # type: ignore[method-assign]
+            svc = UploadService(
+                _Presign(),  # type: ignore[arg-type]
+                repo,
+                SqlProfileOwnership(s),
+                SqlOutbox(s),
+                _Gate(),
+            )
+            try:
+                svc.request_upload(sub, pid, "image/png", 10)
+                s.commit()
+                return "ok"
+            except TooManyPendingUploads:
+                s.rollback()
+                return "capped"
+
+    assert sorted(run_threads(presign, presign)) == ["capped", "ok"]
+    assert scalar(engine, "SELECT count(*) FROM clinical.documents") == MAX_PENDING_UPLOADS
+
+
 # --- account erasure --------------------------------------------------------------------------
 
 

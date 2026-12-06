@@ -39,8 +39,10 @@ class SqlProfileOwnership:
 class SqlDocumentRepository:
     def __init__(self, session: Session) -> None:
         self._session = session
+        self._scope: list[UUID] = []
 
     def scope_to(self, profile_ids: Sequence[UUID]) -> None:
+        self._scope = sorted(profile_ids)
         scope_to_profiles(self._session, profile_ids)
 
     def new_id(self) -> UUID:
@@ -72,6 +74,13 @@ class SqlDocumentRepository:
         return Document(*row) if row else None
 
     def count_pending(self) -> int:
+        # Per-profile transaction lock (sorted: no deadlock) held until commit, so a concurrent
+        # presign waits here and then counts our insert; this serialises count+insert per owner.
+        for pid in self._scope:
+            self._session.execute(
+                text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+                {"k": f"pending-cap:{pid}"},
+            )
         return self._session.execute(
             text(
                 "SELECT count(*) FROM clinical.documents "

@@ -2,7 +2,7 @@
 transaction."""
 
 import hashlib
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import datetime, timezone
 from typing import Any
 from uuid import UUID
@@ -21,10 +21,15 @@ class ErasureIncomplete(RuntimeError):
 
 class DsrService:
     def __init__(
-        self, repo: DsrRepository, stores: Sequence[ProfileStore], shredder: PhiKeyShredder
+        self,
+        repo: DsrRepository,
+        stores: Sequence[ProfileStore],
+        shredder: PhiKeyShredder,
+        subject_erasers: Sequence[Callable[[str], None]] = (),
     ) -> None:
         # Order matters for erasure: dependants first (extraction before documents).
         self._repo, self._stores, self._shredder = repo, stores, shredder
+        self._subject_erasers = subject_erasers  # stores keyed by the IdP subject (Redis)
 
     def _user(self, subject: str) -> UUID:
         user = self._repo.resolve(subject)
@@ -70,6 +75,8 @@ class DsrService:
         for pid in pids:
             for store in self._stores:
                 store.erase_profile(pid)
+        for erase_subject in self._subject_erasers:
+            erase_subject(subject)
         receipt = self._repo.new_id()
         self._repo.erase_user(user, str(receipt))
         left = self.verify_erased(user, pids)

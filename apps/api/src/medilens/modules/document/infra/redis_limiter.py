@@ -67,3 +67,10 @@ class RedisLimiter:
                 self._r.delete(k)
         except RedisError as exc:
             log.warning("rate_limiter_unavailable", mode="ttl_cleanup", error=type(exc).__name__)
+
+    def erase_subject(self, subject: str) -> None:
+        """DSR: drop every counter naming the subject (upload-rate, upload-day, sse). Raises on
+        Redis errors so an erasure never completes with the keys alive."""
+        escaped = "".join("\\" + c if c in "*?[]\\" else c for c in subject)
+        for k in self._r.scan_iter(f"{PREFIX}*:{escaped}"):
+            self._r.delete(k)

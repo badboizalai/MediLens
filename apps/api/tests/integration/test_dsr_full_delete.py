@@ -675,7 +675,6 @@ def test_s3_versions_and_delete_markers_are_gone(world: World) -> None:
     )
 
 
-@pytest.mark.xfail(strict=True, reason="R13-D74: open multipart upload parts are not aborted")
 def test_s3_open_multipart_uploads_are_gone(world: World) -> None:
     assert world.after["s3"].get("multipart", []) == []
 
@@ -687,17 +686,10 @@ def test_sqs_has_no_message_about_the_user(world: World) -> None:
     assert world.after["sqs"] == []
 
 
-@pytest.mark.xfail(
-    strict=True, reason="R13-D77: rate-limit keys 'medilens:rl:upload-*:<sub>' survive"
-)
 def test_redis_has_no_key_about_the_user(world: World) -> None:
     assert world.after["redis"] == []
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="R13-D78: analytics.product_events keeps pseudonymised events until the next daily rebuild",
-)
 def test_analytics_mart_has_no_pseudonymised_rows(world: World) -> None:
     assert world.after["mart"] == 0
 

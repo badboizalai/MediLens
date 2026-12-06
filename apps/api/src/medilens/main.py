@@ -1,11 +1,13 @@
 from collections.abc import AsyncIterator, Callable, Sequence
 from contextlib import asynccontextmanager
+from functools import lru_cache
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import Engine
 from sqlalchemy.exc import DataError
 from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -24,6 +26,7 @@ from medilens.core.errors import (
 from medilens.core.logging import configure_logging
 from medilens.core.middleware import RequestIdMiddleware, SecurityHeadersMiddleware
 from medilens.modules.admin.api.router import router as admin_router
+from medilens.modules.analytics.infra.dsr import SqlAnalyticsDsr
 from medilens.modules.clinical.api.fhir_router import router as fhir_router
 from medilens.modules.clinical.api.router import router as clinical_router
 from medilens.modules.clinical.application.service import ClinicalService
@@ -31,6 +34,7 @@ from medilens.modules.clinical.infra.dsr import SqlClinicalDsr
 from medilens.modules.clinical.infra.sql_repository import SqlClinicalRepository
 from medilens.modules.document.api import router as document_api
 from medilens.modules.document.api.router import router as document_router
+from medilens.modules.document.application.rate_limit import UsageLimiter
 from medilens.modules.document.domain.ports import DsrStorage
 from medilens.modules.document.infra.dsr import SqlDocumentDsr
 from medilens.modules.extraction.api import router as extraction_api
@@ -64,13 +68,27 @@ def dsr_stores(
     storage: Annotated[DsrStorage, Depends(document_api.get_dsr_storage)],
 ) -> Sequence[ProfileStore]:
     """Every store of personal data, one transaction. Erasure order: dependants first."""
+    cfg = get_settings()
     return [
         SqlClinicalDsr(session),
         SqlExtractionDsr(session),
         SqlDocumentDsr(session, storage),
         SqlKnowledgeDsr(session),
         SqlSharingDsr(session),
+        SqlAnalyticsDsr(analytics_engine(cfg.analytics_database_url), cfg.marts_pseudo_salt),
     ]
+
+
+@lru_cache
+def analytics_engine(url: str) -> Engine:
+    return make_engine(url or None)  # empty = DATABASE_URL
+
+
+def subject_erasers(
+    limiter: Annotated[UsageLimiter, Depends(document_api.get_limiter)],
+) -> Sequence[Callable[[str], None]]:
+    """Stores keyed by the IdP subject, not the profile (rate-limit counters)."""
+    return [limiter.erase_subject]
 
 
 def consent_gate(
@@ -150,6 +168,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     v1.include_router(flags_router)
     app.dependency_overrides[extraction_api.get_confirm_hook] = clinical_confirm_hook
     app.dependency_overrides[identity_api.get_dsr_stores] = dsr_stores
+    app.dependency_overrides[identity_api.get_subject_erasers] = subject_erasers
     app.dependency_overrides[document_api.get_consent_gate] = consent_gate
     app.include_router(v1)
     document_validation_as_400(app)

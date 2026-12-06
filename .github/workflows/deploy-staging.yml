@@ -77,8 +77,8 @@ jobs:
           TAG: ${{ inputs.image_tag }}
         run: |
           for svc in api worker; do
-            ctx="apps/$svc"; [ "$svc" = worker ] && ctx=.  # worker needs ml/ and data/ (see its Dockerfile)
-            docker build -f "apps/$svc/Dockerfile" -t "$ECR_REGISTRY/medilens-staging/$svc:$TAG" "$ctx"
+            # root context: images need data/ and ml/ (see Dockerfile.dockerignore)
+            docker build -f "apps/$svc/Dockerfile" -t "$ECR_REGISTRY/medilens-staging/$svc:$TAG" .
             docker push "$ECR_REGISTRY/medilens-staging/$svc:$TAG"
           done
       - name: Apply

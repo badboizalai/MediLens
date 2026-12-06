@@ -373,9 +373,9 @@ Started 2026-12-06 13:22 +07 from main e3d03c3 (CI green). Deadline 2026-12-13 2
 ## Run 13 backlog
 | ID | Task | Owner skill | Model / effort | Status | Branch | PR |
 | --- | --- | --- | --- | --- | --- | --- |
-| R13-01 | Hypothesis/fuzz tests for trust-boundary parsers (CT ZIP, DICOM reader, de-id, FHIR import, PDF/DOCX import, MIME sniff); fail closed | security + backend | sonnet / medium (Opus high review) | in-progress | | |
+| R13-01 | Hypothesis/fuzz tests for trust-boundary parsers (CT ZIP, DICOM reader, de-id, FHIR import, PDF/DOCX import, MIME sniff); fail closed | security + backend | sonnet / medium (Opus high review) | in-review (35 fuzz tests, ~5.5k examples, ~8 s; READY after xfail drop, CI re-run) | test/R13-01-parser-fuzz | #387 |
 | R13-02 | Mutation testing (local) on authz/ownership, `scope_to_profiles`, `redact`/`drop_phi`, consent gate; kill survivors | qa + security | sonnet / medium (Opus high review) | in-progress | | |
-| R13-03 | BR-xxx → tests traceability matrix (docs/qa/); tests for untested BRs, BR-042 first | qa + business-analyst | sonnet / medium | in-progress | | |
+| R13-03 | BR-xxx → tests traceability matrix (docs/qa/); tests for untested BRs, BR-042 first | qa + business-analyst | sonnet / medium | done (merged; 38 BRs: 14 tested, 17 partial, 4 untested, 3 config-only; 15 new tests) | test/R13-03-br-traceability | #388 |
 | R13-04 | SEC-xx / ASVS L2 → tests traceability; missing tests | security | sonnet / high (was opus / high) | in-progress | | |
 | R13-05 | Local image smoke of #382 branch (read-only), compose + synthetic data; is R56 fixed | devops + qa | sonnet / medium (heavy, stack) | todo | | |
 | R13-06 | DB perf on Testcontainers PG (10k docs / 100k findings), EXPLAIN ANALYZE hot queries, index migration, before/after | backend + data | sonnet / medium (heavy) | in-progress | | |
@@ -383,6 +383,8 @@ Started 2026-12-06 13:22 +07 from main e3d03c3 (CI green). Deadline 2026-12-13 2
 | R13-08 | Offline OCR CER/WER baseline on synthetic golden set (local OCR only) → docs/ai/ | ai-ml | sonnet / medium (heavy) | in-progress | | |
 | R13-09 | Keyboard + screen-reader a11y for 3D/2D viewer and review screen (Playwright + axe in docker); fix real failures | frontend | sonnet / medium (heavy) | in-progress | | |
 | R13-10 | needs-owner PR: Actions off deprecated Node 20 action versions | devops | sonnet / low | ready for owner (9 actions bumped, PR CI all green); needs-owner | ci/R13-10-actions-node24 | #385 |
+| R13-D11 | CT ZIP + DOCX: corrupt EOCD offset raised bare ValueError → retryable crash instead of *_invalid (found by R13-01 fuzz) | security + backend | sonnet / medium | done (merged) | fix/R13-D11-ct-zip-bad-offset | #386 |
+| R13-03b | Remaining BR gaps from #388: untested BR-001, 014, 022, 049; partial BR-030 (90-day cap), BR-032 (30-day hard delete) | qa | sonnet / medium | todo | | |
 | R13-11 | Risk register v1.0, Run 13 decisions, handover text | product | haiku / low | todo | | |
 
 ## Run 13 batches

@@ -378,17 +378,19 @@ Started 2026-12-06 13:22 +07 from main e3d03c3 (CI green). Deadline 2026-12-13 2
 | R13-03 | BR-xxx → tests traceability matrix (docs/qa/); tests for untested BRs, BR-042 first | qa + business-analyst | sonnet / medium | done (merged; 38 BRs: 14 tested, 17 partial, 4 untested, 3 config-only; 15 new tests) | test/R13-03-br-traceability | #388 |
 | R13-04 | SEC-xx / ASVS L2 → tests traceability; missing tests | security | sonnet / high (was opus / high) | in-progress | | |
 | R13-05 | Local image smoke of #382 branch (read-only), compose + synthetic data; is R56 fixed | devops + qa | sonnet / medium (heavy, stack) | in-progress |  |  |
-| R13-06 | DB perf on Testcontainers PG (10k docs / 100k findings), EXPLAIN ANALYZE hot queries, index migration, before/after | backend + data | sonnet / medium (heavy) | in-progress | | |
+| R13-06 | DB perf on Testcontainers PG (10k docs / 100k findings), EXPLAIN ANALYZE hot queries, index migration, before/after | backend + data | sonnet / medium (heavy) | done (merged; 2 indexes: patient_profiles(owner_user_id) timeline 2.20->0.56 ms, body_findings(condition_id) FHIR export 4.33->0.46 ms; local, RLS on) | perf/R13-06-db-indexes | #391 |
 | R13-07 | Full local DSR delete across all stores (LocalStack S3/SQS + PG); assert nothing left; fix leftovers | data + security | sonnet / high (was opus / high; Testcontainers) | in-progress | | |
 | R13-08 | Offline OCR CER/WER baseline on synthetic golden set (local OCR only) → docs/ai/ | ai-ml | sonnet / medium (heavy) | done (merged; golden-v0 paddle CER 15.63 %, vietocr 4.40 % reproduced; WER + v1 replication added; synthetic, local) | docs/R13-08-ocr-baseline | #389 |
 | R13-09 | Keyboard + screen-reader a11y for 3D/2D viewer and review screen (Playwright + axe in docker); fix real failures | frontend | sonnet / medium (heavy) | done (merged; 10 a11y e2e pass in docker chromium, axe serious/critical 0; fixed 3D Clear-selection focus loss, WCAG 2.4.3) | test/R13-09-viewer-review-a11y | #392 |
 | R13-10 | needs-owner PR: Actions off deprecated Node 20 action versions | devops | sonnet / low | ready for owner (9 actions bumped, PR CI all green); needs-owner | ci/R13-10-actions-node24 | #385 |
 | R13-D11 | CT ZIP + DOCX: corrupt EOCD offset raised bare ValueError → retryable crash instead of *_invalid (found by R13-01 fuzz) | security + backend | sonnet / medium | done (merged) | fix/R13-D11-ct-zip-bad-offset | #386 |
-| R13-03b | Remaining BR gaps from #388: untested BR-001, 014, 022, 049; partial BR-030 (90-day cap), BR-032 (30-day hard delete) | qa | sonnet / medium | in-review (BR-031 tested, BR-049 partial; totals 14/19/2/3) | test/R13-03b-br-gaps | #396 |
-| R13-D31 | Worker PDF page cap 50 vs BR-010 30 (web already 30) | backend | sonnet / medium | in-review (READY) | fix/R13-D31-pdf-page-cap | #393 |
+| R13-03b | Remaining BR gaps from #388: untested BR-001, 014, 022, 049; partial BR-030 (90-day cap), BR-032 (30-day hard delete) | qa | sonnet / medium | done (merged; BR-031 tested, BR-049 partial; totals 14/19/2/3; BR-010 tested after D31) | test/R13-03b-br-gaps | #396 |
+| R13-D31 | Worker PDF page cap 50 vs BR-010 30 (web already 30) | backend | sonnet / medium | done (merged) | fix/R13-D31-pdf-page-cap | #393 |
 | R13-D32 | BR-030 spec/code mismatch: code caps share expiry at 7 d, no default; BRD says default 7, max 90 | product + backend | — | blocked: owner/product decision (code is stricter) | | |
 | R13-D33 | BR-032 mismatch: erase is an immediate hard delete; BRD says soft delete then purge at day 30 | product + data | — | blocked: owner/product decision (privacy/legal) | | |
 | R13-D34 | BR-001 (minor flag), BR-014 (edit history), BR-022 (answer path, no-info fallback, citations) not implemented | product | — | blocked: product scope, not in a verification run | | |
+| R13-X01 | Concurrency/idempotency forced-interleaving tests on Testcontainers PG (reason: races are untested; verification depth) | backend + qa | sonnet / medium | in-progress | test/R13-X01-concurrency | |
+| R13-X02 | Structure-aware PDF/DOCX fuzz (reason: R13-01 PDF fuzz was random bytes only) | security + backend | sonnet / medium | in-progress | test/R13-X02-structured-fuzz | |
 | R13-11 | Risk register v1.0, Run 13 decisions, handover text | product | haiku / low | todo | | |
 
 ## Run 13 batches

@@ -148,6 +148,11 @@ class SqlDsrRepository:
             out.append("clinical.outbox")
         return out
 
+    def lock_subject(self, subject_hash: str) -> None:
+        self._s.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:h, 0))"), {"h": subject_hash}
+        )
+
     def receipt_for(self, subject_hash: str) -> UUID | None:
         return self._s.execute(
             text(

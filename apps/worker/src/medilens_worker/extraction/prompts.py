@@ -37,9 +37,6 @@ def load_units() -> tuple[str, ...]:
     return tuple(dict.fromkeys([*_BASE_UNITS, *codes]))
 
 
-UNITS = load_units()  # import-time snapshot; service code calls load_units() to see config changes
-
-
 def load_schemas() -> dict[str, dict]:
     """Unit name (and 'common') -> schema."""
     return {

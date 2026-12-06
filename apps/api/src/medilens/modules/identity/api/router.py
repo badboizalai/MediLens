@@ -6,7 +6,7 @@ from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Path
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session, sessionmaker
 
 from medilens.core.config import get_settings
@@ -85,6 +85,7 @@ class WithdrawOut(BaseModel):
 
 
 class GrantIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     terms_version: str = Field(min_length=1, max_length=64, examples=["consent-v0.1-draft"])
 
 
@@ -96,6 +97,7 @@ class ConsentOut(BaseModel):
 
 
 class EraseIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     confirmation: Annotated[str, Field(pattern=f"^{re.escape(CONFIRM_PHRASE)}$")]
 
     @field_validator("confirmation")

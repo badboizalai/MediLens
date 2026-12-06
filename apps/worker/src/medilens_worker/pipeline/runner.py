@@ -5,7 +5,7 @@ import logging
 from dataclasses import dataclass
 
 from medilens_worker.jobs.registry import REGISTRY, JobContext, JobSpec
-from medilens_worker.pipeline.idempotency import IdempotencyStore, dedup_key
+from medilens_worker.pipeline.idempotency import IdempotencyStore, dedup_key, tombstone_key
 from medilens_worker.pipeline.state import DocStatus, NonRetryable, RetryLater, StatusRepo
 from medilens_worker.queue.base import Message, Queue
 from medilens_worker.queue.events import EventSink, InMemoryEventSink
@@ -72,7 +72,7 @@ def handle(
     registry: dict[str, JobSpec] = REGISTRY,
     events: EventSink | None = None,
 ) -> str:
-    """Returns outcome: done | duplicate | in_progress | retry | dlq | terminal."""
+    """Returns outcome: done | erased | duplicate | in_progress | retry | dlq | terminal."""
     try:
         d = _parse(msg.body)
     except ValueError:  # includes JSONDecodeError
@@ -88,6 +88,10 @@ def handle(
         _event("dlq", reason="unknown_job_type", step=step, document_id=doc_id)
         return "dlq"
 
+    if store.seen(tombstone_key(doc_id)):  # erased account: drop the job, no state, no events
+        queue.ack(msg)
+        _event("erased", step=step)
+        return "erased"
     key = dedup_key(doc_id, step, attempt)
     reached = statuses.get(doc_id) in (spec.dst, *spec.skips)
     if store.seen(key) or reached:
@@ -126,6 +130,11 @@ def _run(queue, msg, d, spec, statuses, store, policy, registry, events, key) ->
         dst = spec.handler(
             JobContext(doc_id, attempt, lambda s: queue.extend_visibility(msg, s), d)
         )
+        if store.seen(tombstone_key(doc_id)):  # erased while the step ran: write nothing
+            store.release(key)
+            queue.ack(msg)
+            _event("erased", step=step)
+            return "erased"
         dst = dst if dst in spec.skips else spec.dst
         statuses.set(doc_id, dst)
         _emit(events, doc_id, dst)

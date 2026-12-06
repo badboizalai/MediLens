@@ -646,9 +646,6 @@ def test_worker_document_status_rows_are_gone(world: World) -> None:
     assert not [t for t in world.after["db"] if t == "worker.document_status"]
 
 
-@pytest.mark.xfail(
-    strict=True, reason="R13-D75: worker.idempotency_keys keep '<doc id>:<step>:<n>'"
-)
 def test_worker_idempotency_keys_are_gone(world: World) -> None:
     assert "worker.idempotency_keys" not in world.after["db"]
 
@@ -680,11 +677,11 @@ def test_s3_open_multipart_uploads_are_gone(world: World) -> None:
     assert world.after["s3"].get("multipart", []) == []
 
 
-@pytest.mark.xfail(
-    strict=True, reason="R13-D76: queued worker jobs, DLQ and api-events messages name erased ids"
-)
 def test_sqs_has_no_message_about_the_user(world: World) -> None:
-    assert world.after["sqs"] == []
+    # SQS cannot delete a message by content, so right after the request a queued job may still
+    # name an erased id (queue retention 4 days). The strongest true claim: once the worker
+    # meets it, it acks (deletes) it without a retry, a DLQ copy or an event.
+    assert world.after_worker["sqs"] == []
 
 
 @pytest.mark.xfail(
@@ -706,9 +703,6 @@ def test_phi_service_key_is_shredded(world: World) -> None:
     assert world.phi_get_status == 410 and not world.phi_keys_left
 
 
-@pytest.mark.xfail(
-    strict=True, reason="R13-D79: the worker recreates status for an erased document"
-)
 def test_worker_leaves_nothing_after_meeting_erased_jobs(world: World) -> None:
     assert world.after_worker["db"].get("worker.document_status") is None
     assert world.after_worker["s3"].get("current", []) == world.after["s3"].get("current", [])

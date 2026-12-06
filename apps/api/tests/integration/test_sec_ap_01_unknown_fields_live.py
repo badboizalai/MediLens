@@ -159,9 +159,10 @@ def test_unknown_field_rejected_live(live, method, path, schema) -> None:
     assert isinstance(body, dict)
 
     ok = send(live, method, path, body)  # control: the body itself is valid
-    assert not (
-        ok.status_code == 400 and ok.json().get("type", "").endswith("/validation")
-    ), ok.text
+    is_validation_error = ok.status_code == 400 and ok.json().get("type", "").endswith(
+        "/validation"
+    )
+    assert not is_validation_error, ok.text
 
     bad = send(live, method, path, {**body, UNKNOWN: "x"})
     assert bad.status_code == 400, (bad.status_code, bad.text)

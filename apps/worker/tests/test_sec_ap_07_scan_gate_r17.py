@@ -27,9 +27,9 @@ PDF_CLEAN = b"%PDF-1.4\n<< /Type /Page >>\nhello" + TAIL
 
 
 class FakeScanStore(InMemoryPageStore):
-    def upload_info(self, key: str) -> tuple[int, str | None]:
+    def upload_info(self, key: str) -> tuple[int, str | None, str | None]:
         data = self.uploads[key]
-        return len(data), "THREATS_FOUND" if EICAR in data else "NO_THREATS_FOUND"
+        return len(data), ("THREATS_FOUND" if EICAR in data else "NO_THREATS_FOUND"), "v1"
 
 
 @pytest.fixture(autouse=True)

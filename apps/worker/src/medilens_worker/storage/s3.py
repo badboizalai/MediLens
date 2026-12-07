@@ -44,9 +44,8 @@ class S3PageStore:
         status = next((t["Value"] for t in tags if t["Key"] == "GuardDutyMalwareScanStatus"), None)
         return head["ContentLength"], status, vid
 
-    def read_upload(self, key: str, version_id: str | None = None) -> bytes:
-        extra = {"VersionId": version_id} if version_id else {}  # None only for CT (unpinned)
-        return self._c.get_object(Bucket=self._raw_b, Key=key, **extra)["Body"].read()
+    def read_upload(self, key: str, version_id: str) -> bytes:
+        return self._c.get_object(Bucket=self._raw_b, Key=key, VersionId=version_id)["Body"].read()
 
     def save_raw(self, document_id: str, data: bytes) -> None:
         self._put(f"raw/{document_id}/0000", data)  # durable copy; the quarantine key is not reused

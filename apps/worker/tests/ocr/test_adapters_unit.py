@@ -37,6 +37,8 @@ class _Rec:
 
 def _fake_modules(monkeypatch, *, boom=False):
     made = {}
+    for v in ("VIETOCR_CONFIG", "VIETOCR_WEIGHTS"):  # CI sets these; tests must not inherit them
+        monkeypatch.delenv(v, raising=False)
 
     def paddle_ocr(**kw):
         if boom:
@@ -80,6 +82,13 @@ def test_load_uses_baked_config_file_when_env_set(monkeypatch):
     monkeypatch.setenv("VIETOCR_CONFIG", "/opt/models/x.yml")
     PaddleVietOcrEngine().load()
     assert made["file"] == "/opt/models/x.yml" and made["cfg"]["device"] == "cpu"
+
+
+def test_load_points_vietocr_at_local_weights_when_env_set(monkeypatch):
+    made = _fake_modules(monkeypatch)
+    monkeypatch.setenv("VIETOCR_WEIGHTS", "/cache/w.pth")
+    PaddleVietOcrEngine().load()
+    assert made["cfg"]["weights"] == "/cache/w.pth"
 
 
 def test_load_failure_is_engine_unavailable_with_type_only(monkeypatch):

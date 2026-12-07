@@ -389,15 +389,20 @@ Decisions (AI-decided, owner may revert): the "remaining 3 untested rows" (SEC-I
 | R17-13 | Gap (R17-08): schedule daily audit integrity check (SEC-AR-05) in Terraform | sonnet / medium | done (merged) | fix/R17-13-audit-integrity-schedule | #448 | 2 |
 | R17-14 | Gap (R17-05): Cognito refresh-token rotation (SEC-ID-04) | sonnet / medium | done (merged) | fix/R17-14-refresh-rotation | #452 | 1 |
 | R17-15 | Coverage: measure python apps, close top risk-weighted gaps (brief item) | sonnet / medium | in-progress | test/R17-15-coverage-gaps | | |
-| R17-16 | Run 14 gap D76: queued jobs for erased documents | sonnet / medium | ready-to-merge | fix/R17-16-erased-id-jobs | #453 | 2 |
+| R17-16 | Run 14 gap D76: queued jobs for erased documents | sonnet / medium | done (merged) | fix/R17-16-erased-id-jobs | #453 | 2 |
 | R17-17 | FE-SEC-06 runtime cache-clear assertion (Run 16 gap) | sonnet / medium | done (merged; FE-SEC-06 stays partial) | test/R17-17-fe-sec-06-runtime | #450 | 1 |
 | R17-18 | OCR non-blur degradation signal for gated unclip (Run 16 gap) | sonnet / medium | in-progress | perf/R17-18-ocr-degradation-signal | | |
 | R17-D01 | SEC-AR-01 IaC: api and worker task roles hold the PHI CMK (phi_role_arns) and the DB SG admits app/worker — pinned strict xfail in #447 | - | blocked (owner/architect: PHI service own DB + CMK, DSR shredding path via phi-service; ADR needed) | | | |
+| R17-D02 | CT intake never checked the malware-scan status (found by R17-22) | - | in-progress as R17-24 | | | |
+| R17-D03 | main python CI red between #449 and #461: #447's FakeScanStore returned a 2-tuple after #449 changed upload_info (merged without re-running on updated main) | - | done (fixed in #461); lesson: re-check main CI after each merge batch when PRs share an interface | | #461 | |
 | R17-19 | Defects (reviews of #448/#454): api/worker lack DATABASE_URL, no Redis in Terraform, sign-out IAM/env | sonnet / medium | in-progress | fix/R17-19-runtime-config-wiring | | |
 | R17-20 | Year-2 maintenance gap: alarm AI gateway availability + AI cost SLOs | sonnet / medium | in-progress | fix/R17-20-slo-alarms-ai | | |
-| R17-21 | SEC-AR-09 importer sandbox (rlimited child process), R17-06 design | sonnet / medium | changes-requested (R2 sonnet/low: wire intake/digital.py, unwired = dead code) | fix/R17-21-importer-sandbox | #459 | 2 |
+| R17-21 | SEC-AR-09 importer sandbox (rlimited child process), R17-06 design | sonnet / medium | blocked (RULES B4: 2nd failed round; write test passes via import_failed, exact fix in PR comment) | fix/R17-21-importer-sandbox | #459 | 3 |
 | R17-22 | SEC-AP-07a follow-up: pin VersionId in CT intake | sonnet / medium | in-progress | fix/R17-22-ct-intake-version-pin | | |
+| R17-23 | Sign-out IAM + pool env for api; read-only DB secret for integrity job | sonnet / medium | ready-to-merge (CI re-run after main fix) | fix/R17-23-signout-iam-integrity-db | #460 | 1 |
+| R17-24 | Defect R17-D02: CT intake ignores the malware-scan gate | sonnet / medium | in-progress | fix/R17-24-ct-intake-scan-gate | | |
 Crash 06:50: parent session died with all workers. Resumed 06:58: R17-01, 03, 05, 06, 07, 08, 09, 11 restarted in their own worktrees (sonnet/medium; uncommitted work kept, suspected unrestored mutations flagged to each worker). Stale worktrees from Runs 9-15 and merged R17 ones removed (all pushed; test/S18-T177-special-anatomy-set kept: unpushed commit, no PR).
 Merged batch 1: #441, #440 (python, web, Semgrep green). Follow-up (from #440 review): when gpu-worker or llm-serving is wired into an env, grant the AutoScaling service-linked role use of the data CMK (account default EBS key) or set kms_key_id.
 Merged batch 2: #439, #442, #443, #444, #445, #446, #447 (python, web, Semgrep green). Owner action: /tmp (RAM-backed tmpfs) is 92 % full with a worker's Terraform provider downloads and a venv under the session scratchpad; deletion was denied to the orchestrator.
 Merged batch 3: #450, #451, #452, #448, #449, #454, #455 (python, web, Semgrep green).
+Merged batch 4: #453, #456, #457, #458, #461.

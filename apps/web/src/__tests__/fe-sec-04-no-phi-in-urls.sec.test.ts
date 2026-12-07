@@ -19,9 +19,12 @@ function sources(dir: string): string[] {
 }
 const files = sources(SRC).map((p) => ({ rel: relative(SRC, p), text: readFileSync(p, 'utf8') }));
 
-const ALLOWED_QUERY_KEYS = new Set(['cursor', 'limit', 'locale', 'page', 'callbackUrl']); // opaque / non-PHI only
-const PHI =
-  /name|dob|birth|diagnos|finding|note|text|phone|email|address|ocr|value|symptom|medic|ssn|cccd|insurance/i;
+const ALLOWED_QUERY_KEYS = new Set(['cursor']); // only keys used today; opaque / non-PHI
+// Whole word parts (camelCase/snake split) so `context`/`denote` do not false-positive.
+const PHI_WORD =
+  /^(name|dob|birth|diagnos\w*|finding\w*|note\w*|text|phone|email|address|ocr|value|symptom\w*|medic\w*|ssn|cccd|insurance)$/;
+const isPhi = (s: string) =>
+  s.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z]+/).some((w) => PHI_WORD.test(w));
 
 describe('FE-SEC-04: no PHI in URLs', () => {
   it('scans a real tree', () => expect(files.length).toBeGreaterThan(50));
@@ -34,7 +37,7 @@ describe('FE-SEC-04: no PHI in URLs', () => {
         keys.add(m[1]!);
     }
     expect([...keys].filter((k) => !ALLOWED_QUERY_KEYS.has(k))).toEqual([]);
-    expect([...keys].filter((k) => PHI.test(k))).toEqual([]);
+    expect([...keys].filter(isPhi)).toEqual([]);
   });
 
   it('URLSearchParams / useSearchParams / router query strings are not used', () => {
@@ -44,13 +47,14 @@ describe('FE-SEC-04: no PHI in URLs', () => {
     expect(hits.map((f) => f.rel)).toEqual([]);
   });
 
+  // Scans template literals only; string concatenation is not covered.
   it('path segments interpolate opaque ids only (no PHI-named variables)', () => {
     const urlLike = /`[^`\n]*(?:\/v1\/|\/shared\/|\/documents\/|\/profiles\/|\/sign-in)[^`\n]*`/g;
     const bad: string[] = [];
     for (const f of files)
       for (const m of f.text.matchAll(urlLike))
         for (const v of m[0].matchAll(/\$\{([^}]+)\}/g))
-          if (PHI.test(v[1]!)) bad.push(`${f.rel}: ${v[1]}`);
+          if (isPhi(v[1]!)) bad.push(`${f.rel}: ${v[1]}`);
     expect(bad).toEqual([]);
   });
 });

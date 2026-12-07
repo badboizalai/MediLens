@@ -189,6 +189,11 @@ locals {
 }
 
 data "aws_iam_policy_document" "api_task" {
+  # SEC-ID-07: sign out all devices; exactly this action on this pool.
+  statement {
+    actions   = ["cognito-idp:AdminUserGlobalSignOut"]
+    resources = [module.identity.user_pool_arn]
+  }
   statement {
     actions   = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:ChangeMessageVisibility", "sqs:GetQueueAttributes"]
     resources = [module.api_events_queue.queue_arn]
@@ -313,11 +318,12 @@ module "api" {
     API_EVENTS_QUEUE_URL = module.api_events_queue.queue_url
     MEDILENS_S3_BUCKET   = module.storage.bucket_names["quarantine"]
     # Result bucket for extractions/* (ADR-0005).
-    EXTRACTION_RESULTS_BUCKET = module.storage.bucket_names["phi"]
-    MEDILENS_OIDC_ISSUER      = module.identity.issuer_url
-    MEDILENS_OIDC_CLIENT_IDS  = jsonencode([module.identity.client_id])
-    MEDILENS_OIDC_JWKS_URL    = "${module.identity.issuer_url}/.well-known/jwks.json"
-    PHI_SERVICE_URL           = var.phi_service_url
+    EXTRACTION_RESULTS_BUCKET  = module.storage.bucket_names["phi"]
+    MEDILENS_OIDC_ISSUER       = module.identity.issuer_url
+    MEDILENS_OIDC_USER_POOL_ID = module.identity.user_pool_id
+    MEDILENS_OIDC_CLIENT_IDS   = jsonencode([module.identity.client_id])
+    MEDILENS_OIDC_JWKS_URL     = "${module.identity.issuer_url}/.well-known/jwks.json"
+    PHI_SERVICE_URL            = var.phi_service_url
     # R17-19: shared state; per-process memory would miss a revoke or a rate hit on another task.
     MEDILENS_OIDC_REVOCATION_BACKEND = "redis"
     RATE_LIMIT_BACKEND               = "redis"
@@ -363,6 +369,10 @@ module "worker" {
   tags = local.tags
 }
 
+variable "audit_integrity_database_url_secret_arn" {
+  type        = string
+  description = "Secret holding DATABASE_URL (SQLAlchemy URL, read-only app_ro login) for the audit-integrity job."
+}
 variable "api_database_url_secret_arn" {
   type        = string
   description = "Secret holding DATABASE_URL (SQLAlchemy URL, medilens_app login) for the api."

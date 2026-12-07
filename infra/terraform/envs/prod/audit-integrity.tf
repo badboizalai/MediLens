@@ -2,6 +2,20 @@
 # One-off Fargate task of the api image, started by an EventBridge rule. It reuses the api task
 # role (already allowed on the audit anchor bucket, see storage.tf) and the api security group.
 
+# The task reuses the api execution role, so grant it the job's own secret, and only that.
+data "aws_iam_policy_document" "audit_integrity_execution_secret" {
+  statement {
+    actions   = ["secretsmanager:GetSecretValue"]
+    resources = [var.audit_integrity_database_url_secret_arn]
+  }
+}
+
+resource "aws_iam_role_policy" "audit_integrity_execution_secret" {
+  name   = "audit-integrity-secret"
+  role   = module.api.execution_role_name
+  policy = data.aws_iam_policy_document.audit_integrity_execution_secret.json
+}
+
 resource "aws_ecs_task_definition" "audit_integrity" {
   family                   = "${local.name}-audit-integrity"
   requires_compatibilities = ["FARGATE"]
@@ -23,6 +37,8 @@ resource "aws_ecs_task_definition" "audit_integrity" {
       { name = "DB_HOST", value = split(":", module.rds.endpoint)[0] },
       { name = "MEDILENS_AUDIT_ANCHOR_BUCKET", value = module.storage.bucket_names["audit"] },
     ]
+    # Read-only login (app_ro); the job needs no Redis.
+    secrets = [{ name = "DATABASE_URL", valueFrom = var.audit_integrity_database_url_secret_arn }]
     logConfiguration = {
       logDriver = "awslogs"
       options = {

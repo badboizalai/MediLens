@@ -73,4 +73,4 @@ DB unreachable, is an ops fault first; `audit chain BROKEN` is a security incide
 - Failure events (task stopped non-zero or never started) are also recorded in the log group `/aws/events/<env>-audit-integrity-failed`.
 
 ## Owner action
-- Before the first live run: the api service and this job get only `DB_HOST` while the code reads `DATABASE_URL`, and the api task role connects as `medilens_app`, not `app_ro`. Wire DB credentials/IAM auth (prefer `app_ro` for the job).
+- Before the first live run: create the `app_ro` login, store its SQLAlchemy URL in Secrets Manager and set `audit_integrity_database_url_secret_arn` in the env tfvars.

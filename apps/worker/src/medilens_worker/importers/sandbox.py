@@ -47,7 +47,9 @@ def _rejections() -> dict[str, type[NonRetryable]]:
     return {c.__name__: c for c in (DocxRejected, FhirRejected, Rejected, SandboxFailed)}
 
 
-def _apply(limits: Limits) -> None:  # runs in the child between fork and exec
+def _apply(
+    limits: Limits,
+) -> None:  # first statement of the child's _main (preexec_fn is unsafe in a threaded parent)
     for res, val in (
         (resource.RLIMIT_AS, limits.mem_bytes),
         (resource.RLIMIT_CPU, limits.cpu_s),
@@ -64,13 +66,19 @@ def run_sandboxed(target: str, data: bytes, limits: Limits = Limits()) -> object
     `target` is chosen by worker code, never by the document."""
     env = {"PYTHONPATH": os.pathsep.join(p for p in sys.path if p), "PYTHONHASHSEED": "0"}
     proc = subprocess.Popen(  # noqa: S603
-        [sys.executable, "-s", "-m", "medilens_worker.importers.sandbox", target],
+        [
+            sys.executable,
+            "-s",
+            "-m",
+            "medilens_worker.importers.sandbox",
+            target,
+            json.dumps(asdict(limits)),
+        ],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,  # child stderr may echo content; drop it
         env=env,
         close_fds=True,
-        preexec_fn=lambda: _apply(limits),  # noqa: PLW1509
     )
     try:
         out, _ = proc.communicate(data, timeout=limits.wall_s)
@@ -96,7 +104,8 @@ def run_sandboxed(target: str, data: bytes, limits: Limits = Limits()) -> object
     return msg["ok"]
 
 
-def _main(target: str) -> None:
+def _main(target: str, limits: Limits) -> None:
+    _apply(limits)  # before stdin or the parser import
     out = os.fdopen(os.dup(1), "wb")
     os.dup2(2, 1)  # stray prints/logs from parsers never reach the result channel
     sys.stdout = sys.stderr
@@ -164,4 +173,4 @@ def map_fhir_bundle(data: bytes, document_id: str, limits: Limits = Limits()):  
 
 if __name__ == "__main__":
     with contextlib.suppress(BrokenPipeError):
-        _main(sys.argv[1])
+        _main(sys.argv[1], Limits(**json.loads(sys.argv[2])))

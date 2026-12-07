@@ -32,6 +32,12 @@ def hog(_d: bytes) -> int:
     return len(bytearray(600 * 1024**2))  # > the 384 MiB cap, small enough unsandboxed
 
 
+def report_rlimits(_d: bytes) -> list:
+    import resource  # noqa: PLC0415
+
+    return [resource.getrlimit(r)[0] for r in (resource.RLIMIT_FSIZE, resource.RLIMIT_AS)]
+
+
 def spin(_d: bytes) -> None:
     while True:
         pass
@@ -140,3 +146,8 @@ def test_pdf_matches_in_process_and_json_safe():
     got = sandbox.extract_text_layer(data)
     assert got == extract_text_layer(data)
     json.dumps(got)
+
+
+def test_child_applies_its_own_rlimits():
+    lim = replace(FAST, mem_bytes=700 * 1024**2, fsize=0)
+    assert run_sandboxed(f"{ME}:report_rlimits", b"", lim) == [0, 700 * 1024**2]

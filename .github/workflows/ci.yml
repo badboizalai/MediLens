@@ -11,18 +11,22 @@ jobs:
   skills:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python3 tools/validate_skills.py
   python:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with: { python-version: "3.10" }
       - run: uv sync --all-packages
       - run: uv run ruff check . && uv run ruff format --check .
       - run: cd apps/api && uv run lint-imports
       - run: uv run pytest
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc }
+      - run: make api-client-check
   worker-ocr:
     runs-on: ubuntu-latest
     # shortcut: non-blocking while the external VietOCR weight host fails TLS verification (SSLCertVerificationError); make blocking once weights are cached/baked (see #382 image).
@@ -32,8 +36,8 @@ jobs:
       UV_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
       UV_INDEX_STRATEGY: unsafe-best-match
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with: { python-version: "3.10", enable-cache: true }
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgomp1
       - uses: actions/cache@v4
@@ -48,9 +52,9 @@ jobs:
   web:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile || pnpm install
       - run: pnpm lint && pnpm typecheck && pnpm -r test -- --passWithNoTests
@@ -59,14 +63,14 @@ jobs:
   security:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   terraform:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
       - run: terraform fmt -check -recursive infra/terraform

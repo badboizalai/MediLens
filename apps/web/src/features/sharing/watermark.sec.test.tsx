@@ -23,15 +23,19 @@ beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => { server.resetHandlers(); cleanup(); });
 afterAll(() => server.close());
 
-async function watermarkFor(viewer: string, shareId: string) {
-  sub = viewer;
-  render(
+function mount(shareId: string) {
+  return render(
     <QueryClientProvider client={newClient()}>
       <NextIntlClientProvider locale="en" messages={en}>
         <SharedView shareId={shareId} />
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );
+}
+
+async function watermarkFor(viewer: string, shareId: string) {
+  sub = viewer;
+  mount(shareId);
   const text = (await screen.findByTestId('watermark')).textContent ?? '';
   cleanup();
   return text;
@@ -47,5 +51,26 @@ describe('SEC-DP-09 dynamic watermark', () => {
     expect(b).not.toContain('aaaaaaaa');
     expect(c).toContain('22222222');
     expect(c).not.toContain('11111111');
+  });
+});
+
+// R17-09: what code can prove. A baked-in, server-side watermark is NOT in scope here (owner action).
+describe('SEC-DP-09 overlay cannot be skipped by the shared view', () => {
+  it('sits over the viewer in the same container, click-through, and no raw image is shown outside it', async () => {
+    sub = 'aaaaaaaa-0000-4000-8000-000000000000';
+    const { container } = mount('11111111-1111-4111-8111-111111111111');
+    const mark = await screen.findByTestId('watermark');
+    const wrap = mark.parentElement!;
+    expect(wrap.children).toHaveLength(2); // [viewer, watermark]: later sibling, so painted above
+    expect(mark).toBe(wrap.lastElementChild);
+    expect(mark.className).toMatch(/\bz-10\b/);
+    expect(mark.className).toMatch(/pointer-events-none/);
+    expect(container.querySelectorAll('img, video, picture')).toHaveLength(0); // only the viewer, which the overlay covers
+  });
+
+  it('still renders (with the share id) when the viewer identity cannot be loaded', async () => {
+    server.use(http.get('*/v1/me', () => new HttpResponse(null, { status: 500 })));
+    mount('44444444-4444-4444-8444-444444444444');
+    expect((await screen.findByTestId('watermark')).textContent).toContain('44444444');
   });
 });

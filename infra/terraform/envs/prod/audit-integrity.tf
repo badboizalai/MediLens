@@ -1,8 +1,57 @@
 # SEC-AR-05: daily audit hash-chain verification + anchor (docs/runbooks/audit-integrity.md).
-# One-off Fargate task of the api image, started by an EventBridge rule. It reuses the api task
-# role (already allowed on the audit anchor bucket, see storage.tf) and the api security group.
+# One-off Fargate task of the api image, started by an EventBridge rule. It has its own task and
+# execution roles (least privilege: no PHI key, no other buckets); it reuses the api security group.
 
-# The task reuses the api execution role, so grant it the job's own secret, and only that.
+data "aws_iam_policy_document" "audit_integrity_assume_task" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["ecs-tasks.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "audit_integrity_task" {
+  name               = "${local.name}-audit-integrity-task"
+  assume_role_policy = data.aws_iam_policy_document.audit_integrity_assume_task.json
+  tags               = local.tags
+}
+
+# Exactly what anchor_s3.py calls: ListObjectsV2, GetObject, conditional PutObject (+ the audit CMK).
+data "aws_iam_policy_document" "audit_integrity_task" {
+  statement {
+    actions   = ["s3:ListBucket"]
+    resources = [module.storage.bucket_arns["audit"]]
+  }
+  statement {
+    actions   = ["s3:GetObject", "s3:PutObject"]
+    resources = ["${module.storage.bucket_arns["audit"]}/audit-anchors/*"]
+  }
+  statement {
+    actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
+    resources = [module.storage.kms_key_arns["audit"]]
+  }
+}
+
+resource "aws_iam_role_policy" "audit_integrity_task" {
+  name   = "audit-anchor"
+  role   = aws_iam_role.audit_integrity_task.id
+  policy = data.aws_iam_policy_document.audit_integrity_task.json
+}
+
+# Image pull + logs + the job's own DATABASE_URL secret (below), nothing else.
+resource "aws_iam_role" "audit_integrity_execution" {
+  name               = "${local.name}-audit-integrity-exec"
+  assume_role_policy = data.aws_iam_policy_document.audit_integrity_assume_task.json
+  tags               = local.tags
+}
+
+resource "aws_iam_role_policy_attachment" "audit_integrity_execution" {
+  role       = aws_iam_role.audit_integrity_execution.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+}
+
 data "aws_iam_policy_document" "audit_integrity_execution_secret" {
   statement {
     actions   = ["secretsmanager:GetSecretValue"]
@@ -12,7 +61,7 @@ data "aws_iam_policy_document" "audit_integrity_execution_secret" {
 
 resource "aws_iam_role_policy" "audit_integrity_execution_secret" {
   name   = "audit-integrity-secret"
-  role   = module.api.execution_role_name
+  role   = aws_iam_role.audit_integrity_execution.id
   policy = data.aws_iam_policy_document.audit_integrity_execution_secret.json
 }
 
@@ -22,8 +71,8 @@ resource "aws_ecs_task_definition" "audit_integrity" {
   network_mode             = "awsvpc"
   cpu                      = 512
   memory                   = 1024
-  execution_role_arn       = module.api.execution_role_arn
-  task_role_arn            = module.api.task_role_arn
+  execution_role_arn       = aws_iam_role.audit_integrity_execution.arn
+  task_role_arn            = aws_iam_role.audit_integrity_task.arn
   tags                     = local.tags
 
   container_definitions = jsonencode([{
@@ -72,7 +121,7 @@ data "aws_iam_policy_document" "audit_integrity_start" {
   }
   statement {
     actions   = ["iam:PassRole"]
-    resources = [module.api.task_role_arn, module.api.execution_role_arn]
+    resources = [aws_iam_role.audit_integrity_task.arn, aws_iam_role.audit_integrity_execution.arn]
     condition {
       test     = "StringEquals"
       variable = "iam:PassedToService"

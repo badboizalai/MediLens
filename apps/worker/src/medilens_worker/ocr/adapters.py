@@ -6,7 +6,7 @@ Heavy deps (`ocr` extra) are imported lazily in load() so base installs stay lig
 
 import os
 
-from medilens_worker.ocr.gate import UNCLIP_CLEAN, unclip_ratio
+from medilens_worker.ocr.gate import UNCLIP_CLEAN, quality_score, unclip_ratio
 from medilens_worker.ocr.types import OcrBox
 
 # Quality-gated detector unclip. OFF until ADR-0009 (R16-10) shows no subset regresses.
@@ -73,11 +73,11 @@ class PaddleVietOcrEngine:
         return sorted(boxes, key=lambda b: (b.y0, b.x0))
 
     def _clean(self, bgr) -> bool:
-        return unclip_ratio(self._quality_of(bgr), True) == UNCLIP_CLEAN
+        m = self._metrics_of(bgr)
+        return unclip_ratio(quality_score(m), True, m.residual) == UNCLIP_CLEAN
 
     @staticmethod
-    def _quality_of(bgr) -> float:
-        from medilens_worker.ocr.gate import quality_score  # noqa: PLC0415
+    def _metrics_of(bgr):
         from medilens_worker.ocr.preprocess import measure  # noqa: PLC0415 (needs cv2)
 
-        return quality_score(measure(bgr))
+        return measure(bgr)

@@ -7,6 +7,7 @@ import types
 
 import pytest
 from medilens_worker.ocr.adapters import EngineUnavailable, PaddleVietOcrEngine
+from medilens_worker.ocr.types import Metrics
 from PIL import Image
 
 
@@ -139,7 +140,7 @@ def test_gate_routes_unclip_by_page_quality():
 def _gated_engine(monkeypatch, quality):
     made = _fake_modules(monkeypatch)
     e = PaddleVietOcrEngine(gated_unclip=True)
-    e._quality_of = lambda img: quality
+    e._metrics_of = lambda img: Metrics(quality * 200, 140.0, 0.05, residual=7.0)
     e.load()
     return e, made
 
@@ -167,3 +168,20 @@ def test_load_builds_second_detector_only_when_gated(monkeypatch):
     e = PaddleVietOcrEngine(gated_unclip=True)
     e.load()
     assert e._det_clean is not None
+
+
+def test_unclip_skips_pages_with_low_residual():
+    from medilens_worker.ocr.gate import MIN_RESIDUAL, unclip_ratio
+
+    assert unclip_ratio(0.8, gated=True, residual=MIN_RESIDUAL) == 2.0
+    assert unclip_ratio(0.8, gated=True, residual=MIN_RESIDUAL - 0.1) == 1.5
+    assert unclip_ratio(0.8, gated=True) == 2.0  # residual unknown: quality decides alone
+    assert unclip_ratio(0.8, gated=False, residual=99.0) == 1.5
+
+
+def test_quality_gate_and_score_ignore_residual():
+    from medilens_worker.ocr.gate import decide, quality_score
+    from medilens_worker.ocr.types import Metrics
+
+    a, b = Metrics(400.0, 150.0, 0.05, residual=0.0), Metrics(400.0, 150.0, 0.05, residual=9.0)
+    assert decide(a) is decide(b) is None and quality_score(a) == quality_score(b)

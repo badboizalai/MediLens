@@ -40,6 +40,12 @@ UNCLIP_CLEAN = 2.0
 CLEAN_MIN_QUALITY = 0.7  # blur-passing pages score ~0.77+, borderline-blur pages below ~0.55
 
 
-def unclip_ratio(quality: float, gated: bool) -> float:
-    """Detector unclip for a page: 2.0 only when gated and quality_score says not degraded."""
-    return UNCLIP_CLEAN if gated and quality >= CLEAN_MIN_QUALITY else UNCLIP_DEFAULT
+# Chosen on golden-v0, validated on golden-v1 (ADR-0009 addendum, R17-18).
+MIN_RESIDUAL = 5.5
+
+
+def unclip_ratio(quality: float, gated: bool, residual: float | None = None) -> float:
+    """2.0 only when gated, quality_score says not degraded and the page is not softened."""
+    if not gated or quality < CLEAN_MIN_QUALITY:
+        return UNCLIP_DEFAULT
+    return UNCLIP_DEFAULT if residual is not None and residual < MIN_RESIDUAL else UNCLIP_CLEAN

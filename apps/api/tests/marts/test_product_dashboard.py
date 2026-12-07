@@ -45,7 +45,7 @@ def test_activation_north_star_retention(dash: psycopg.Connection) -> None:
     assert dash.execute(
         "SELECT cohort_week, signed_up, activated, activation_rate "
         "FROM analytics.v_activation_weekly"
-    ).fetchall() == [(W0.date(), 6, 3, 0.5)]
+    ).fetchall() == [(W0.date(), 6, None, None)]  # numerator 3 < 5: suppressed
     ns = dash.execute(
         "SELECT week, confirmed_views, viewing_profiles FROM analytics.v_north_star_weekly"
     ).fetchall()
@@ -54,4 +54,4 @@ def test_activation_north_star_retention(dash: psycopg.Connection) -> None:
         "SELECT week_offset, cohort_size, retained, retention_rate "
         "FROM analytics.v_retention_weekly ORDER BY 1"
     ).fetchall()
-    assert rt == [(1, 6, 6, 1.0), (4, 6, 2, pytest.approx(1 / 3))]
+    assert rt == [(1, 6, 6, 1.0), (4, 6, None, None)]  # retained 2 < 5: suppressed

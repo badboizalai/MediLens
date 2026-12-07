@@ -1,3 +1,4 @@
+import type { Mesh, Object3D } from 'three';
 import { tokens, type SeverityKey } from '@medilens/design-system';
 
 export type Region3D = { region_code: string; severity: SeverityKey; label: string };
@@ -37,3 +38,15 @@ export function keyAction(key: string): { type: 'rotate' | 'zoom'; dir: -1 | 1 }
 /** Picking an unlisted region (or nothing) clears the selection. */
 export const nextSelection = (picked: string | null, listed: ReadonlySet<string>) =>
   picked && listed.has(picked) ? picked : null;
+
+/** Hides meshes whose region_code is not in `known`; returns their names (CT meshes must not draw unmapped parts). */
+export function hideUnknown(root: Object3D, known: ReadonlySet<string | undefined>): string[] {
+  const out: string[] = [];
+  root.traverse((o) => {
+    if ((o as Mesh).isMesh && !known.has(regionOf(o.name))) {
+      o.visible = false;
+      out.push(o.name);
+    }
+  });
+  return out;
+}

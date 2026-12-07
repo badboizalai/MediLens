@@ -64,6 +64,10 @@ def test_parse_fdi_rejects_invalid(text):
         ("thận", None, None),
         ("Phổi (thùy trên) trái", None, "lung_l"),
         ("Tim", None, "heart"),
+        ("right middle lobe", None, "lung_r_middle"),
+        ("thùy giữa phổi phải", None, "lung_r_middle"),
+        ("left middle lobe", None, None),  # no left middle lobe: never fall back to lung_r
+        ("thùy giữa phổi trái", None, None),
         ("Phổi (thùy trên)", None, None),
         ("hạch rốn phổi trái", None, "ln_hilar_l"),  # longest phrase masks "phổi"
         ("phổi trái, gan", None, None),  # two regions: do not pick one

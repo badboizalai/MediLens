@@ -1,6 +1,5 @@
-// Security headers, kept apart from next.config.mjs so tests can import them.
-// shortcut: static CSP keeps 'unsafe-inline' for scripts (Next inline bootstrap); move to
-// nonce + middleware when the app can accept fully dynamic rendering.
+// Security headers, kept apart from next.config.mjs so tests and src/middleware.ts can import them.
+// The CSP carries a per-request nonce, so src/middleware.ts sets it; next.config sets the rest.
 
 const origin = (url) => {
   try {
@@ -10,12 +9,15 @@ const origin = (url) => {
   }
 };
 
-/** @param {{ prod: boolean, apiOrigin?: string, storageOrigin?: string }} o */
-export function buildCsp({ prod, apiOrigin, storageOrigin }) {
+/** @param {{ prod: boolean, nonce: string, upgradeInsecure?: boolean, apiOrigin?: string, storageOrigin?: string }} o */
+// upgradeInsecure=false is only for serving prod over plain http locally (e2e); WebKit would rewrite http://localhost to https.
+export function buildCsp({ prod, nonce, apiOrigin, storageOrigin, upgradeInsecure = true }) {
   return [
     "default-src 'self'",
-    // 'unsafe-eval' is dev only (React refresh); production never gets it.
-    `script-src 'self' 'unsafe-inline'${prod ? '' : " 'unsafe-eval'"}`,
+    // Next stamps the nonce on its scripts; 'strict-dynamic' trusts the chunks they load.
+    // 'wasm-unsafe-eval' lets the Draco/meshopt WebAssembly decoders compile (no JS eval). 'unsafe-eval' is dev only (React refresh).
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval'${prod ? '' : " 'unsafe-eval'"}`,
+    // React style attributes and ThemeStyle's <style> need it; nonces cannot cover style attributes.
     "style-src 'self' 'unsafe-inline'",
     ['img-src', "'self'", 'data:', 'blob:', origin(storageOrigin)].filter(Boolean).join(' '), // GLB textures; presigned page images
     "font-src 'self'",
@@ -28,13 +30,12 @@ export function buildCsp({ prod, apiOrigin, storageOrigin }) {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    ...(prod ? ['upgrade-insecure-requests'] : []),
+    ...(prod && upgradeInsecure ? ['upgrade-insecure-requests'] : []),
   ].join('; ');
 }
 
-export function buildSecurityHeaders(opts) {
+export function buildSecurityHeaders() {
   return [
-    { key: 'Content-Security-Policy', value: buildCsp(opts) },
     { key: 'X-Frame-Options', value: 'DENY' },
     { key: 'X-Content-Type-Options', value: 'nosniff' },
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },

@@ -20,6 +20,8 @@ export type BodyMap2DProps = {
   side: Side;
   /** Codes that exist on neither body side; not drawn, but listed as "not placed on the body" (HZ-002). */
   onUnknownRegion?: (codes: string[]) => void;
+  /** Organ status from the record: resected/absent drawn as a dotted ghost, partial long-dash (spec 3.2). */
+  statuses?: { region_code: string; status: string; since_year?: number | null }[];
 };
 
 // Higher wins when one region has several findings, so the map never understates what was noted.
@@ -28,8 +30,10 @@ const KNOWN = new Set([...BODY.front.regions, ...BODY.back.regions].map((r) => r
 // Non-colour cue (WCAG 1.4.1): findings get a heavier outline, spread/reference a dashed one.
 const dash = (s: Kind) => (s === 'spread' ? '6 3' : s === 'reference' ? '2 2' : undefined);
 
-export function BodyMap2D({ findings, side, onUnknownRegion }: BodyMap2DProps) {
+export function BodyMap2D({ findings, side, onUnknownRegion, statuses = [] }: BodyMap2DProps) {
   const t = useTranslations('viewer');
+  const sp = useTranslations('viewerSpecial');
+  const state = new Map(statuses.map((s) => [s.region_code, s]));
   const [active, setActive] = useState<string | null>(null);
 
   const n = useTranslations('viewerNotes');
@@ -54,7 +58,12 @@ export function BodyMap2D({ findings, side, onUnknownRegion }: BodyMap2DProps) {
     if (unknownKey) onUnknownRegion?.(unknownKey.split(','));
   }, [unknownKey, onUnknownRegion]);
 
+  const stateLabel = (code: string) => {
+    const s = state.get(code)!;
+    return sp(`status.${s.status}`, { region: t(`regions.${code}`), year: s.since_year ? String(s.since_year) : 'none' });
+  };
   const label = (code: string) => {
+    if (state.has(code) && !bySeverity.has(code)) return stateLabel(code);
     const k = bySeverity.get(code)!;
     const base = t('item', { region: t(`regions.${code}`), severity: k === 'reported' ? n('patientReported') : t(`severity.${k}`) });
     return k === 'spread' && stated.has(code) ? `${base}, ${n('statedInRecord')}` : base;
@@ -70,6 +79,27 @@ export function BodyMap2D({ findings, side, onUnknownRegion }: BodyMap2DProps) {
         <g stroke="currentColor" strokeWidth={0.75}>
           {regions.map(({ id, tag: Tag, attrs }) => {
             const sev = id ? bySeverity.get(id) : undefined;
+            const st = id ? state.get(id) : undefined;
+            const ghost = st?.status === 'resected' || st?.status === 'absent_congenital';
+            if (id && st && (!sev || ghost)) {
+              return (
+                <Tag
+                  key={id}
+                  {...attrs}
+                  data-region={id}
+                  data-state={st.status}
+                  tabIndex={0}
+                  role="img"
+                  aria-label={stateLabel(id)}
+                  style={{ fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeDasharray: ghost ? '2 2' : st.status === 'partial' ? '10 2 2 2' : undefined, opacity: ghost ? 0.6 : 1 }}
+                  className="outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ml-color-brand-primary)]"
+                  onMouseEnter={() => setActive(id)}
+                  onMouseLeave={() => setActive(null)}
+                  onFocus={() => setActive(id)}
+                  onBlur={() => setActive(null)}
+                />
+              );
+            }
             if (!id || !sev) return <Tag key={id} {...attrs} fill="none" aria-hidden="true" />;
             return (
               <Tag
@@ -91,7 +121,7 @@ export function BodyMap2D({ findings, side, onUnknownRegion }: BodyMap2DProps) {
           })}
         </g>
       </svg>
-      {active && bySeverity.has(active) && (
+      {active && (bySeverity.has(active) || state.has(active)) && (
         <div role="tooltip" className="absolute left-0 top-0 rounded-md bg-[var(--ml-color-brand-surface)] px-3 py-1 text-sm shadow ring-1 ring-[var(--ml-color-brand-border)]">
           {label(active)}
         </div>

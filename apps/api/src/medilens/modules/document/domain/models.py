@@ -11,13 +11,34 @@ STATUS_PENDING = "uploaded-pending"
 STATUS_UPLOADED = "uploaded"
 STATUS_REJECTED = "rejected"  # BR-010/BR-016: API-only terminal status
 EVENT_DOCUMENT_UPLOADED = "DocumentUploaded"
-ALLOWED_TYPES = frozenset({"image/jpeg", "image/png", "image/heic", "application/pdf"})
+EVENT_CT_UPLOADED = "CtUploaded"  # relay -> worker job `ct.intake`
+DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+FHIR_JSON = "application/fhir+json"
+# digital records (BR-045): DOCX and FHIR are parsed fail-closed by the worker importers
+ALLOWED_TYPES = frozenset(
+    {"image/jpeg", "image/png", "image/heic", "application/pdf", DOCX, FHIR_JSON}
+)
 SNIFF_BYTES = 16
 MAX_PENDING_UPLOADS = 20  # U-09: no number in the docs, so a default; tune with product
 PENDING_WINDOW_SECONDS = (
     2 * PRESIGN_TTL_SECONDS
 )  # older pending rows are abandoned and do not count
 _HEIC_BRANDS = {b"heic", b"heix", b"heim", b"heis", b"mif1", b"msf1"}
+
+# CT series (S21-T206b): one ZIP per document row, uploaded via S3 multipart, behind ct_enabled
+CT_ZIP = "application/zip"
+ZIP_MAGIC = b"PK\x03\x04"
+CT_MAX_BYTES = 1024 * 1024 * 1024  # 1 GiB
+CT_PART_BYTES = 64 * 1024 * 1024  # S3: parts 5 MiB..5 GiB (the last may be smaller)
+CT_MAX_PARTS = CT_MAX_BYTES // CT_PART_BYTES  # 16, far below S3's 10 000
+# 1 GiB at ~10 Mbit/s takes ~15 min, so the 5-minute PRESIGN_TTL is too short for parts
+CT_PRESIGN_TTL_SECONDS = 3600
+
+
+def ct_part_sizes(size_bytes: int) -> list[int]:
+    """Server-chosen part sizes for a declared total; every part but the last is full."""
+    full, rest = divmod(size_bytes, CT_PART_BYTES)
+    return [CT_PART_BYTES] * full + ([rest] if rest else [])
 
 
 def quarantine_key(profile_id: UUID, document_id: UUID) -> str:
@@ -35,6 +56,10 @@ def sniff_mime(head: bytes) -> str | None:
         return "application/pdf"
     if head[4:8] == b"ftyp" and head[8:12] in _HEIC_BRANDS:
         return "image/heic"
+    if head.startswith(b"PK\x03\x04"):  # any zip: the worker checks the DOCX package
+        return DOCX
+    if head.lstrip(b" \t\r\n").startswith(b"{"):  # the worker validates the FHIR Bundle
+        return FHIR_JSON
     return None
 
 
@@ -99,6 +124,13 @@ class UploadMissing(AppError):
     code = "MEDILENS-409"
     slug = "upload-missing"
     title = "Upload not found in storage"
+
+
+class UploadAlreadyCompleted(AppError):
+    status = 409
+    code = "MEDILENS-409"
+    slug = "upload-already-completed"
+    title = "Upload already completed"
 
 
 class TooManyPendingUploads(AppError):

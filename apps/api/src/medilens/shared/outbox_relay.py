@@ -28,6 +28,13 @@ def _to_job(event_type: str, p: dict[str, Any]) -> dict[str, Any] | None:
             "mime": p["mime"],
             "attempt": 1,
         }
+    if event_type == "CtUploaded":  # ids and key only, like document.validate
+        return {
+            "type": "ct.intake",
+            "documentId": p["document_id"],
+            "storageKey": p["storage_key"],
+            "attempt": 1,
+        }
     return None
 
 
@@ -73,8 +80,8 @@ def main() -> None:
         try:
             if relay_once(engine, publish):
                 continue  # drain backlog before sleeping
-        except Exception:
-            log.exception("outbox relay iteration failed")
+        except Exception as e:  # class name only: exception text can quote row values (PHI)
+            log.error("outbox relay iteration failed error=%s", type(e).__name__)
         time.sleep(POLL_INTERVAL_SECONDS)
 
 

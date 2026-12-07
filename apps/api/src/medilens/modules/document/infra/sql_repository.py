@@ -39,8 +39,10 @@ class SqlProfileOwnership:
 class SqlDocumentRepository:
     def __init__(self, session: Session) -> None:
         self._session = session
+        self._scope: list[UUID] = []
 
     def scope_to(self, profile_ids: Sequence[UUID]) -> None:
+        self._scope = sorted(profile_ids)
         scope_to_profiles(self._session, profile_ids)
 
     def new_id(self) -> UUID:
@@ -72,6 +74,13 @@ class SqlDocumentRepository:
         return Document(*row) if row else None
 
     def count_pending(self) -> int:
+        # Per-profile transaction lock (sorted: no deadlock) held until commit, so a concurrent
+        # presign waits here and then counts our insert; this serialises count+insert per owner.
+        for pid in self._scope:
+            self._session.execute(
+                text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+                {"k": f"pending-cap:{pid}"},
+            )
         return self._session.execute(
             text(
                 "SELECT count(*) FROM clinical.documents "
@@ -92,15 +101,25 @@ class SqlDocumentRepository:
             ).scalar_one()
         )
 
-    def mark_uploaded(self, document_id: UUID, sha256: str) -> None:
+    def mark_uploaded(self, document_id: UUID, sha256: str) -> bool:
         try:
             with self._session.begin_nested():
-                self._session.execute(
-                    text("UPDATE clinical.documents SET status = :s, sha256 = :h WHERE id = :id"),
-                    {"s": STATUS_UPLOADED, "h": sha256, "id": document_id},
+                # the status guard makes a simultaneous second complete a no-op once the first commits
+                res = self._session.execute(
+                    text(
+                        "UPDATE clinical.documents SET status = :s, sha256 = :h "
+                        "WHERE id = :id AND status = :pending"
+                    ),
+                    {
+                        "s": STATUS_UPLOADED,
+                        "h": sha256,
+                        "id": document_id,
+                        "pending": STATUS_PENDING,
+                    },
                 )
         except IntegrityError as e:  # ux_documents_profile_sha256: concurrent duplicate
             raise DuplicateDocument("This file was already uploaded for this profile.") from e
+        return res.rowcount == 1
 
     def mark_rejected(self, document_id: UUID) -> None:
         self._session.execute(

@@ -2,6 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { Component, useEffect, useState, type ReactNode } from 'react';
+import { SpecialAnatomyPanel } from './SpecialAnatomyPanel';
+import type { VariantPlan } from './variants';
 import { BodyMap2DSwitch } from './core/BodyMap2DSwitch';
 import { decideViewer, detectCapabilities } from './core3d/budget';
 import { BodyViewer3DLazy } from './core3d/BodyViewer3DLazy';
@@ -12,8 +14,10 @@ export type BodyViewerProps = {
   regions: Region3D[];
   model: 'body' | 'heart';
   onSelect?: (regionCode: string | null) => void;
+  /** Template, organ status, devices and variants from `planVariants`; omitted = plain viewer. */
+  plan?: VariantPlan;
 };
-type Reason = 'ok' | 'noWebgl' | 'saveData' | 'lowCores' | 'lowMemory' | 'lowFps' | 'error' | 'manual2d' | 'manual3d';
+type Reason = 'ok' | 'noWebgl' | 'saveData' | 'lowCores' | 'lowMemory' | 'lowFps' | 'error' | 'manual2d' | 'manual3d' | 'variant';
 type State = { mode: '3d' | '2d' | null; reason: Reason; manual: boolean };
 
 /** GLB load failures and WebGL context loss surface as render errors; fall back instead of a blank page. */
@@ -30,11 +34,16 @@ export class Boundary extends Component<{ onError: () => void; children: ReactNo
   }
 }
 
-export function BodyViewer({ regions, model, onSelect }: BodyViewerProps) {
+export function BodyViewer({ regions, model, onSelect, plan }: BodyViewerProps) {
   const t = useTranslations('viewer3d');
   // Decided after mount: capabilities need the browser, and SSR has none.
   const [state, setState] = useState<State>({ mode: null, reason: 'ok', manual: false });
-  useEffect(() => setState({ ...decideViewer(detectCapabilities()), manual: false }), []);
+  const prefer2d = plan?.prefer2d;
+  useEffect(() => {
+    const d = decideViewer(detectCapabilities());
+    // Situs inversus / dextrocardia: the template is not mirrored, so lead with the 2D diagram (spec 3.4).
+    setState(prefer2d && d.mode === '3d' ? { mode: '2d', reason: 'variant', manual: false } : { ...d, manual: false });
+  }, [prefer2d]);
 
   if (!state.mode) return <p role="status" className="text-sm">{t('loading')}</p>;
   const to = (mode: '3d' | '2d') => setState({ mode, reason: mode === '3d' ? 'manual3d' : 'manual2d', manual: true });
@@ -54,13 +63,14 @@ export function BodyViewer({ regions, model, onSelect }: BodyViewerProps) {
           {state.reason === 'ok' ? '' : t(`reason.${state.reason}`)}
         </p>
       </div>
+      {plan && <SpecialAnatomyPanel plan={plan} />}
       <SeverityLegend />
       {state.mode === '3d' ? (
         <Boundary onError={() => auto2d('error')}>
-          <BodyViewer3DLazy regions={regions} model={model} onSelect={onSelect} onLowFps={state.manual ? undefined : () => auto2d('lowFps')} />
+          <BodyViewer3DLazy regions={regions} model={model} plan={plan} onSelect={onSelect} onLowFps={state.manual ? undefined : () => auto2d('lowFps')} />
         </Boundary>
       ) : (
-        <BodyMap2DSwitch findings={regions} />
+        <BodyMap2DSwitch findings={regions} statuses={plan?.statuses} />
       )}
     </div>
   );

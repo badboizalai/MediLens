@@ -187,6 +187,7 @@ def test_s3_promote_and_scan_tag(monkeypatch):
         c = boto3.client("s3")
         for b in ("raw", "processed"):
             c.create_bucket(Bucket=b)
+        c.put_bucket_versioning(Bucket="raw", VersioningConfiguration={"Status": "Enabled"})
         tag = "GuardDutyMalwareScanStatus=NO_THREATS_FOUND"
         c.put_object(Bucket="raw", Key=KEY, Body=PNG, Tagging=tag)
         s = S3PageStore("processed", raw_bucket="raw")

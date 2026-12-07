@@ -1,11 +1,12 @@
 {
   "home": { "title": "MediLens", "disclaimer": "MediLens giúp bạn hiểu hồ sơ y tế của mình. Hãy dùng cùng lời khuyên của bác sĩ." },
+  "notFound": { "title": "Không tìm thấy trang", "body": "Chúng tôi không tìm thấy trang này. Trang có thể đã được chuyển đi, hoặc địa chỉ bị gõ sai.", "home": "Về trang chủ" },
   "nav": { "label": "Điều hướng chính", "language": "Ngôn ngữ", "signIn": "Đăng nhập", "signOut": "Đăng xuất" },
   "signIn": { "title": "Đăng nhập", "description": "Đăng nhập để xem hồ sơ của bạn.", "submit": "Tiếp tục đăng nhập" },
   "dashboard": { "title": "Hồ sơ của bạn", "empty": "Bạn chưa thêm hồ sơ nào.", "upload": "Thêm hồ sơ" },
   "upload": {
     "title": "Thêm hồ sơ y tế",
-    "hint": "Chụp hoặc chọn hồ sơ của bạn (JPG, PNG, HEIC, PDF, tối đa 20 MB, 30 trang).",
+    "hint": "Chụp hoặc chọn hồ sơ của bạn (JPG, PNG, HEIC, PDF, DOCX, JSON FHIR, tối đa 20 MB, 30 trang).",
     "takePhoto": "Chụp ảnh",
     "chooseFile": "Chọn tệp",
     "dropHere": "hoặc kéo thả tệp vào đây",
@@ -18,7 +19,7 @@
     "submit": "Tải lên",
     "retry": "Mất kết nối. Nhấn Thử lại để tiếp tục.",
     "retryButton": "Thử lại",
-    "badType": "{name}: định dạng này chưa được hỗ trợ. Hãy dùng JPG, PNG, HEIC hoặc PDF.",
+    "badType": "{name}: định dạng này chưa được hỗ trợ. Hãy dùng JPG, PNG, HEIC, PDF, DOCX hoặc JSON FHIR.",
     "tooLarge": "{name}: tệp quá lớn (tối đa 20 MB, 30 trang). Hãy chia nhỏ hoặc chụp lại.",
     "empty": "{name}: tệp trống. Hãy chọn tệp khác.",
     "tooManyPages": "Một tài liệu có tối đa 30 trang. Hãy bớt trang hoặc chia nhỏ.",
@@ -166,7 +167,7 @@
     },
     "rejected": {
       "title": "Chúng tôi chưa nhận được tệp này",
-      "why": "Tệp không đúng loại hỗ trợ (JPG, PNG, HEIC hoặc PDF), lớn hơn 20 MB, hoặc đã được tải lên trước đó.",
+      "why": "Tệp không đúng loại hỗ trợ (JPG, PNG, HEIC, PDF, DOCX hoặc JSON FHIR), lớn hơn 20 MB, hoặc đã được tải lên trước đó.",
       "action": "Tải lên lại"
     },
     "failed": {
@@ -199,6 +200,52 @@
       "L": "lưỡi"
     }
   },
+  "viewerSpecial": {
+    "title": "Giải phẫu đặc biệt (theo hồ sơ)",
+    "template": {
+      "note": "Hình minh họa theo nhóm: {group}",
+      "fallback": "Chưa có thông tin hồ sơ cá nhân, đang dùng hình mẫu chung",
+      "scaled": "Mô hình được co giãn từ hình mẫu nên không phải cơ thể chính xác của bạn. Kích thước cơ quan chỉ mang tính minh họa.",
+      "group": {
+        "male": "người lớn nam",
+        "female": "người lớn nữ",
+        "child": "trẻ em",
+        "default": "chung"
+      }
+    },
+    "status": {
+      "resected": "{region}: đã cắt bỏ (theo hồ sơ{year, select, none {} other {, {year}}})",
+      "absent_congenital": "{region}: không có từ khi sinh (theo hồ sơ{year, select, none {} other {, {year}}})",
+      "transplanted": "{region}: đã ghép (theo hồ sơ{year, select, none {} other {, {year}}})",
+      "partial": "{region}: một phần đã cắt bỏ (theo hồ sơ{year, select, none {} other {, {year}}})"
+    },
+    "device": {
+      "pacemaker_icd": "máy tạo nhịp / ICD (theo hồ sơ)",
+      "stent": "stent (theo hồ sơ)",
+      "joint_replacement": "khớp nhân tạo (theo hồ sơ)",
+      "dental_implant": "cấy ghép răng (theo hồ sơ)",
+      "plate_screw": "nẹp, vít (theo hồ sơ)",
+      "other_implant": "thiết bị cấy ghép (theo hồ sơ)"
+    },
+    "deviceItem": "{region}: {device}",
+    "deviceListOnly": "{region}: {device}, chưa đặt được lên hình cơ thể",
+    "approximateTag": "vị trí gần đúng",
+    "legend": {
+      "title": "Chú giải giải phẫu đặc biệt",
+      "ghost": "Viền chấm: không có (theo hồ sơ)",
+      "transplanted": "Cơ quan được ghép",
+      "partial": "Một phần đã cắt bỏ (viền gạch dài)",
+      "approximate": "Vị trí gần đúng: hiển thị tại cơ quan gần nhất"
+    },
+    "variant": {
+      "banner": "Cấu trúc cơ thể của bạn khác với hình mẫu. Hình minh họa có thể không khớp, hãy xem sơ đồ 2D và danh sách.",
+      "situs_inversus": "bố trí tạng đảo ngược (theo hồ sơ)",
+      "dextrocardia": "tim nằm bên phải (theo hồ sơ)",
+      "single_kidney": "chỉ có một thận (theo hồ sơ)",
+      "horseshoe_kidney": "thận hình móng ngựa (theo hồ sơ)",
+      "other": "biến thể giải phẫu khác (theo hồ sơ)"
+    }
+  },
   "viewer3d": {
     "title": "Mô hình 3D cơ thể",
     "canvas": {
@@ -214,6 +261,7 @@
     "loading": "Đang tải trình xem 3D...",
     "note": "Màu sắc cho biết điều đã được ghi nhận trong hồ sơ của bạn. Đây chỉ là hình minh họa giúp bạn hiểu, không phải lời khuyên y tế.",
     "reason": {
+      "variant": "Đang mở sơ đồ 2D trước vì hồ sơ của bạn ghi nhận bố trí tạng khác thường.",
       "noWebgl": "Đang hiển thị bản đồ 2D vì thiết bị này không hỗ trợ 3D.",
       "saveData": "Đang hiển thị bản đồ 2D vì chế độ tiết kiệm dữ liệu đang bật.",
       "lowCores": "Đang hiển thị bản đồ 2D vì thiết bị này có thể quá chậm cho 3D.",
@@ -229,6 +277,7 @@
   "timeline": {
     "title": "So sánh hai lần khám",
     "bodyTitle": "Hình cơ thể",
+    "unitSelector": "Chọn chế độ xem",
     "loading": "Đang tải hồ sơ của bạn...",
     "loadError": "Không thể tải hồ sơ của bạn. Vui lòng thử lại.",
     "empty": "Chưa có kết quả nào được xác nhận. Hãy tải lên và xác nhận một hồ sơ để xem tại đây.",
@@ -258,6 +307,32 @@
     "unmapped": "Chưa đặt lên cơ thể",
     "unmappedHint": "Những ghi chú này chưa khớp được với vị trí nào trên sơ đồ cơ thể.",
     "statedInRecord": "được ghi trong hồ sơ của bạn"
+  },
+  "unitViewer": {
+    "detailTitle": "Hồ sơ của bạn ghi gì, theo vị trí",
+    "detailEmpty": "Hồ sơ của bạn không ghi gì ở vùng này.",
+    "respiratory": {
+      "title": "Phổi",
+      "intro": "Sơ đồ hiển thị từng bên phổi. Các thùy được ghi trong hồ sơ của bạn nằm trong danh sách bên dưới."
+    },
+    "kidney_urology": {
+      "title": "Thận và đường tiết niệu",
+      "intro": "Sơ đồ hiển thị thận (nhìn từ phía sau) và bàng quang (nhìn từ phía trước). Niệu quản không có vị trí trên sơ đồ nên được liệt kê bên dưới."
+    },
+    "regions": {
+      "lung_r": "Phổi phải",
+      "lung_l": "Phổi trái",
+      "lung_r_upper": "Phổi phải, thùy trên",
+      "lung_r_middle": "Phổi phải, thùy giữa",
+      "lung_r_lower": "Phổi phải, thùy dưới",
+      "lung_l_upper": "Phổi trái, thùy trên",
+      "lung_l_lower": "Phổi trái, thùy dưới",
+      "kidney_r": "Thận phải",
+      "kidney_l": "Thận trái",
+      "ureter_r": "Niệu quản phải",
+      "ureter_l": "Niệu quản trái",
+      "bladder": "Bàng quang"
+    }
   },
   "oncology": {
     "title": "Tóm tắt ung bướu",
@@ -387,7 +462,44 @@
       "deleteWarning": "Không thể hoàn tác. Tài khoản và dữ liệu gắn với tài khoản sẽ bị xóa ngay.",
       "deleteLabel": "Nhập {phrase} để xác nhận",
       "deleteButton": "Xóa tài khoản của tôi",
-      "deleting": "Đang xóa..."
+      "deleting": "Đang xóa...",
+      "signOutAllTitle": "Đăng xuất khỏi mọi thiết bị",
+      "signOutAllText": "Kết thúc mọi phiên đăng nhập của tài khoản trên tất cả trình duyệt và điện thoại, kể cả thiết bị này. Bạn sẽ cần đăng nhập lại.",
+      "signOutAllButton": "Đăng xuất khỏi mọi thiết bị",
+      "signingOut": "Đang đăng xuất..."
     }
+  },
+  "ctViewer": {
+    "title": "Lát cắt CT (minh họa)",
+    "disclaimer": "Chỉ để minh họa — không phải kết quả đọc ảnh y khoa.",
+    "ct_illustration_not_radiology_read": "Chỉ để minh họa — không phải kết quả đọc ảnh y khoa.",
+    "loading": "Đang tải các lát cắt...",
+    "error": "Không thể tải các lát cắt.",
+    "empty": "Không có lát cắt nào để hiển thị.",
+    "slider": "Lát cắt",
+    "sliceOf": "Lát {n} / {total}",
+    "canvasLabel": "Hình minh họa, lát {n} / {total}. Dùng phím mũi tên lên xuống để đổi lát cắt."
+  },
+  "ctMesh": {
+    "title": "Mô hình 3D dựng từ ảnh CT của bạn",
+    "disclaimer": "Hình minh họa dựng từ ảnh chụp của bạn — không phải chẩn đoán",
+    "study": "Ca chụp {id}, {date}",
+    "noDate": "chưa ghi ngày",
+    "stub": "Mô hình 3D này chưa sẵn sàng nên chưa hiển thị.",
+    "canvas": "Hình minh họa 3D dựng từ ảnh CT của bạn. Kéo để xoay.",
+    "unknown": "{n} phần của mô hình không khớp với vùng cơ thể nào và đã được ẩn."
+  },
+  "ctCompare": {
+    "title": "So sánh: mô hình mẫu và mô hình từ ảnh CT của bạn",
+    "mode": "Chế độ xem",
+    "template": "Mô hình mẫu",
+    "personal": "Ảnh chụp của bạn",
+    "sideBySide": "Cạnh nhau",
+    "templateLabel": "Cơ thể mẫu (chung, không phải của bạn)",
+    "personalLabel": "Mô hình dựng từ ảnh CT của bạn",
+    "disclaimer": "Hình minh họa, không phải kết quả đọc phim của bác sĩ. Không thể hiện kích thước hay thay đổi.",
+    "approx": "Vị trí mô hình của bạn trên mô hình mẫu chỉ mang tính tương đối.",
+    "canvasTemplate": "Mô hình 3D cơ thể mẫu, hình minh họa chung.",
+    "canvasPersonal": "Hình minh họa 3D dựng từ ảnh CT của bạn."
   }
 }

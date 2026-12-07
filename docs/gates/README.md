@@ -17,10 +17,14 @@ An evidence pack is a **draft for human sign-off**. AI agents never sign a gate,
 | --- | --- | --- | --- |
 | G0 Discovery Go/No-Go | [G0.md](G0.md) | PM + QC | Not yet ready |
 | G0-R Regulatory | [G0-R.md](G0-R.md) | REG | Not yet ready (human REG verification pending) |
+| G0-R (CT) Regulatory re-run | [G0-R-CT.md](G0-R-CT.md) | REG + CSO | Not ready (RDR-002 unsigned, CT hazards pending CSO, DPIA/OTIA not updated for CT) |
 | G2 Feature complete | [G2.md](G2.md) | PM + QC (G2-CS: CSO) | Not ready (2 open S2, model metrics n/m, human sign-offs pending) |
 | G2-CS Clinical safety | [G2-CS.md](G2-CS.md) | CSO | Not ready (human validation, usability, CSO reviews pending) |
 | G3 Production readiness | [G3.md](G3.md) | PM + QC | Not ready (release gate NO-GO, nothing deployed, human sign-offs pending) |
 | G3-P Pentest | [G3-P.md](G3-P.md) | Security lead | Not ready (RoE unsigned, external pentest not run) |
 | G4 Launch review | [G4.md](G4.md) | PM + QC | Not ready (no beta run, no Go/No-Go, no launch, no retro) |
+| G5-H Hypercare exit | [G5-H.md](G5-H.md) | SUP + SRE | Not ready (no launch, no hypercare, no S1/S2 or SLO data) |
+| G5 Release v1.5 | [G5.md](G5.md) | PM + QC | Not ready (release gate NO-GO, v1.5 flags not in Terraform, v1.0 not launched) |
+| G6 Release v2.0 + year-1 closure | [G6.md](G6.md) | QC + steering | Not ready (no CT clinical validation, no delta pentest, registration and cost not measured on real CT, all upstream gates open) |
 
 Note: the orchestrator handoff table lists steering as G0-R approver, the plan sheet lists REG. Both packs record REG as approver per the plan sheet; PM to confirm whether steering also countersigns.

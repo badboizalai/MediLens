@@ -44,7 +44,14 @@ _SECURITY_HEADERS = {
     "Cross-Origin-Resource-Policy": "same-origin",  # no-cors embeds only; CORS fetch unaffected
 }
 _API_CSP = "default-src 'none'; frame-ancestors 'none'"
-_DOCS_PREFIXES = ("/docs", "/openapi.json")  # Swagger UI needs scripts; docs are off in prod
+_DOCS_PREFIXES = ("/docs", "/openapi.json")  # docs are off in prod (Settings.docs_enabled)
+# Swagger UI: CDN bundle plus FastAPI's inline bootstrap script; nothing may call out but 'self'.
+_DOCS_CSP = (
+    "default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; "
+    "style-src 'unsafe-inline' https://cdn.jsdelivr.net; "
+    "img-src 'self' data: https://fastapi.tiangolo.com; connect-src 'self'; "
+    "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+)
 
 
 class SecurityHeadersMiddleware:
@@ -64,8 +71,7 @@ class SecurityHeadersMiddleware:
                 h = MutableHeaders(scope=message)
                 for k, v in _SECURITY_HEADERS.items():
                     h[k] = v
-                if not is_docs:
-                    h["Content-Security-Policy"] = _API_CSP
+                h["Content-Security-Policy"] = _DOCS_CSP if is_docs else _API_CSP
                 if "cache-control" not in h:
                     h["Cache-Control"] = "no-store"
             await send(message)

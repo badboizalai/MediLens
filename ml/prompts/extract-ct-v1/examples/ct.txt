@@ -1,0 +1,8 @@
+<example_document>
+[[page 1]]
+[L1] CT nguc - BAO CAO MAU (du lieu gia)
+[L2] Not mo 8 mm thuy tren phoi phai.
+[L3] Khong thay bat thuong o gan.
+</example_document>
+Expected reply:
+{"findings": [{"text": {"value": "Not mo 8 mm thuy tren phoi phai.", "confidence": 0.9, "source": {"page": 1, "quote": "Not mo 8 mm thuy tren phoi phai.", "lines": [2]}}, "laterality": "right", "region": {"region_code": "lung_r_upper", "confidence": 0.9}, "assertion": "present", "measurement_text": "8 mm", "provenance": "report"}, {"text": {"value": "Khong thay bat thuong o gan.", "confidence": 0.9, "source": {"page": 1, "quote": "Khong thay bat thuong o gan.", "lines": [3]}}, "laterality": null, "region": {"region_code": "liver", "confidence": 0.9}, "assertion": "absent", "measurement_text": null, "provenance": "report"}]}

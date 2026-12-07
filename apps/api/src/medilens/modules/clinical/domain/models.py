@@ -5,11 +5,12 @@ body finding (never guess); is_metastasis only for metastases[] entries not stat
 no ICD-10 codes are written (LIC-002).
 """
 
+import copy
 import re
 import unicodedata
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
-from typing import Any, Protocol
+from typing import Any, Final, Protocol
 from uuid import UUID
 
 from medilens.core.errors import NotFound
@@ -155,6 +156,55 @@ def merge_sources(views: list[FindingView]) -> list[FindingView]:
     return out
 
 
+CT_DISCLAIMER_KEY: Final = "ct_illustration_not_radiology_read"  # HZ-028: on every CT response
+
+
+@dataclass(frozen=True)
+class CtFindingView:
+    region_code: str
+    laterality: str | None
+    label: str | None
+    document_id: UUID  # the confirmed radiology-report document
+    mesh_ref: str | None  # None: draw on the template region (CS-072), never a guessed place
+    source: str = "image_derived"
+
+
+def link_ct_findings(
+    reports: list[tuple[UUID, dict[str, Any], dict[str, str]]], mesh_regions: frozenset[str]
+) -> tuple[list[CtFindingView], list[str]]:
+    """Confirmed CT report runs -> (drawable findings, resected region codes).
+
+    BR-042: the place is the region_code the report text names, never anything from voxels.
+    "absent" is not drawn; "resected" marks the organ, and the mesh never draws it (CS-017)."""
+    found: list[CtFindingView] = []
+    resected: set[str] = set()
+    for doc_id, raw, overrides in reports:
+        if not isinstance(raw.get("findings"), list):
+            continue  # not a CT report
+        raw = copy.deepcopy(raw)
+        for path, v in overrides.items():
+            _set(raw, path, v)
+        for f in raw["findings"]:
+            code = (f.get("region") or {}).get("region_code")
+            if f.get("provenance") != "report" or not isinstance(code, str):
+                continue
+            if not _REGION.match(code):
+                continue
+            if f.get("assertion") == "resected":
+                resected.add(code)
+            elif f.get("assertion") == "present":
+                found.append(
+                    CtFindingView(
+                        code, f.get("laterality"), _str(_val(f.get("text"))), doc_id, code
+                    )
+                )
+    drawable = mesh_regions - resected
+    views = [
+        replace(v, mesh_ref=v.region_code if v.region_code in drawable else None) for v in found
+    ]
+    return views, sorted(resected)
+
+
 @dataclass(frozen=True)
 class ObservationView:
     id: UUID
@@ -189,6 +239,13 @@ class ClinicalRepository(Protocol):
     def replace(self, run_id: UUID, profile_id: UUID, projection: Projection) -> None: ...
     def findings(self, profile_id: UUID, after: UUID | None, limit: int) -> list[FindingView]: ...
     def observations(self, profile_id: UUID, limit: int) -> list[ObservationView]: ...
+    def ct_reports(
+        self, profile_id: UUID, report_id: UUID | None
+    ) -> list[tuple[UUID, dict[str, Any], dict[str, str]]]:
+        """Confirmed runs as (document_id, raw_output, {field_path: user_value})."""
+
+    def mesh_regions(self, profile_id: UUID, series_id: UUID) -> frozenset[str]:
+        """Region codes of the confirmed, segmentation-made mesh of that CT series; else empty."""
 
 
 def _set(root: Any, path: str, value: str) -> None:

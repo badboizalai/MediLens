@@ -3,7 +3,7 @@ name = "medilens-worker"
 version = "0.1.0"
 description = "MediLens AI document-processing worker"
 requires-python = ">=3.10"
-dependencies = ["dramatiq[redis]>=1.17", "pydantic>=2.9", "boto3>=1.35", "structlog>=24.4", "jsonschema>=4.21", "sqlalchemy>=2.0", "psycopg[binary]>=3.2", "pyyaml>=6", "pypdf==6.21.4"]
+dependencies = ["boto3>=1.35", "structlog>=24.4", "jsonschema>=4.21", "sqlalchemy>=2.0", "psycopg[binary]>=3.2", "pyyaml>=6", "pypdf==6.21.4", "pydicom==3.0.2"]
 
 [project.optional-dependencies]
 # Heavy OCR stack (mirrors ml/eval/ocr_bakeoff pins); base installs and CI stay light.
@@ -12,14 +12,19 @@ ocr = [
   "numpy>=1.26,<2",
   "pillow>=10",
   "setuptools<81",
-  "paddlepaddle==2.6.2",
+  "paddlepaddle==3.3.1",
   "paddleocr==2.8.1",
   "vietocr==0.3.13",
   "torch>=2.2",
+  "torchvision",
 ]
 
+# CT mask -> GLB (S22-T215): numpy arrays + scikit-image marching_cubes (0.26 needs py>=3.11).
+imaging = ["numpy>=1.26,<2", "scikit-image>=0.25,<0.27"]
+
 [dependency-groups]
-dev = ["pytest>=8", "alembic>=1.14", "moto[s3]>=5", "testcontainers[postgres]>=4.8"]
+# keep in sync with the `imaging` extra above
+dev = ["pytest>=8", "hypothesis>=6.100", "numpy>=1.26,<2", "scikit-image>=0.25,<0.27", "alembic>=1.14", "moto[s3]>=5", "testcontainers[postgres]>=4.8"]
 
 [build-system]
 requires = ["hatchling"]

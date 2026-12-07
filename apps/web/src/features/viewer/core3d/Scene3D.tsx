@@ -1,23 +1,37 @@
 'use client';
 
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { OrbitControls, useGLTF } from '@react-three/drei';
-import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
-import { Box3, Color, MeshStandardMaterial, Vector3, type Mesh } from 'three';
+import { Billboard, OrbitControls, useGLTF } from '@react-three/drei';
+import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from 'react';
+import { Box3, Color, MeshStandardMaterial, Vector3, type Mesh, type Object3D } from 'three';
 import { FPS_WARMUP_S, FPS_WINDOW_S, MAX_DPR, MIN_FPS } from './budget';
-import { NEUTRAL_COLOR, isLod1, regionOf, severityColor, type CameraApi, type Region3D } from './logic';
+import type { VariantPlan } from '../variants';
+import { NEUTRAL_COLOR, hideUnknown, isLod1, regionOf, severityColor, type CameraApi, type Region3D } from './logic';
 
 // Bundler resolves these to hashed static assets served from 'self' (CSP connect-src).
 const URLS = {
   body: new URL('../../../../../../packages/anatomy-assets/glb/body.glb', import.meta.url).toString(),
   heart: new URL('../../../../../../packages/anatomy-assets/glb/heart.glb', import.meta.url).toString(),
+  devices: new URL('../../../../../../packages/anatomy-assets/glb/devices.glb', import.meta.url).toString(),
 };
+// Static URL() calls so the bundler emits the templates; 'default' is the neutral body.glb.
+const TEMPLATES = {
+  default: URLS.body,
+  male: new URL('../../../../../../packages/anatomy-assets/templates/male/body.glb', import.meta.url).toString(),
+  female: new URL('../../../../../../packages/anatomy-assets/templates/female/body.glb', import.meta.url).toString(),
+  child: new URL('../../../../../../packages/anatomy-assets/templates/child/body.glb', import.meta.url).toString(),
+};
+const GLYPH_SCALE = 1.5; // glyph meshes are ~0.08 units wide; keeps a marker, not a device model (spec 3.3)
+const GLYPH_LIFT = 0.15; // toward the camera so the organ does not hide the marker
 
 export type Scene3DProps = {
   model: 'body' | 'heart';
   regions: Region3D[];
   selected: string | null;
+  plan?: VariantPlan;
   onPick: (code: string | null) => void;
+  /** CT-derived GLB (S22-T216): replaces the template; meshes outside `known` are hidden and reported. */
+  alt?: { url: string; known: ReadonlySet<string | undefined>; onUnknown?: (names: string[]) => void };
   /** Called once if average FPS stays below MIN_FPS after warm-up. */
   onLowFps?: () => void;
   /** Filled with the camera actions once the controls exist. */
@@ -27,11 +41,40 @@ export type Scene3DProps = {
 type Pose = { pos: Vector3; target: Vector3 };
 type Orbit = { target: Vector3; update: () => void; addEventListener: (t: string, f: () => void) => void; removeEventListener: (t: string, f: () => void) => void };
 
-function Model({ model, regions, selected, onPick }: Omit<Scene3DProps, 'onLowFps'>) {
-  const { scene } = useGLTF(URLS[model]);
+/** Billboarded marker per device at its anchor organ (never a model of the device, spec 3.3). */
+function Glyphs({ root, glyphs }: { root: Object3D; glyphs: VariantPlan['glyphs'] }) {
+  const { scene } = useGLTF(URLS.devices);
+  const placed = useMemo(() => {
+    const at = (name: string) => {
+      let found: Object3D | undefined;
+      root.traverse((o) => { if (o.name === name) found = o; });
+      return found;
+    };
+    return glyphs.flatMap((g, i) => {
+      const src = scene.getObjectByName(`aux_device_${g.kind}`);
+      const organ = at(g.anchor);
+      if (!src || !organ) return [];
+      const c = new Box3().setFromObject(organ).getCenter(new Vector3());
+      return [{ key: `${g.region_code}-${i}`, obj: src.clone(true), pos: [c.x, c.y, c.z + GLYPH_LIFT] as const }];
+    });
+  }, [root, scene, glyphs]);
+  return (
+    <>
+      {placed.map((p) => (
+        <Billboard key={p.key} position={[...p.pos]} scale={GLYPH_SCALE}>
+          <primitive object={p.obj} />
+        </Billboard>
+      ))}
+    </>
+  );
+}
+
+function Model({ model, regions, selected, plan, onPick, alt }: Omit<Scene3DProps, 'onLowFps'>) {
+  const { scene } = useGLTF(alt ? alt.url : model === 'body' ? TEMPLATES[plan?.templateId ?? 'default'] : URLS[model]);
   const root = useMemo(() => scene.clone(true), [scene]);
   const meshes = useMemo(() => {
     const out: Mesh[] = [];
+    const unknown = alt ? hideUnknown(root, alt.known) : [];
     root.traverse((o) => {
       const m = o as Mesh;
       if (!m.isMesh) return;
@@ -39,12 +82,15 @@ function Model({ model, regions, selected, onPick }: Omit<Scene3DProps, 'onLowFp
       m.material = new MeshStandardMaterial();
       out.push(m);
     });
+    if (unknown.length) queueMicrotask(() => alt?.onUnknown?.(unknown));
     return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- alt is a fresh object per render; root change is the real trigger
   }, [root]);
 
   // Materials are per-mesh (ours); geometry/textures belong to the shared, cached GLTF.
   useEffect(() => () => meshes.forEach((m) => (m.material as MeshStandardMaterial).dispose()), [meshes]);
 
+  const ghosts = useMemo(() => new Set(plan?.ghost ?? []), [plan?.ghost]);
   useEffect(() => {
     const sev = new Map(regions.map((r) => [r.region_code, r.severity]));
     for (const m of meshes) {
@@ -52,23 +98,37 @@ function Model({ model, regions, selected, onPick }: Omit<Scene3DProps, 'onLowFp
       const s = sev.get(code);
       const on = code === selected;
       const mat = m.material as MeshStandardMaterial;
-      mat.color = new Color(s ? severityColor(s) : NEUTRAL_COLOR);
+      // Resected/absent organ: wireframe ghost at the template position, no finding colour (spec 3.2).
+      const ghost = model === 'body' && ghosts.has(code);
+      mat.wireframe = ghost;
+      mat.color = new Color(s && !ghost ? severityColor(s) : NEUTRAL_COLOR);
       mat.emissive = new Color(on ? '#FFFFFF' : '#000000');
       mat.emissiveIntensity = on ? 0.45 : 0;
       // The silhouette must not hide the organs inside it.
       const shell = model === 'body' && code === 'body';
-      mat.transparent = shell;
-      mat.opacity = shell ? 0.18 : 1;
-      mat.depthWrite = !shell;
+      mat.transparent = shell || ghost;
+      mat.opacity = shell ? 0.18 : ghost ? 0.35 : 1;
+      mat.depthWrite = !shell && !ghost;
     }
-  }, [meshes, regions, selected, model]);
+  }, [meshes, regions, selected, model, ghosts]);
 
   const listed = useMemo(() => new Set(regions.map((r) => r.region_code)), [regions]);
   const pick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     onPick(e.intersections.map((i) => regionOf(i.object.name)).find((c) => listed.has(c)) ?? null);
   };
-  return <primitive object={root} onClick={pick} onPointerMissed={() => onPick(null)} />;
+  // Height/width are already clamped by planVariants; the same factor scales organs and shell.
+  const sc = model === 'body' && plan ? plan.scale : { height: 1, width: 1 };
+  return (
+    <group scale={[sc.width, sc.height, sc.width]}>
+      <primitive object={root} onClick={pick} onPointerMissed={() => onPick(null)} />
+      {model === 'body' && plan && plan.glyphs.length > 0 && (
+        <Suspense fallback={null}>
+          <Glyphs root={root} glyphs={plan.glyphs} />
+        </Suspense>
+      )}
+    </group>
+  );
 }
 
 /** Eases orbit target + camera toward the selected region (or home); snaps under reduced motion. */

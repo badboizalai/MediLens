@@ -14,8 +14,17 @@ describe('checkFile (BR-010)', () => {
     expect(contentTypeOf(f('IMG_1.HEIC', ''))).toBe('image/heic');
     expect(checkFile(f('IMG_1.HEIC', ''))).toBeNull();
   });
+  it('maps .docx and .json by extension (BR-045)', () => {
+    const docx = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    expect(contentTypeOf(f('a.docx', ''))).toBe(docx);
+    expect(contentTypeOf(f('b.JSON', 'application/json'))).toBe('application/fhir+json');
+    expect(checkFile(f('a.docx', ''))).toBeNull();
+    expect(checkFile(f('b.json', 'application/json'))).toBeNull();
+    expect(checkFile(f('b.json', '', MAX_FILE_BYTES + 1))).toBe('tooLarge');
+  });
   it('rejects other formats', () => {
     expect(checkFile(f('a.exe', 'application/x-msdownload'))).toBe('badType');
+    expect(checkFile(f('a.zip', 'application/zip'))).toBe('badType');
     expect(checkFile(f('a.svg', 'image/svg+xml'))).toBe('badType');
   });
   it('enforces the 20 MB limit at the boundary', () => {

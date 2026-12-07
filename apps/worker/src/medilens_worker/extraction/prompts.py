@@ -4,9 +4,15 @@ import json
 import re
 from pathlib import Path
 
+import structlog
+import yaml
+
 PROMPT_VERSION = "extract-v2"
 V1 = "extract-v1"  # kept for comparison: no line ids, no few-shots
-UNITS = ("dental", "cardiology", "oncology")
+# Units without a config file yet (oncology has none), kept first so the prompt order is stable.
+# shortcut: drop an entry here once packages/anatomy-assets/units/<unit>.yaml exists for it.
+_BASE_UNITS = ("dental", "cardiology", "oncology", "respiratory", "kidney_urology")
+log = structlog.get_logger()
 
 
 def _repo_root() -> Path:
@@ -19,6 +25,16 @@ def _repo_root() -> Path:
 ROOT = _repo_root()
 PROMPTS = ROOT / "ml" / "prompts"
 SCHEMA_DIR = ROOT / "ml" / "schemas"
+UNITS_DIR = ROOT / "packages" / "anatomy-assets" / "units"  # Unit config source (PB-02, NFR-12)
+
+
+def load_units() -> tuple[str, ...]:
+    """Unit codes: the base list plus every `unit_code` in the Unit configs (a new Unit is config-only)."""
+    files = sorted(UNITS_DIR.glob("*.yaml"))
+    if not files:  # config not shipped in this image: current behaviour, but say so
+        log.warning("unit_config_missing", dir=str(UNITS_DIR))
+    codes = [yaml.safe_load(f.read_text("utf-8"))["unit_code"] for f in files]
+    return tuple(dict.fromkeys([*_BASE_UNITS, *codes]))
 
 
 def load_schemas() -> dict[str, dict]:
@@ -49,7 +65,8 @@ def _t(name: str, version: str = PROMPT_VERSION) -> str:
 
 def classify_prompt(pages: list[str]) -> str:
     user = _t("classify.user.txt").format(
-        units=json.dumps(list(UNITS)), document_text=render_pages(pages, line_ids=True)[:1500]
+        units=json.dumps(list(load_units())),
+        document_text=render_pages(pages, line_ids=True)[:1500],
     )
     return f"{_t('system.txt')}\n\n{user}"
 

@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medilens.local/contracts/fhir-r4-export-bundle.schema.json",
+  "title": "MediLens FHIR R4 export Bundle (structural subset, S25-T241)",
+  "description": "Subset of FHIR R4 Bundle/Patient/Condition/Observation that GET /v1/profiles/{profile_id}/export/fhir emits. Closed objects: an element the exporter starts emitting needs a schema change. Not a substitute for the HL7 FHIR validator.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["resourceType", "type", "entry"],
+  "properties": {
+    "resourceType": { "const": "Bundle" },
+    "type": { "const": "collection" },
+    "entry": {
+      "type": "array",
+      "minItems": 1,
+      "prefixItems": [{ "$ref": "#/$defs/patientEntry" }],
+      "items": { "$ref": "#/$defs/clinicalEntry" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "fullUrl": { "type": "string", "pattern": "^urn:uuid:[0-9a-f-]{36}$" },
+    "nonEmpty": { "type": "string", "minLength": 1 },
+    "coding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["system", "code"],
+      "properties": {
+        "system": { "type": "string", "format": "uri" },
+        "code": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "codeable": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "coding": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/coding" } },
+        "text": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference"],
+      "properties": { "reference": { "$ref": "#/$defs/fullUrl" } }
+    },
+    "sourceMeta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tag"],
+      "properties": {
+        "tag": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["system", "code"],
+            "properties": {
+              "system": { "const": "https://medilens.app/fhir/CodeSystem/data-source" },
+              "code": { "enum": ["record", "image_derived", "patient_reported"] }
+            }
+          }
+        }
+      }
+    },
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value"],
+      "properties": { "value": { "type": "number" }, "unit": { "$ref": "#/$defs/nonEmpty" } }
+    },
+    "patientEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fullUrl", "resource"],
+      "properties": {
+        "fullUrl": { "$ref": "#/$defs/fullUrl" },
+        "resource": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["resourceType", "id"],
+          "properties": {
+            "resourceType": { "const": "Patient" },
+            "id": { "$ref": "#/$defs/id" },
+            "gender": { "enum": ["male", "female", "other", "unknown"] },
+            "birthDate": { "type": "string", "pattern": "^[0-9]{4}$" }
+          }
+        }
+      }
+    },
+    "clinicalEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fullUrl", "resource"],
+      "properties": {
+        "fullUrl": { "$ref": "#/$defs/fullUrl" },
+        "resource": { "oneOf": [{ "$ref": "#/$defs/condition" }, { "$ref": "#/$defs/observation" }] }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resourceType", "id", "meta", "category", "code", "subject"],
+      "properties": {
+        "resourceType": { "const": "Condition" },
+        "id": { "$ref": "#/$defs/id" },
+        "meta": { "$ref": "#/$defs/sourceMeta" },
+        "category": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["coding"],
+            "properties": {
+              "coding": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["system", "code"],
+                  "properties": {
+                    "system": { "const": "http://terminology.hl7.org/CodeSystem/condition-category" },
+                    "code": { "enum": ["problem-list-item", "encounter-diagnosis"] }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "verificationStatus": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["coding"],
+          "properties": {
+            "coding": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["system", "code"],
+                "properties": {
+                  "system": { "const": "http://terminology.hl7.org/CodeSystem/condition-ver-status" },
+                  "code": { "enum": ["confirmed", "provisional"] }
+                }
+              }
+            }
+          }
+        },
+        "code": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text"],
+          "properties": { "text": { "$ref": "#/$defs/nonEmpty" } }
+        },
+        "subject": { "$ref": "#/$defs/reference" },
+        "severity": { "$ref": "#/$defs/codeable" },
+        "bodySite": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["coding", "text"],
+            "properties": {
+              "coding": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["system", "code"],
+                  "properties": {
+                    "system": { "const": "https://medilens.app/fhir/CodeSystem/region-code" },
+                    "code": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+                  }
+                }
+              },
+              "text": { "$ref": "#/$defs/nonEmpty" }
+            }
+          }
+        },
+        "stage": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["summary"],
+            "properties": { "summary": { "$ref": "#/$defs/codeable" } }
+          }
+        },
+        "recordedDate": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resourceType", "id", "meta", "status", "code", "subject"],
+      "not": { "required": ["valueQuantity", "valueString"] },
+      "properties": {
+        "resourceType": { "const": "Observation" },
+        "id": { "$ref": "#/$defs/id" },
+        "meta": { "$ref": "#/$defs/sourceMeta" },
+        "status": { "const": "final" },
+        "code": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text"],
+          "properties": {
+            "text": { "$ref": "#/$defs/nonEmpty" },
+            "coding": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["system", "code"],
+                "properties": {
+                  "system": { "const": "http://loinc.org" },
+                  "code": { "type": "string", "pattern": "^[0-9]{1,7}-[0-9]$" }
+                }
+              }
+            }
+          }
+        },
+        "subject": { "$ref": "#/$defs/reference" },
+        "effectiveDateTime": { "type": "string", "format": "date-time" },
+        "valueQuantity": { "$ref": "#/$defs/quantity" },
+        "valueString": { "$ref": "#/$defs/nonEmpty" },
+        "referenceRange": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": { "low": { "$ref": "#/$defs/quantity" }, "high": { "$ref": "#/$defs/quantity" } }
+          }
+        }
+      }
+    }
+  }
+}

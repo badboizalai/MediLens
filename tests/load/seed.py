@@ -58,12 +58,14 @@ with sa.create_engine(url).begin() as c:
     for i in range(a.users):
         sub = f"k6-user-{i}"
         uid = q(c, "INSERT INTO identity.users (external_sub) VALUES (:s) RETURNING id", s=sub)
-        q(
-            c,
-            "INSERT INTO identity.consents (user_id, type, terms_version, given_at) "
-            "VALUES (:u,'ai_processing_overseas','v1',now())",
-            u=uid,
-        )
+        for ctype in ("health_data_processing", "ai_processing_overseas"):  # both gate uploads
+            q(
+                c,
+                "INSERT INTO identity.consents (user_id, type, terms_version, given_at) "
+                "VALUES (:u,:t,'v1',now())",
+                u=uid,
+                t=ctype,
+            )
         pid = q(
             c,
             "INSERT INTO identity.patient_profiles (owner_user_id) VALUES (:u) RETURNING id",
@@ -113,7 +115,14 @@ with sa.create_engine(url).begin() as c:
                 c=cond,
                 r=REGIONS[n % len(REGIONS)],
             )
-        claims = {"sub": sub, "iss": ISS, "aud": AUD, "exp": int(time.time()) + 6 * 3600}
+        now = int(time.time())
+        claims = {
+            "sub": sub,
+            "iss": ISS,
+            "aud": AUD,
+            "iat": now,
+            "exp": now + 900,
+        }  # API caps at 15 min
         tok = jwt.encode({**claims, "roles": ["patient"]}, key, "RS256", {"kid": "k6"})
         users.append({"token": tok, "profile_id": str(pid), "doc_ids": docs})
 (out / "seed.json").write_text(json.dumps(users))

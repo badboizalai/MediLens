@@ -2,10 +2,16 @@
 # Source of truth for what may run; apps/ai-gateway/config/gateway.toml allowlist must match the
 # non-retired `model` entries (enforced by apps/ai-gateway/tests/test_registry.py).
 # status: shadow | canary | active | retired. Promotion needs a Model Card update in the same PR.
+# Supply chain (S24-T236, tools/model_supply_chain.py, docs/mlops/model-supply-chain.md): every model
+# declares hosting = "api" (provider, model_id, licence) or "self-hosted" (source_url, revision,
+# sha256, licence, licence_register = LIC id in data/license-register.csv).
 
 [[entry]]
 id = "claude-haiku-5-5"
 kind = "model"
+hosting = "api"
+model_id = "claude-haiku-5-5"             # Anthropic API id; Bedrock model id VERIFY before the fallback is enabled
+licence = "LicenseRef-Anthropic-Commercial-Terms"  # provider terms; VERIFY and add a register row
 provider = "anthropic"          # Bedrock is the AppConfig fallback; the stub is used until real adapters land
 purpose = "Tier S: first-pass extraction and Q&A"
 status = "active"
@@ -15,6 +21,9 @@ owner = "medilens-mlops-engineer"
 [[entry]]
 id = "claude-sonnet-5-5"
 kind = "model"
+hosting = "api"
+model_id = "claude-sonnet-5-5"             # Anthropic API id; Bedrock model id VERIFY before the fallback is enabled
+licence = "LicenseRef-Anthropic-Commercial-Terms"  # provider terms; VERIFY and add a register row
 provider = "anthropic"
 purpose = "Tier M: escalation when Tier S confidence < 0.7"
 status = "active"
@@ -37,4 +46,13 @@ provider = "n/a"
 purpose = "Extraction / classify / repair prompts with few-shot examples"
 status = "shadow"
 card = "docs/ai/model-cards/extract-prompts.md"
+owner = "medilens-ai-ml-engineer"
+
+[[entry]]
+id = "extract-ct-v1"
+kind = "prompt"
+provider = "n/a"
+purpose = "CT radiology-report extraction (v2 CT feature), text only, not wired into the worker yet"
+status = "shadow"
+card = "ml/prompts/extract-ct-v1/README.md"  # shortcut: README stands in until a CT Model Card exists
 owner = "medilens-ai-ml-engineer"

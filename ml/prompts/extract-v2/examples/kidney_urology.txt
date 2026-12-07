@@ -1,0 +1,10 @@
+<example_document>
+[[page 1]]
+[L1] Benh vien Demo - Khoa Than Tiet nieu
+[L2] Benh nhan: Nguyen Van Test
+[L3] Sieu am: nang don thuan than trai
+[L4] Creatinin: 1.1 mg/dL (tham chieu 0.6-1.2)
+</example_document>
+Expected reply:
+{"encounter": {"department": {"value": "Khoa Than Tiet nieu", "confidence": 0.9, "source": {"page": 1, "quote": "Khoa Than Tiet nieu", "lines": [1]}}}, "diagnoses": [{"text": {"value": "nang don thuan", "confidence": 0.9, "source": {"page": 1, "quote": "nang don thuan than trai", "lines": [3]}}, "site": {"value": "than trai", "confidence": 0.9, "source": {"page": 1, "quote": "than trai", "lines": [3]}}, "laterality": "left", "severity": null}], "observations": [{"name": {"value": "Creatinin", "confidence": 0.95, "source": {"page": 1, "quote": "Creatinin", "lines": [4]}}, "value": {"value": 1.1, "unit": "mg/dL", "confidence": 0.95, "source": {"page": 1, "quote": "1.1 mg/dL", "lines": [4]}}, "reference_range": {"value": "0.6-1.2", "confidence": 0.9, "source": {"page": 1, "quote": "0.6-1.2", "lines": [4]}}}], "procedures": []}
+(Values and ranges are copied as written. No normal/abnormal label, stage, cause or advice is added; severity is null because none is written.)

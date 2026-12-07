@@ -233,3 +233,19 @@ def test_redelivered_validate_after_skip_rechains(env):
     q.send(json.dumps({"type": "document.validate", "documentId": DOC, "attempt": 1}))
     assert handle(q, q.receive(), st, store, registry=REGISTRY) == "duplicate"
     assert json.loads(q.receive().body)["type"] == "document.extract"
+
+
+@pytest.mark.parametrize("mime", ["application/pdf", DOCX, FHIR_JSON])
+def test_import_digital_runs_parsers_in_the_sandbox(monkeypatch, mime):
+    """SEC-AR-09: the job path must go through importers.sandbox, never parse in-process."""
+    from medilens_worker.importers import sandbox
+    from medilens_worker.intake.digital import import_digital
+
+    def boom(target, data, limits=None):
+        raise sandbox.SandboxFailed(sandbox.LIMIT_EXCEEDED)
+
+    monkeypatch.setattr(sandbox, "run_sandboxed", boom)
+    store = InMemoryPageStore()
+    store.save_raw(DOC, b"not parsed in-process")
+    with pytest.raises(sandbox.SandboxFailed, match=sandbox.LIMIT_EXCEEDED):
+        import_digital(DOC, mime, store)

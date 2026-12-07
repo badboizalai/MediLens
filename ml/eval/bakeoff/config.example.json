@@ -1,0 +1,21 @@
+{
+  "_comment": "Example only. Prices are placeholders (VERIFY before a real decision). Paths are relative to this file.",
+  "gold": "../golden-v3/gold.jsonl",
+  "champion": "champion-stub",
+  "tolerance": {"field_f1": 0.01, "region_accuracy": 0.01, "citation_validity": 0.0},
+  "candidates": [
+    {
+      "id": "champion-stub",
+      "kind": "stub"
+    },
+    {
+      "id": "challenger-recorded",
+      "kind": "recorded",
+      "outputs": "recorded/challenger.jsonl",
+      "price": {
+        "in_usd_per_mtok": {"value": 1.0, "source": "placeholder", "date": "2026-12-04", "verify": true},
+        "out_usd_per_mtok": {"value": 5.0, "source": "placeholder", "date": "2026-12-04", "verify": true}
+      }
+    }
+  ]
+}

@@ -22,7 +22,16 @@ _REL_NS = "{http://schemas.openxmlformats.org/package/2006/relationships}"
 # external (attachedTemplate, oleObject, frame, image link) could be.
 _HYPERLINK_REL = "/relationships/hyperlink"
 _EMBEDDED_MARKERS = ("/embeddings/", "activex", "oleobject")
-_ZIP_ERRORS = (zipfile.BadZipFile, zlib.error, RuntimeError, NotImplementedError, EOFError)
+# run properties that hide text from the reader; it must not reach the LLM either (V15-01)
+_HIDDEN_MARKERS = ("vanish", "specVanish", "webHidden")
+_ZIP_ERRORS = (
+    zipfile.BadZipFile,
+    zlib.error,
+    RuntimeError,
+    NotImplementedError,
+    EOFError,
+    ValueError,
+)  # ValueError: bad offsets (R13-D11)
 
 
 class DocxRejected(NonRetryable):
@@ -69,6 +78,27 @@ def _check_entries(infos: list[zipfile.ZipInfo]) -> None:
         raise DocxRejected("docx_embedded_object")
 
 
+def _is_hidden(run: ET.Element) -> bool:
+    # shortcut: only direct run markers; hidden via a character/paragraph style in styles.xml
+    # or white-on-white colour is not detected, add a styles.xml pass if that is abused
+    rpr = run.find(f"{_W}rPr")
+    if rpr is None:
+        return False
+    for tag in _HIDDEN_MARKERS:
+        el = rpr.find(f"{_W}{tag}")
+        if el is not None and (el.get(f"{_W}val") or "true").lower() not in ("0", "false", "off"):
+            return True
+    return False
+
+
+def _drop_hidden_runs(document: ET.Element) -> None:
+    # remove the run itself so nested text-box paragraphs inside it go too (V15-01)
+    for parent in list(document.iter()):
+        for child in list(parent):
+            if child.tag == f"{_W}r" and _is_hidden(child):
+                parent.remove(child)
+
+
 def _paragraph_text(p: ET.Element) -> str:
     # shortcut: text boxes nest w:p inside a run, so their text also appears in the outer
     # paragraph; walk only direct runs if duplicated text-box text becomes a problem
@@ -105,4 +135,5 @@ def extract_docx_text(data: bytes) -> list[str]:
             document = _parse(z.read(_DOCUMENT))
     except _ZIP_ERRORS as e:
         raise DocxRejected("docx_invalid") from e
+    _drop_hidden_runs(document)
     return [_paragraph_text(p) for p in document.iter(f"{_W}p")]

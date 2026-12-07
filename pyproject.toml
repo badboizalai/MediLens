@@ -2,6 +2,10 @@
 [tool.uv.workspace]
 members = ["apps/api", "apps/worker", "apps/ai-gateway", "apps/phi-service"]
 
+[tool.uv]
+# vietocr 0.3.13 (worker `ocr` extra) pins pillow==10.2.0 and gdown==4.4.0 exactly; inference works on current Pillow (R11-01c).
+override-dependencies = ["pillow>=12.3", "gdown>=5.2.2"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"
@@ -16,7 +20,7 @@ ignore = ["S101", "E501", "N818", "UP038"]  # assert in tests; line length handl
 "**/tests/**" = ["S"]
 
 [tool.pytest.ini_options]
-testpaths = ["apps", "tests"]
+testpaths = ["apps", "tests", "ml/donation/tests", "tools/tests", "tools/finops", "tools/test_check_data_catalog.py", "tools/test_check_runbooks.py", "ml/eval/golden-ct", "ml/eval/bakeoff/tests", "ml/drift/tests", "ml/distill/tests"]
 addopts = "-q --import-mode=importlib"
 
 [dependency-groups]

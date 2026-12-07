@@ -64,4 +64,64 @@ resource "aws_cognito_user_pool_client" "web" {
     id_token      = "minutes"
     refresh_token = "hours"
   }
+
+  # SEC-ID-04: each refresh issues a new refresh token; the old one stays valid only for the grace
+  # window (retries). Needs AWS provider >= 5.98.
+  refresh_token_rotation {
+    feature                    = "ENABLED"
+    retry_grace_period_seconds = 30
+  }
+}
+
+# SEC-ID-08: email the user on risky sign-ins and act on them. Needs a verified SES identity
+# (var.ses_source_arn); empty skips this resource. Texts are neutral and carry no health data.
+# Password/MFA-change emails are NOT a Cognito feature (owner action, see README).
+resource "aws_cognito_risk_configuration" "this" {
+  count        = var.ses_source_arn != "" ? 1 : 0
+  user_pool_id = aws_cognito_user_pool.this.id
+
+  account_takeover_risk_configuration {
+    notify_configuration {
+      from       = var.risk_email_from
+      source_arn = var.ses_source_arn
+
+      block_email {
+        subject   = "Sign-in blocked / Đăng nhập bị chặn"
+        text_body = "We blocked a suspicious sign-in to your account. If it was you, try again later or reset your password. / Chúng tôi đã chặn một lần đăng nhập đáng ngờ vào tài khoản của bạn. Nếu là bạn, hãy thử lại sau hoặc đặt lại mật khẩu."
+        html_body = "<p>We blocked a suspicious sign-in to your account. If it was you, try again later or reset your password.</p><p>Chúng tôi đã chặn một lần đăng nhập đáng ngờ vào tài khoản của bạn. Nếu là bạn, hãy thử lại sau hoặc đặt lại mật khẩu.</p>"
+      }
+      mfa_email {
+        subject   = "Verify your sign-in / Xác minh đăng nhập"
+        text_body = "We noticed a sign-in from a new device or location and asked for extra verification. If this was not you, reset your password. / Chúng tôi phát hiện đăng nhập từ thiết bị hoặc vị trí mới và yêu cầu xác minh thêm. Nếu không phải bạn, hãy đặt lại mật khẩu."
+        html_body = "<p>We noticed a sign-in from a new device or location and asked for extra verification. If this was not you, reset your password.</p><p>Chúng tôi phát hiện đăng nhập từ thiết bị hoặc vị trí mới và yêu cầu xác minh thêm. Nếu không phải bạn, hãy đặt lại mật khẩu.</p>"
+      }
+      no_action_email {
+        subject   = "New sign-in to your account / Đăng nhập mới vào tài khoản"
+        text_body = "A sign-in to your account was seen from a new device or location. If this was not you, reset your password. / Có một lần đăng nhập vào tài khoản của bạn từ thiết bị hoặc vị trí mới. Nếu không phải bạn, hãy đặt lại mật khẩu."
+        html_body = "<p>A sign-in to your account was seen from a new device or location. If this was not you, reset your password.</p><p>Có một lần đăng nhập vào tài khoản của bạn từ thiết bị hoặc vị trí mới. Nếu không phải bạn, hãy đặt lại mật khẩu.</p>"
+      }
+    }
+
+    actions {
+      low_action {
+        event_action = "NO_ACTION"
+        notify       = true
+      }
+      medium_action {
+        event_action = "MFA_REQUIRED"
+        notify       = true
+      }
+      high_action {
+        event_action = "BLOCK"
+        notify       = true
+      }
+    }
+  }
+
+  compromised_credentials_risk_configuration {
+    event_filter = ["SIGN_IN", "SIGN_UP", "PASSWORD_CHANGE"]
+    actions {
+      event_action = "BLOCK"
+    }
+  }
 }

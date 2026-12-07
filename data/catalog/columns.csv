@@ -189,3 +189,32 @@ phi.objects,id,C2,internal,originals until user deletes (retention matrix),secur
 phi.objects,created_at,C2,internal,originals until user deletes (retention matrix),security-engineer,system,keep
 phi.objects,updated_at,C2,internal,originals until user deletes (retention matrix),security-engineer,system,keep
 phi.objects,deleted_at,C2,internal,originals until user deletes (retention matrix),security-engineer,system,keep
+audit.audit_events,seq,C2,internal,90d hot; 3y archive (Object Lock),security-engineer,system (chain trigger),keep
+audit.audit_seq,seq,C2,internal,90d hot; 3y archive (Object Lock),security-engineer,system (chain trigger),keep
+audit.break_glass_grants,id,C2,internal,3y (access-audit evidence); deleted with profile on erasure,security-engineer,system (uuid_v7),hash
+audit.break_glass_grants,admin_sub,C3,pii,3y (access-audit evidence); deleted with profile on erasure,security-engineer,admin console,hash
+audit.break_glass_grants,profile_id,C3,pseudonymised,3y (access-audit evidence); deleted with profile on erasure,security-engineer,admin console,hash
+audit.break_glass_grants,reason,C4,phi,3y (access-audit evidence); deleted with profile on erasure,security-engineer,admin console (free text),drop
+audit.break_glass_grants,ticket,C2,internal,3y (access-audit evidence); deleted with profile on erasure,security-engineer,admin console,keep
+audit.break_glass_grants,expires_at,C2,internal,3y (access-audit evidence); deleted with profile on erasure,security-engineer,admin console,keep
+audit.break_glass_grants,revoked_at,C2,internal,3y (access-audit evidence); deleted with profile on erasure,security-engineer,admin console,keep
+audit.break_glass_grants,created_at,C2,internal,3y (access-audit evidence); deleted with profile on erasure,security-engineer,system,keep
+audit.erasure_receipts,id,C2,internal,3y (proof of erasure; holds hash only),data-engineer,system (uuid_v7),hash
+audit.erasure_receipts,subject_hash,C3,pseudonymised,3y (proof of erasure; holds hash only),data-engineer,DSR erasure job (hash of IdP subject),hash
+audit.erasure_receipts,summary,C2,internal,3y (proof of erasure; holds hash only),data-engineer,DSR erasure job (counts only),keep
+audit.erasure_receipts,created_at,C2,internal,3y (proof of erasure; holds hash only),data-engineer,system,keep
+clinical.knowledge_chunks,id,C2,internal,while profile exists (public articles: until superseded),ai-ml-engineer,system (uuid_v7),hash
+clinical.knowledge_chunks,profile_id,C3,pseudonymised,while profile exists (public articles: until superseded),ai-ml-engineer,knowledge ingestion / RAG,hash
+clinical.knowledge_chunks,article_id,C2,internal,while profile exists (public articles: until superseded),ai-ml-engineer,knowledge ingestion / RAG,keep
+clinical.knowledge_chunks,language,C2,internal,while profile exists (public articles: until superseded),ai-ml-engineer,knowledge ingestion / RAG,keep
+clinical.knowledge_chunks,source_ref,C2,internal,while profile exists (public articles: until superseded),ai-ml-engineer,knowledge ingestion / RAG,keep
+clinical.knowledge_chunks,title,C4,phi,while profile exists (public articles: until superseded),ai-ml-engineer,knowledge ingestion / RAG,drop
+clinical.knowledge_chunks,content,C4,phi,while profile exists (public articles: until superseded),ai-ml-engineer,knowledge ingestion / RAG,drop
+clinical.knowledge_chunks,citations,C4,phi,while profile exists (public articles: until superseded),ai-ml-engineer,knowledge ingestion / RAG,drop
+clinical.knowledge_chunks,reviewed,C2,internal,while profile exists (public articles: until superseded),ai-ml-engineer,knowledge ingestion / RAG,keep
+clinical.knowledge_chunks,embedding,C4,phi,while profile exists (public articles: until superseded),ai-ml-engineer,knowledge ingestion / RAG,drop
+clinical.conditions,label,C4,phi,account lifetime,backend-engineer,confirmed extraction,drop
+clinical.conditions,source,C4,phi,account lifetime,backend-engineer,confirmed extraction / patient report,keep
+identity.viewer_opens,profile_id,C3,pseudonymised,account lifetime; cascade delete with the profile,backend-engineer,viewer anatomy read,hash
+identity.viewer_opens,opened_on,C2,internal,account lifetime; cascade delete with the profile,backend-engineer,viewer anatomy read,keep
+identity.viewer_opens,opened_at,C2,internal,account lifetime; cascade delete with the profile,backend-engineer,viewer anatomy read,keep

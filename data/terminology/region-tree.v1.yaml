@@ -903,6 +903,56 @@
   std_code: ''
   unit: oncology
   metastatic_site: true
+- region_code: lung_r_upper
+  parent: lung_r
+  name_vi: Thùy trên phổi phải
+  name_en: Right lung upper lobe
+  laterality: right
+  svg_id: null
+  mesh_id: null
+  std_code: ''
+  unit: oncology
+  metastatic_site: true
+- region_code: lung_r_middle
+  parent: lung_r
+  name_vi: Thùy giữa phổi phải
+  name_en: Right lung middle lobe
+  laterality: right
+  svg_id: null
+  mesh_id: null
+  std_code: ''
+  unit: oncology
+  metastatic_site: true
+- region_code: lung_r_lower
+  parent: lung_r
+  name_vi: Thùy dưới phổi phải
+  name_en: Right lung lower lobe
+  laterality: right
+  svg_id: null
+  mesh_id: null
+  std_code: ''
+  unit: oncology
+  metastatic_site: true
+- region_code: lung_l_upper
+  parent: lung_l
+  name_vi: Thùy trên phổi trái
+  name_en: Left lung upper lobe
+  laterality: left
+  svg_id: null
+  mesh_id: null
+  std_code: ''
+  unit: oncology
+  metastatic_site: true
+- region_code: lung_l_lower
+  parent: lung_l
+  name_vi: Thùy dưới phổi trái
+  name_en: Left lung lower lobe
+  laterality: left
+  svg_id: null
+  mesh_id: null
+  std_code: ''
+  unit: oncology
+  metastatic_site: true
 - region_code: liver
   parent: organs
   name_vi: Gan
@@ -956,6 +1006,24 @@
   parent: organs
   name_vi: Thận trái
   name_en: Left kidney
+  laterality: left
+  svg_id: null
+  mesh_id: null
+  std_code: ''
+  unit: oncology
+- region_code: ureter_r
+  parent: kidney_r
+  name_vi: Niệu quản phải
+  name_en: Right ureter
+  laterality: right
+  svg_id: null
+  mesh_id: null
+  std_code: ''
+  unit: oncology
+- region_code: ureter_l
+  parent: kidney_l
+  name_vi: Niệu quản trái
+  name_en: Left ureter
   laterality: left
   svg_id: null
   mesh_id: null

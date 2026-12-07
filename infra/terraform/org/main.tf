@@ -107,6 +107,7 @@ resource "aws_organizations_policy" "region_allowlist" {
 # Attached to the three OUs (member accounts). SCPs do not apply to the
 # management account; protect it with Identity Center and MFA instead.
 locals {
+  # AWS quota is 5 SCPs per OU including FullAWSAccess: keep at most 4 here.
   scp_ids = {
     deny_leave_org        = aws_organizations_policy.deny_leave_org.id
     deny_disable_security = aws_organizations_policy.deny_disable_security.id
@@ -136,6 +137,7 @@ resource "aws_ssoadmin_permission_set" "admin" {
 }
 
 resource "aws_ssoadmin_managed_policy_attachment" "admin" {
+  #checkov:skip=CKV_AWS_274:Accepted: SSO permission set for the platform-admin group in the management account; least-privilege split is a follow-up.
   instance_arn       = local.sso_instance_arn
   permission_set_arn = aws_ssoadmin_permission_set.admin.arn
   managed_policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
@@ -178,6 +180,9 @@ resource "aws_ssoadmin_permission_set_inline_policy" "developer_readonly" {
 # ---------- Organization CloudTrail -> log-archive bucket with KMS ----------
 
 data "aws_iam_policy_document" "trail_key" {
+  #checkov:skip=CKV_AWS_109:False positive: KMS key policy "*" resource means "this key"; kms:* for the account root is the AWS default.
+  #checkov:skip=CKV_AWS_111:Same: key policy.
+  #checkov:skip=CKV_AWS_356:Same: key policy.
   statement {
     sid       = "AccountAdmin"
     actions   = ["kms:*"]
@@ -219,6 +224,9 @@ resource "aws_kms_alias" "trail" {
 }
 
 resource "aws_s3_bucket" "trail" {
+  #checkov:skip=CKV2_AWS_62:No S3 event consumers exist; add notifications when one does.
+  #checkov:skip=CKV_AWS_144:Accepted: data residency; replicating PHI buckets out of the region is an overseas transfer needing legal sign-off.
+  #checkov:skip=CKV_AWS_18:Accepted: log destination buckets are not self-logged (loop).
   provider            = aws.log_archive
   bucket              = var.trail_bucket_name
   object_lock_enabled = true
@@ -279,6 +287,9 @@ resource "aws_s3_bucket_lifecycle_configuration" "trail" {
     noncurrent_version_expiration {
       noncurrent_days = 90
     }
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
   }
 }
 
@@ -337,6 +348,8 @@ resource "aws_s3_bucket_policy" "trail" {
 }
 
 resource "aws_cloudtrail" "org" {
+  #checkov:skip=CKV2_AWS_10:Org trail -> S3 (KMS, log-file validation, Object Lock); CloudWatch Logs delivery is a cost-only duplicate for now.
+  #checkov:skip=CKV_AWS_252:Same trail: no SNS topic until an alerting consumer exists (follow-up).
   name                          = var.org_trail_name
   s3_bucket_name                = aws_s3_bucket.trail.id
   kms_key_id                    = aws_kms_key.trail.arn

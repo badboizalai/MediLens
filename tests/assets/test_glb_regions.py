@@ -64,6 +64,13 @@ def test_glb_meshes_are_region_codes_with_lod_and_budget():
                 "kidney_l",
                 "kidney_r",
                 "brain",
+                "lung_r_upper",
+                "lung_r_middle",
+                "lung_r_lower",
+                "lung_l_upper",
+                "lung_l_lower",
+                "ureter_r",
+                "ureter_l",
             } <= base
 
 

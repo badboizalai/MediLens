@@ -12,7 +12,17 @@ import vi_ from '../../../messages/vi.json';
 import { newClient } from './api';
 import { ProfileBodyScreen, TimelineScreen } from './TimelineScreen';
 
-vi.mock('../viewer/BodyViewer', () => ({ BodyViewer: ({ regions }: { regions: unknown[] }) => <div data-testid="viewer">{regions.length}</div> }));
+vi.mock('../viewer/BodyViewer', async () => {
+  const { SpecialAnatomyPanel } = await import('../viewer/SpecialAnatomyPanel');
+  return {
+    BodyViewer: ({ regions, plan }: { regions: unknown[]; plan?: Parameters<typeof SpecialAnatomyPanel>[0]['plan'] }) => (
+      <div>
+        <div data-testid="viewer">{regions.length}</div>
+        {plan && <SpecialAnatomyPanel plan={plan} />}
+      </div>
+    ),
+  };
+});
 
 const P = '11111111-1111-4111-8111-111111111111';
 const f = (region_code: string, doc: string, at: string) => ({
@@ -23,9 +33,17 @@ const obs = (name: string, value: string, doc: string) => ({
 });
 
 let body = { findings: [] as unknown[], observations: [] as unknown[], next_cursor: null as string | null };
-const server = setupServer(http.get('*/v1/profiles/:id/findings', () => HttpResponse.json(body)));
+const noAnatomy = { organ_status: [], devices: [], variants: [] };
+let anatomy: () => Response = () => HttpResponse.json(noAnatomy);
+const server = setupServer(
+  http.get('*/v1/profiles/:id/findings', () => HttpResponse.json(body)),
+  http.get('*/v1/profiles/:id/anatomy', () => anatomy()),
+);
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
-afterEach(() => server.resetHandlers());
+afterEach(() => {
+  server.resetHandlers();
+  anatomy = () => HttpResponse.json(noAnatomy);
+});
 afterAll(() => server.close());
 
 const mount = (ui: React.ReactNode, messages: typeof en = en) =>
@@ -98,5 +116,35 @@ describe('ProfileBodyScreen', () => {
     body = { findings: [f('liver', 'd1', '2026-01-02T00:00:00Z'), f('heart', 'd2', '2026-03-01T00:00:00Z')], observations: [], next_cursor: null };
     mount(<ProfileBodyScreen profileId={P} />);
     expect((await screen.findByTestId('viewer')).textContent).toBe('1');
+  });
+
+  it('shows the special-anatomy panel when the profile has a confirmed organ status', async () => {
+    body = { findings: [f('heart', 'd2', '2026-03-01T00:00:00Z')], observations: [], next_cursor: null };
+    anatomy = () => HttpResponse.json({ ...noAnatomy, organ_status: [{ source: 'record', region_code: 'kidney_l', status: 'resected' }] });
+    mount(<ProfileBodyScreen profileId={P} />);
+    expect(await screen.findByText(/Left kidney: removed/)).toBeInTheDocument();
+    expect(screen.getByTestId('viewer')).toBeInTheDocument();
+  });
+
+  it('keeps the plain viewer when the anatomy request fails', async () => {
+    body = { findings: [f('heart', 'd2', '2026-03-01T00:00:00Z')], observations: [], next_cursor: null };
+    anatomy = () => HttpResponse.json({ title: 'boom' }, { status: 500 });
+    mount(<ProfileBodyScreen profileId={P} />);
+    expect((await screen.findByTestId('viewer')).textContent).toBe('1');
+    expect(screen.queryByText(/removed/)).toBeNull();
+  });
+
+  it('unit selector lists Respiratory and Kidney-Urology, switches viewer, default stays the body', async () => {
+    body = { findings: [f('lung_r', 'd2', '2026-03-01T00:00:00Z')], observations: [], next_cursor: null };
+    const { container } = mount(<ProfileBodyScreen profileId={P} />);
+    const select = await screen.findByLabelText('Choose a view');
+    expect(screen.getByTestId('viewer')).toBeInTheDocument();
+    expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual(['Body view', 'Lungs', 'Kidneys and urinary tract']);
+    await userEvent.selectOptions(select, 'respiratory');
+    expect(screen.getByRole('heading', { name: 'Lungs' })).toBeInTheDocument();
+    expect(screen.queryByTestId('viewer')).toBeNull();
+    await userEvent.selectOptions(select, 'kidney_urology');
+    expect(screen.getByRole('heading', { name: 'Kidneys and urinary tract' })).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

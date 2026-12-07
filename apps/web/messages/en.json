@@ -1,11 +1,12 @@
 {
   "home": { "title": "MediLens", "disclaimer": "MediLens helps you understand your own medical records. Use it alongside your doctor's advice." },
+  "notFound": { "title": "Page not found", "body": "We could not find that page. It may have moved, or the address may be mistyped.", "home": "Go to the home page" },
   "nav": { "label": "Main", "language": "Language", "signIn": "Sign in", "signOut": "Sign out" },
   "signIn": { "title": "Sign in", "description": "Sign in to see your records.", "submit": "Continue to sign in" },
   "dashboard": { "title": "Your records", "empty": "You have not added any records yet.", "upload": "Add a record" },
   "upload": {
     "title": "Add a medical record",
-    "hint": "Take or choose your record (JPG, PNG, HEIC, PDF, up to 20 MB, 30 pages).",
+    "hint": "Take or choose your record (JPG, PNG, HEIC, PDF, DOCX, FHIR JSON, up to 20 MB, 30 pages).",
     "takePhoto": "Take photo",
     "chooseFile": "Choose file",
     "dropHere": "or drop a file here",
@@ -18,7 +19,7 @@
     "submit": "Upload",
     "retry": "Connection lost. Press Retry to continue.",
     "retryButton": "Retry",
-    "badType": "{name}: this format isn't supported. Please use JPG, PNG, HEIC or PDF.",
+    "badType": "{name}: this format isn't supported. Please use JPG, PNG, HEIC, PDF, DOCX or FHIR JSON.",
     "tooLarge": "{name}: the file is too large (max 20 MB, 30 pages). Split it or retake.",
     "empty": "{name}: the file is empty. Please choose another one.",
     "tooManyPages": "A document can have up to 30 pages. Remove some pages or split it.",
@@ -166,7 +167,7 @@
     },
     "rejected": {
       "title": "We couldn't accept this file",
-      "why": "The file is not a supported type (JPG, PNG, HEIC or PDF), is larger than 20 MB, or was already uploaded.",
+      "why": "The file is not a supported type (JPG, PNG, HEIC, PDF, DOCX or FHIR JSON), is larger than 20 MB, or was already uploaded.",
       "action": "Upload again"
     },
     "failed": {
@@ -199,6 +200,52 @@
       "L": "lingual"
     }
   },
+  "viewerSpecial": {
+    "title": "Special anatomy (per your record)",
+    "template": {
+      "note": "Illustration for group: {group}",
+      "fallback": "No profile details yet, using a general model",
+      "scaled": "The model is scaled from a template, so it is not your exact body. Organ sizes are illustrative.",
+      "group": {
+        "male": "adult male",
+        "female": "adult female",
+        "child": "child",
+        "default": "general"
+      }
+    },
+    "status": {
+      "resected": "{region}: removed (per your record{year, select, none {} other {, {year}}})",
+      "absent_congenital": "{region}: absent from birth (per your record{year, select, none {} other {, {year}}})",
+      "transplanted": "{region}: transplanted (per your record{year, select, none {} other {, {year}}})",
+      "partial": "{region}: partly removed (per your record{year, select, none {} other {, {year}}})"
+    },
+    "device": {
+      "pacemaker_icd": "pacemaker / ICD (per your record)",
+      "stent": "stent (per your record)",
+      "joint_replacement": "joint replacement (per your record)",
+      "dental_implant": "dental implant (per your record)",
+      "plate_screw": "plate and screws (per your record)",
+      "other_implant": "implanted device (per your record)"
+    },
+    "deviceItem": "{region}: {device}",
+    "deviceListOnly": "{region}: {device}, site not placed on the body",
+    "approximateTag": "approximate location",
+    "legend": {
+      "title": "Special anatomy key",
+      "ghost": "Dotted outline: not present (per record)",
+      "transplanted": "Transplanted organ",
+      "partial": "Partly removed (long-dash outline)",
+      "approximate": "Approximate location: shown at the nearest organ"
+    },
+    "variant": {
+      "banner": "Your anatomy differs from the model. The illustration may not match; see the 2D diagram and the list.",
+      "situs_inversus": "mirrored organ layout (per your record)",
+      "dextrocardia": "heart on the right side (per your record)",
+      "single_kidney": "one kidney (per your record)",
+      "horseshoe_kidney": "horseshoe-shaped kidney (per your record)",
+      "other": "other anatomical variant (per your record)"
+    }
+  },
   "viewer3d": {
     "title": "3D body viewer",
     "canvas": {
@@ -214,6 +261,7 @@
     "loading": "Loading 3D viewer...",
     "note": "Colours show what was noted in your record. They are an illustration to help you understand, not medical advice.",
     "reason": {
+      "variant": "Opening the 2D diagram first because your record notes a different organ layout.",
       "noWebgl": "Showing the 2D map because 3D is not available on this device.",
       "saveData": "Showing the 2D map because data saving is on.",
       "lowCores": "Showing the 2D map because this device may be too slow for 3D.",
@@ -229,6 +277,7 @@
   "timeline": {
     "title": "Compare two visits",
     "bodyTitle": "Body view",
+    "unitSelector": "Choose a view",
     "loading": "Loading your records...",
     "loadError": "We could not load your records. Please try again.",
     "empty": "No confirmed findings yet. Upload and confirm a record to see it here.",
@@ -258,6 +307,32 @@
     "unmapped": "Not placed on the body",
     "unmappedHint": "These notes could not be matched to a place on the body map.",
     "statedInRecord": "stated in your record"
+  },
+  "unitViewer": {
+    "detailTitle": "What your record notes, by place",
+    "detailEmpty": "Nothing noted for this area in your record.",
+    "respiratory": {
+      "title": "Lungs",
+      "intro": "The map shows each whole lung. Lobes noted in your record are listed below it."
+    },
+    "kidney_urology": {
+      "title": "Kidneys and urinary tract",
+      "intro": "The map shows the kidneys (back view) and bladder (front view). Ureters have no place on the map, so they are listed below it."
+    },
+    "regions": {
+      "lung_r": "Right lung",
+      "lung_l": "Left lung",
+      "lung_r_upper": "Right lung, upper lobe",
+      "lung_r_middle": "Right lung, middle lobe",
+      "lung_r_lower": "Right lung, lower lobe",
+      "lung_l_upper": "Left lung, upper lobe",
+      "lung_l_lower": "Left lung, lower lobe",
+      "kidney_r": "Right kidney",
+      "kidney_l": "Left kidney",
+      "ureter_r": "Right ureter",
+      "ureter_l": "Left ureter",
+      "bladder": "Urinary bladder"
+    }
   },
   "oncology": {
     "title": "Oncology summary",
@@ -387,7 +462,44 @@
       "deleteWarning": "This cannot be undone. Your account and the data linked to it will be deleted now.",
       "deleteLabel": "Type {phrase} to confirm",
       "deleteButton": "Delete my account",
-      "deleting": "Deleting..."
+      "deleting": "Deleting...",
+      "signOutAllTitle": "Sign out of all devices",
+      "signOutAllText": "Ends every session of your account on all browsers and phones, including this one. You will need to sign in again.",
+      "signOutAllButton": "Sign out of all devices",
+      "signingOut": "Signing out..."
     }
+  },
+  "ctViewer": {
+    "title": "CT slices (illustration)",
+    "disclaimer": "Illustration only — not a medical image reading.",
+    "ct_illustration_not_radiology_read": "Illustration only — not a medical image reading.",
+    "loading": "Loading slices...",
+    "error": "The slices could not be loaded.",
+    "empty": "There are no slices to show.",
+    "slider": "Slice",
+    "sliceOf": "Slice {n} of {total}",
+    "canvasLabel": "Illustration, slice {n} of {total}. Use the up and down arrow keys to change slice."
+  },
+  "ctMesh": {
+    "title": "3D model built from your CT scan",
+    "disclaimer": "Illustration built from your scan — not a diagnosis",
+    "study": "Study {id}, {date}",
+    "noDate": "date not recorded",
+    "stub": "This 3D model is not available yet, so nothing is shown.",
+    "canvas": "3D illustration built from your CT scan. Drag to rotate.",
+    "unknown": "{n, plural, one {# part} other {# parts}} of the model could not be matched to a body region and {n, plural, one {is} other {are}} hidden."
+  },
+  "ctCompare": {
+    "title": "Compare: template and your CT-based model",
+    "mode": "View",
+    "template": "Template",
+    "personal": "Your scan",
+    "sideBySide": "Side by side",
+    "templateLabel": "Template body (generic, not you)",
+    "personalLabel": "Your CT-based model",
+    "disclaimer": "Illustration, not a radiology read. It does not show sizes or changes.",
+    "approx": "Placement of your model on the template is approximate.",
+    "canvasTemplate": "3D template body, generic illustration.",
+    "canvasPersonal": "3D illustration built from your CT scan."
   }
 }

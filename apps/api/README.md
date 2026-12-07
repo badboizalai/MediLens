@@ -52,6 +52,17 @@ It also ingests `extraction.completed` (S6-T53d2): env `RESULTS_BUCKET` names th
 - Otherwise `201 {emergency: false, label_key: "you_described", condition_id, region_code?, laterality?}`. A dictionary NER (`infra/location_ner.py`, reads `data/terminology/location-synonyms.v1.yaml`, dir via `MEDILENS_TERMINOLOGY_DIR`) maps the text to a `region_code`; side words trai/phai/left/right; several regions, group nodes or an unknown side on a paired organ -> unmapped (condition kept, no body finding, never guessed).
 - Stored as `clinical.conditions.source = 'patient_reported'` (migration 0007), `icd10_code` and `severity` NULL. `GET .../findings` returns `source` (`record` | `patient_reported`) so the web labels "you described". Text is never logged.
 
+## FHIR R4 export (S25-T241)
+- `GET /v1/profiles/{profile_id}/export/fhir` -> `200 application/fhir+json`, a Bundle of type `collection`; owner-only (401/404), audited as `clinical.fhir_export` (ids only). Grantees use `/v1/shared/...`, not this route.
+- Only confirmed data (rows in `clinical.*` exist only after a review is confirmed or the user reports a finding). Patient = `gender` + `birthDate` (year) only. Internal ids are mapped to UUIDs salted per export (exports are not linkable). Each Condition/Observation has `meta.tag` `https://medilens.app/fhir/CodeSystem/data-source` = `record` | `image_derived` | `patient_reported`. No ICD-10 (LIC-002), no SNOMED CT (not licensed): `bodySite` uses `https://medilens.app/fhir/CodeSystem/region-code`; a suspected finding is `verificationStatus = provisional`.
+- Structural schema subset: `docs/architecture/contracts/fhir-r4-export-bundle.schema.json` (golden example checked by `tools/check_contracts.py`; `tests/clinical/test_fhir_bundle.py` pins the builder to it). Not checked with the HL7 FHIR validator.
+
+## CT report findings on the personal mesh (S23-T224, BR-042/044)
+- `GET /v1/profiles/{profile_id}/ct-findings?report_id=&series_id=`, owner-only (401/404), **404 while `ct_enabled` is off**.
+- Reads confirmed CT report runs (`ct_report.v1`, `provenance: "report"`); user edits win. Returns `{disclaimer_key: "ct_illustration_not_radiology_read", findings: [{region_code, laterality, label, document_id, source: "image_derived", mesh_ref}], resected_regions}`.
+- Location comes only from the region_code the report names, never from voxels. `absent` is not returned; `resected` goes to `resected_regions` (hide the organ even if the mesh has it).
+- `mesh_ref = region_code` only when that region is in the confirmed mesh of `series_id` (pass the series of the same study as `report_id`, CS-066); otherwise `null` = template region. Mesh manifest: confirmed run on the series document with `raw_output = {mesh_regions: [...], provenance: "segmentation"}`; stub/template meshes never count (HZ-036).
+
 ## Upload rate limit and SSE cap (S6-F7, SEC-AP-08)
 
 Per authenticated subject: `UPLOAD_REQUESTS_PER_MINUTE` (10) and `UPLOAD_DAILY_QUOTA` (50) on `POST .../uploads`; `SSE_MAX_STREAMS_PER_USER` (3) concurrent `GET /v1/documents/{id}/events`. Over a limit: `429` problem+json with `Retry-After`; the SSE slot is freed when the stream ends or the client disconnects. State is in-process (`document/application/rate_limit.py`); behind N tasks the effective limit is N x, so move to Redis INCR+EXPIRE when scaled out.
@@ -61,3 +72,6 @@ Per authenticated subject: `UPLOAD_REQUESTS_PER_MINUTE` (10) and `UPLOAD_DAILY_Q
 - `POST /v1/me/consents/{type}/withdraw`: sets `consents.withdrawn_at`. Processing stops because every consent check only counts rows with `withdrawn_at IS NULL`; already-stored data stays until `DELETE /v1/me`.
 - `DELETE /v1/me` `{"confirmation": "DELETE MY ACCOUNT"}`: hard-deletes clinical rows per profile, S3 objects (quarantine/raw/pre/ocr/extractions prefixes), knowledge chunks, shares and identity rows in ONE transaction; audit actor ids are pseudonymised (legal retention). `verify_erased` runs before commit; leftovers roll everything back. Idempotent: a repeat returns the original receipt id. Wrong phrase: 400.
 - Owner-only (caller's own account): 401 unauthenticated, 404 unknown account. Modules plug in through `ProfileStore` adapters wired in `main.py:dsr_stores`. Inventory: `docs/data/dsr-store-inventory.md`.
+
+## Rate limiter backend (R10-07)
+- Set `RATE_LIMIT_BACKEND=redis` (plus `REDIS_URL`) when running more than one API instance so upload/SSE limits are shared; the default `memory` is per-process.

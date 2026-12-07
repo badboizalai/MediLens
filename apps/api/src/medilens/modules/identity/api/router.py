@@ -1,22 +1,26 @@
-from collections.abc import Iterator, Sequence
+import re
+from collections.abc import Callable, Iterator, Sequence
 from datetime import datetime
 from functools import lru_cache
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Path
-from pydantic import BaseModel, Field, field_validator
+from fastapi import APIRouter, Depends, Path, Response
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session, sessionmaker
 
 from medilens.core.config import get_settings
 from medilens.core.db import make_engine, make_session_factory
+from medilens.modules.identity.api.dependencies import get_revocation_store
 from medilens.modules.identity.application.consent_service import ConsentService
 from medilens.modules.identity.application.dsr_service import DsrService
+from medilens.modules.identity.application.session_service import RevocationStore, SessionService
 from medilens.modules.identity.domain.consent import ConsentType
 from medilens.modules.identity.domain.dsr import CONFIRM_PHRASE, PhiKeyShredder, ProfileStore
+from medilens.modules.identity.infra.cognito_revoker import CognitoRevoker
 from medilens.modules.identity.infra.dsr_repository import SqlDsrRepository
 from medilens.modules.identity.infra.phi_key_shredder import make_phi_key_shredder
-from medilens.modules.identity.infra.settings import PhiServiceSettings
+from medilens.modules.identity.infra.settings import PhiServiceSettings, get_identity_settings
 from medilens.shared.auth import Principal, get_current_user
 
 router = APIRouter(tags=["identity"])
@@ -55,6 +59,11 @@ def get_dsr_stores() -> Sequence[ProfileStore]:
     raise RuntimeError("DSR stores are not wired")
 
 
+def get_subject_erasers() -> Sequence[Callable[[str], None]]:
+    """Wired in main.py: stores keyed by the IdP subject, not by profile."""
+    return ()
+
+
 @lru_cache  # a RuntimeError (missing config outside local) is not cached: every erase fails
 def get_phi_key_shredder() -> PhiKeyShredder:
     s = PhiServiceSettings()
@@ -65,12 +74,22 @@ def get_dsr_service(
     session: Annotated[Session, Depends(get_session)],
     stores: Annotated[Sequence[ProfileStore], Depends(get_dsr_stores)],
     shredder: Annotated[PhiKeyShredder, Depends(get_phi_key_shredder)],
+    subject_erasers: Annotated[Sequence[Callable[[str], None]], Depends(get_subject_erasers)],
 ) -> DsrService:
-    return DsrService(SqlDsrRepository(session), stores, shredder)
+    return DsrService(SqlDsrRepository(session), stores, shredder, subject_erasers)
 
 
 def get_consent_service(session: Annotated[Session, Depends(get_session)]) -> ConsentService:
     return ConsentService(SqlDsrRepository(session))
+
+
+def get_session_service(
+    session: Annotated[Session, Depends(get_session)],
+    store: Annotated[RevocationStore, Depends(get_revocation_store)],
+) -> SessionService:
+    return SessionService(
+        SqlDsrRepository(session), CognitoRevoker(get_identity_settings().user_pool_id), store
+    )
 
 
 Service = Annotated[DsrService, Depends(get_dsr_service)]
@@ -84,6 +103,7 @@ class WithdrawOut(BaseModel):
 
 
 class GrantIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     terms_version: str = Field(min_length=1, max_length=64, examples=["consent-v0.1-draft"])
 
 
@@ -95,7 +115,8 @@ class ConsentOut(BaseModel):
 
 
 class EraseIn(BaseModel):
-    confirmation: str
+    model_config = ConfigDict(extra="forbid")
+    confirmation: Annotated[str, Field(pattern=f"^{re.escape(CONFIRM_PHRASE)}$")]
 
     @field_validator("confirmation")
     @classmethod
@@ -144,3 +165,13 @@ def withdraw_consent(
 def erase_me(body: EraseIn, user: User, service: Service) -> ReceiptOut:
     """Irreversible. Idempotent: repeating returns the original receipt."""
     return ReceiptOut(receipt_id=service.erase(user.sub))
+
+
+@router.post("/me/sessions/revoke", status_code=204, responses=_PROBLEMS)
+def sign_out_all_devices(
+    user: User, service: Annotated[SessionService, Depends(get_session_service)]
+) -> Response:
+    """SEC-ID-07: revoke every session of the caller (refresh tokens at the IdP; access tokens
+    issued so far are rejected by this API). No parameters: only the caller's own sessions."""
+    service.sign_out_all(user.sub)
+    return Response(status_code=204)

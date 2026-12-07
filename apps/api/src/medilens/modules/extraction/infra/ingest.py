@@ -6,7 +6,7 @@ clinical.ingest_extraction, which derives profile_id from the document row.
 
 import json
 from typing import Any, Protocol
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -57,8 +57,10 @@ def flatten(result: Any) -> list[dict[str, Any]]:
     return rows
 
 
-def ingest(session: Session, doc: dict[str, Any]) -> str:
-    """doc: a validated extraction-result object. Returns unknown | duplicate | ingested."""
+def ingest(
+    session: Session, doc: dict[str, Any], fields: list[dict[str, Any]] | None = None
+) -> str:
+    """doc: a validated extraction-result object; fields overrides flatten(). Returns unknown | duplicate | ingested."""
     return session.execute(
         text(
             "SELECT clinical.ingest_extraction(CAST(:doc AS uuid), CAST(:run AS uuid), :pv, :model, :prompt, "
@@ -74,6 +76,28 @@ def ingest(session: Session, doc: dict[str, Any]) -> str:
             "conf": doc["confidence"],
             "cost": doc["costUsd"],
             "raw": json.dumps(doc["result"]),
-            "fields": json.dumps(flatten(doc["result"])),
+            "fields": json.dumps(flatten(doc["result"]) if fields is None else fields),
         },
     ).scalar_one()
+
+
+def ct_manifest_key(document_id: UUID) -> str:
+    return f"ct/{document_id}/manifest.json"
+
+
+def ingest_ct_manifest(session: Session, document_id: UUID, manifest: dict[str, Any]) -> str:
+    """One 'completed' (never confirmed) run per document: the id is derived, so redelivery is a no-op."""
+    return ingest(
+        session,
+        {
+            "documentId": str(document_id),
+            "runId": str(uuid5(document_id, "ct.mesh_ready")),
+            "pipelineVersion": None,
+            "model": manifest.get("model"),
+            "promptVersion": manifest.get("version"),
+            "confidence": None,
+            "costUsd": None,
+            "result": manifest,
+        },
+        fields=[],  # the manifest is not extracted data: no reviewable field rows
+    )

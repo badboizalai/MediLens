@@ -17,7 +17,7 @@ from medilens_worker.anatomy.mapper import map_region
 from medilens_worker.classify.page_types import PageType
 from medilens_worker.classify.rules import LLM_FALLBACK_THRESHOLD, classify_text
 
-from .prompts import PROMPT_VERSION, UNITS, classify_prompt, extract_prompt, load_schemas
+from .prompts import PROMPT_VERSION, classify_prompt, extract_prompt, load_schemas, load_units
 from .service_token import mint
 
 GATEWAY_AUDIENCE = "ai-gateway"  # apps/ai-gateway main.py AUDIENCE
@@ -210,7 +210,7 @@ def _locations(result: dict, unit: str):
     if unit == "dental":
         for i, t in enumerate(result.get("teeth", [])):
             yield f"$.teeth[{i}]", t, t.get("fdi")
-    elif unit == "cardiology":
+    elif unit in ("cardiology", "respiratory", "kidney_urology"):
         for i, d in enumerate(result.get("diagnoses", [])):
             yield f"$.diagnoses[{i}]", d, d.get("site")
     elif unit == "oncology":
@@ -255,7 +255,7 @@ def _mean_conf(node) -> float:
 def classify_unit(pages: list[str], client: GatewayClient) -> tuple[str, float]:
     c = client.complete(classify_prompt(pages), max_output_tokens=100)
     d, errs = _parse(c.text)
-    if errs or d.get("unit") not in UNITS:
+    if errs or d.get("unit") not in load_units():
         raise ExtractionError("unit classification failed")
     return d["unit"], c.cost_usd
 
@@ -285,7 +285,7 @@ def run_extraction(
         unit = unit_from_pages(pages)
     if unit is None:
         unit, cost = classify_unit(pages, client)
-    if unit not in UNITS:
+    if unit not in load_units():
         raise ExtractionError(f"unknown unit {unit!r}")
     schemas = load_schemas()
     registry = Registry().with_resources(

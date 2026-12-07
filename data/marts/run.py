@@ -1,6 +1,6 @@
 """Daily metrics-mart job: refresh analytics.* from OLTP, load eval scores, run DQ checks.
 
-    DATABASE_URL=... python -m marts.run [--eval-csv eval_scores.csv]   (cwd: data/)
+    DATABASE_URL=... MARTS_PSEUDO_SALT=... python -m marts.run [--eval-csv eval_scores.csv]   (cwd: data/)
 
 Needs a role that can read clinical.* across profiles (RLS) and write analytics.*; the job only
 ever writes aggregates. Exit code 1 when any DQ check fails.
@@ -35,7 +35,11 @@ def load_eval(conn: psycopg.Connection, csv_path: Path) -> int:
 
 
 def refresh(conn: psycopg.Connection) -> None:
-    for name in ("01_schema.sql", "02_refresh.sql", "03_product_dashboard.sql"):
+    # Salt for pseudo_id; keep it constant so ids stay stable. Missing => KeyError, no refresh.
+    salt = os.environ["MARTS_PSEUDO_SALT"]
+    conn.execute("SELECT set_config('medilens.pseudo_salt', %s, true)", (salt,))
+    names = ("01_schema.sql", "02_refresh.sql", "03_product_dashboard.sql", "04_product_events.sql")
+    for name in names:
         conn.execute((HERE / "sql" / name).read_text())
 
 

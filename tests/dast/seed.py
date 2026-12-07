@@ -29,6 +29,9 @@ for bucket in ("medilens-quarantine", "medilens-phi"):  # StorageSettings defaul
     s3.create_bucket(
         Bucket=bucket, CreateBucketConfiguration={"LocationConstraint": "ap-southeast-1"}
     )
+    s3.put_bucket_versioning(
+        Bucket=bucket, VersioningConfiguration={"Status": "Enabled"}
+    )  # SEC-AP-07a VersionId pin
 PDF = b"%PDF-1.4\n% synthetic DAST document\n%%EOF\n"
 ids: dict[str, dict[str, str]] = {}
 
@@ -89,9 +92,16 @@ with engine.begin() as c:
             ),
             {"p": p, "c": cond},
         )
+        up = one(  # open CT upload (ZIP, pending): target of /v1/ct-uploads/{upload_id}/*
+            c,
+            "INSERT INTO clinical.documents (profile_id, storage_key, sha256, mime, status) "
+            "VALUES (:p, :k, '', 'application/zip', 'uploaded-pending') RETURNING id",
+            p=p,
+            k=f"{p}/synthetic-ct.zip",
+        )
         s3.put_object(Bucket="medilens-quarantine", Key=f"{p}/synthetic.pdf", Body=PDF)
         s3.put_object(Bucket="medilens-phi", Key=f"pre/{d}/0001.png", Body=b"synthetic")
-        ids[a] = {"user_id": u, "profile_id": p, "document_id": d, "field_id": f}
+        ids[a] = {"user_id": u, "profile_id": p, "document_id": d, "field_id": f, "upload_id": up}
     ids["c"] = {"user_id": users["c"]}
 
 with httpx.Client(base_url=base, timeout=10) as api:

@@ -1,7 +1,8 @@
 """Per-user upload rate limit, daily quota and SSE stream cap (SEC-AP-08, AC-07).
 
-Keys are the authenticated subject, never an IP. shortcut: state is per process, so N API tasks
-allow N x the limit; use Redis INCR+EXPIRE (settings.redis_url) behind this port when scaled out.
+Keys are the authenticated subject, never an IP. InMemoryLimiter is per process (local/tests);
+with several API tasks use RedisLimiter (document/infra/redis_limiter.py), selected by
+settings.rate_limit_backend, so the limits hold across instances.
 """
 
 import math
@@ -36,6 +37,9 @@ class UsageLimiter(Protocol):
 
     def release(self, key: str) -> None: ...
 
+    def erase_subject(self, subject: str) -> None:
+        """DSR: forget every counter whose key ends with ':<subject>'."""
+
 
 class InMemoryLimiter:
     def __init__(self, now: Callable[[], float] = time.monotonic) -> None:
@@ -64,6 +68,12 @@ class InMemoryLimiter:
     def release(self, key: str) -> None:
         with self._lock:
             self._open[key] = max(0, self._open[key] - 1)
+
+    def erase_subject(self, subject: str) -> None:
+        with self._lock:
+            for d in (self._hits, self._open):
+                for k in [k for k in d if k.endswith(":" + subject)]:
+                    del d[k]
 
 
 def check_upload_allowed(

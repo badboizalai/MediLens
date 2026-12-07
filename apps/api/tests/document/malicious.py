@@ -24,3 +24,18 @@ JPEG_ZIP = (
 )
 
 PDF_HTML = b"%PDF-1.7\n<html><script>alert(document.cookie)</script></html>\n"
+
+
+def _zip(files: dict[str, bytes]) -> bytes:
+    import io
+    import zipfile
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        for name, data in files.items():
+            z.writestr(name, data)
+    return buf.getvalue()
+
+
+DOCX_MACRO = _zip({"word/document.xml": b"<w:document/>", "word/vbaProject.bin": b"\x00" * 64})
+FHIR_DEEP = b'{"a":' * 64 + b"1" + b"}" * 64

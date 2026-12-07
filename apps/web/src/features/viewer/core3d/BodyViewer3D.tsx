@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useMemo, useRef, useState } from 'react';
 import { dedupeRegions, keyAction, nextSelection, type CameraApi, type Region3D } from './logic';
+import type { VariantPlan } from '../variants';
 import Scene3D from './Scene3D';
 
 export type BodyViewer3DProps = {
@@ -10,9 +11,10 @@ export type BodyViewer3DProps = {
   model: 'body' | 'heart';
   onSelect?: (regionCode: string | null) => void;
   onLowFps?: () => void;
+  plan?: VariantPlan;
 };
 
-export function BodyViewer3D({ regions, model, onSelect, onLowFps }: BodyViewer3DProps) {
+export function BodyViewer3D({ regions, model, plan, onSelect, onLowFps }: BodyViewer3DProps) {
   const t = useTranslations('viewer3d');
   const ts = useTranslations('viewer.severity');
   const [selected, setSelected] = useState<string | null>(null);
@@ -64,7 +66,7 @@ export function BodyViewer3D({ regions, model, onSelect, onLowFps }: BodyViewer3
         aria-label={t(`canvas.${model}`)}
         className="h-96 w-full rounded-lg bg-[var(--ml-color-brand-surface)] ring-1 ring-[var(--ml-color-brand-border)]"
       >
-        <Scene3D model={model} regions={list} selected={selected} onPick={select} onLowFps={onLowFps} cameraRef={cameraRef} />
+        <Scene3D model={model} plan={plan} regions={list} selected={selected} onPick={select} onLowFps={onLowFps} cameraRef={cameraRef} />
       </div>
       <div role="group" aria-label={tu('label')} className="mt-2 flex flex-wrap gap-2">
         {buttons.map(([key, glyph, a]) => (
@@ -88,7 +90,11 @@ export function BodyViewer3D({ regions, model, onSelect, onLowFps }: BodyViewer3
           <>
             <h3 className="text-base font-semibold">{t('detail')}</h3>
             <p className="text-sm" data-testid="detail">{current.label}: {ts(current.severity)}</p>
-            <button type="button" className="mt-2 min-h-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)]" onClick={() => select(null)}>
+            <button type="button" className="mt-2 min-h-target rounded-md px-3 text-sm ring-1 ring-[var(--ml-color-brand-border)]" onClick={(e) => {
+                // WCAG 2.4.3: this button unmounts on clear; hand focus to the region's own button.
+                e.currentTarget.closest('section')?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
+                select(null);
+              }}>
               {t('clear')}
             </button>
           </>

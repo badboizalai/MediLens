@@ -28,6 +28,7 @@ class Metrics:
     blur: float  # variance of Laplacian at short side 1000 px
     brightness: float  # mean gray, 0..255
     ink_ratio: float  # fraction of dark text-like pixels
+    residual: float = 0.0  # std of gray - median3x3(gray) at short side 1000 px; unclip gate only
 
 
 @dataclass(frozen=True)

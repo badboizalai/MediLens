@@ -6,6 +6,8 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from tests.patient.conftest import Env
 
@@ -115,3 +117,34 @@ def test_migration_0014_down_and_up(env: Env, alembic_cfg: Config) -> None:
         assert c.execute(text("SELECT organ_status FROM identity.patient_profiles")).first() == (
             [],
         )
+
+
+def test_viewer_open_recorded_once_per_day(env: Env) -> None:
+    env.client.get(url(env.alice_profile))
+    env.client.get(url(env.alice_profile))
+    assert env.query("SELECT profile_id FROM identity.viewer_opens") == [(env.alice_profile,)]
+
+
+def test_viewer_open_not_recorded_for_foreign_or_anonymous(env: Env) -> None:
+    assert env.client.get(url(env.bob_profile)).status_code == 404
+    assert env.anon.get(url(env.alice_profile)).status_code == 401
+    assert env.query("SELECT 1 FROM identity.viewer_opens") == []
+
+
+def test_viewer_open_failure_does_not_break_the_read(env: Env) -> None:
+    with env.engine.begin() as c:  # an invalid insert: the table is gone
+        c.execute(text("ALTER TABLE identity.viewer_opens RENAME TO viewer_opens_x"))
+    try:
+        assert env.client.get(url(env.alice_profile)).status_code == 200
+    finally:
+        with env.engine.begin() as c:
+            c.execute(text("ALTER TABLE identity.viewer_opens_x RENAME TO viewer_opens"))
+
+
+def test_viewer_open_commit_failure_is_swallowed(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    def boom(self: Session) -> None:
+        raise SQLAlchemyError("synthetic commit failure")
+
+    monkeypatch.setattr(Session, "commit", boom)
+    r = env.client.get(url(env.alice_profile))
+    assert r.status_code == 200 and r.json() == EMPTY

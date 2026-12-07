@@ -20,6 +20,8 @@ resource "aws_db_parameter_group" "this" {
 }
 
 resource "aws_db_instance" "this" {
+  #checkov:skip=CKV_AWS_118:Accepted: Performance Insights is on; Enhanced Monitoring needs an IAM role, tracked as follow-up.
+  #checkov:skip=CKV_AWS_157:Accepted: staging runs single-AZ for cost (rds_multi_az=false); prod default is true.
   identifier     = var.name
   engine         = "postgres"
   engine_version = "16"

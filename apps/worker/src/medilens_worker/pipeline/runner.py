@@ -63,6 +63,17 @@ def _chain(queue: Queue, registry: dict[str, JobSpec], doc_id: str, dst: DocStat
         queue.send(json.dumps({"type": nxt, "documentId": doc_id, "attempt": 1}))
 
 
+def _drop_if_erased(
+    queue: Queue, msg: Message, store: IdempotencyStore, doc_id: str, step: str
+) -> bool:
+    """Erased account: ack the job and write no state, event or document_id log."""
+    if not store.seen(tombstone_key(doc_id)):
+        return False
+    queue.ack(msg)
+    _event("erased", step=step)
+    return True
+
+
 def handle(
     queue: Queue,
     msg: Message,
@@ -82,16 +93,14 @@ def handle(
 
     events = events or InMemoryEventSink()
     step, doc_id, attempt = d["type"], d["documentId"], d.get("attempt", 1)
+    if _drop_if_erased(queue, msg, store, doc_id, step):  # before any DLQ path
+        return "erased"
     spec = registry.get(step)
     if spec is None:
         queue.send_dlq(msg, "unknown_job_type")
         _event("dlq", reason="unknown_job_type", step=step, document_id=doc_id)
         return "dlq"
 
-    if store.seen(tombstone_key(doc_id)):  # erased account: drop the job, no state, no events
-        queue.ack(msg)
-        _event("erased", step=step)
-        return "erased"
     key = dedup_key(doc_id, step, attempt)
     reached = statuses.get(doc_id) in (spec.dst, *spec.skips)
     if store.seen(key) or reached:
@@ -130,10 +139,8 @@ def _run(queue, msg, d, spec, statuses, store, policy, registry, events, key) ->
         dst = spec.handler(
             JobContext(doc_id, attempt, lambda s: queue.extend_visibility(msg, s), d)
         )
-        if store.seen(tombstone_key(doc_id)):  # erased while the step ran: write nothing
+        if _drop_if_erased(queue, msg, store, doc_id, step):  # erased while the step ran
             store.release(key)
-            queue.ack(msg)
-            _event("erased", step=step)
             return "erased"
         dst = dst if dst in spec.skips else spec.dst
         statuses.set(doc_id, dst)
@@ -141,6 +148,9 @@ def _run(queue, msg, d, spec, statuses, store, policy, registry, events, key) ->
         if spec.chain:
             _chain(queue, registry, doc_id, dst)
     except NonRetryable as out:
+        if _drop_if_erased(queue, msg, store, doc_id, step):
+            store.release(key)
+            return "erased"
         statuses.set(doc_id, out.status)
         statuses.reasons[doc_id] = out.reason
         _emit(events, doc_id, out.status, out.reason)
@@ -152,6 +162,8 @@ def _run(queue, msg, d, spec, statuses, store, policy, registry, events, key) ->
         return "terminal"
     except Exception as exc:  # noqa: BLE001 - boundary: any handler failure is retried
         store.release(key)
+        if _drop_if_erased(queue, msg, store, doc_id, step):  # no retry, no FAILED
+            return "erased"
         reason = type(exc).__name__
         max_attempts = exc.max_attempts if isinstance(exc, RetryLater) else policy.max_attempts
         if attempt < max_attempts:

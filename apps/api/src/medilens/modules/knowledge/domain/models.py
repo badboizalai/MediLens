@@ -100,7 +100,11 @@ def _front_matter(raw: str) -> tuple[dict[str, Any], str]:
 
 def is_approved(meta: dict[str, Any]) -> bool:
     """BR-024/BR-051 + SEC-AZ-06: dated review by a named reviewer who is not the named author."""
-    who = [str(meta.get(k) or "").strip().casefold() for k in ("author", "reviewer")]
+    # Only plain strings count: a YAML list/number must not make "[alice]" differ from "alice".
+    who = [
+        v.strip().casefold() if isinstance(v := meta.get(k), str) else ""
+        for k in ("author", "reviewer")
+    ]
     return bool(meta.get("cso_review_date")) and all(who) and who[0] != who[1]
 
 

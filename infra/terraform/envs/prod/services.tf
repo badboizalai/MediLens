@@ -327,9 +327,17 @@ module "api" {
     MEDILENS_OIDC_CLIENT_IDS  = jsonencode([module.identity.client_id])
     MEDILENS_OIDC_JWKS_URL    = "${module.identity.issuer_url}/.well-known/jwks.json"
     PHI_SERVICE_URL           = var.phi_service_url
+    # R17-19: shared state; per-process memory would miss a revoke or a rate hit on another task.
+    MEDILENS_OIDC_REVOCATION_BACKEND = "redis"
+    RATE_LIMIT_BACKEND               = "redis"
   }
-  secrets = { PHI_SERVICE_SECRET = var.phi_service_secret_arn }
-  tags    = local.tags
+  # The code has no RDS IAM-auth token flow (core/db.py reads DATABASE_URL), so the login URL comes from Secrets Manager.
+  secrets = {
+    PHI_SERVICE_SECRET = var.phi_service_secret_arn
+    DATABASE_URL       = var.api_database_url_secret_arn
+    REDIS_URL          = var.redis_url_secret_arn
+  }
+  tags = local.tags
 }
 
 module "worker" {
@@ -357,6 +365,19 @@ module "worker" {
     AI_GATEWAY_URL              = var.ai_gateway_url
     WORKER_TENANT_ID            = "medilens-prod"
   }
-  secrets = { AI_GATEWAY_SERVICE_SECRET = var.ai_gateway_secret_arn }
-  tags    = local.tags
+  # The worker reads WORKER_DATABASE_URL (apps/worker storage), not DB_HOST.
+  secrets = {
+    AI_GATEWAY_SERVICE_SECRET = var.ai_gateway_secret_arn
+    WORKER_DATABASE_URL       = var.worker_database_url_secret_arn
+  }
+  tags = local.tags
+}
+
+variable "api_database_url_secret_arn" {
+  type        = string
+  description = "Secret holding DATABASE_URL (SQLAlchemy URL, medilens_app login) for the api."
+}
+variable "worker_database_url_secret_arn" {
+  type        = string
+  description = "Secret holding WORKER_DATABASE_URL (medilens_worker login) for the worker."
 }

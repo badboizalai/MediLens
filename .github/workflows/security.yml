@@ -18,8 +18,8 @@ jobs:
     name: Semgrep SAST
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - run: pip install semgrep
       - name: Semgrep scan
@@ -41,8 +41,8 @@ jobs:
       matrix:
         app: [api, worker, phi-service, ai-gateway]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.10" }
       - run: pip install pip-audit
       - name: Audit
@@ -60,9 +60,9 @@ jobs:
     # Non-blocking at first to baseline existing findings. Follow-up: make blocking once clean.
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc, cache: pnpm }
       - name: Audit
         run: |
@@ -81,7 +81,7 @@ jobs:
       matrix:
         app: [api]   # add worker/phi-service/ai-gateway once they have a Dockerfile
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build image
         run: docker build -f apps/${{ matrix.app }}/Dockerfile -t medilens-${{ matrix.app }}:ci .
       - name: Trivy scan (HIGH/CRITICAL, fixable)

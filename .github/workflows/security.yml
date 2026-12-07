@@ -81,7 +81,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build image
-        run: docker build -t medilens-${{ matrix.app }}:ci apps/${{ matrix.app }}
+        run: docker build -f apps/${{ matrix.app }}/Dockerfile -t medilens-${{ matrix.app }}:ci .
       - name: Trivy scan (HIGH/CRITICAL, fixable)
         uses: aquasecurity/trivy-action@v0.33.1
         with:

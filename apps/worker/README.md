@@ -6,6 +6,9 @@ Pulls jobs from Redis, reads from object storage, writes to PostgreSQL. Never se
 - `pipeline/state.py`: allowed-transition table + `guard_transition`. `pipeline/runner.py`: dedup (`document_id:step:attempt`), exponential backoff retries, DLQ on max attempts / unknown type / poison message. Logs carry IDs only, never PHI.
 - `jobs/registry.py`: one stub handler per step. TODO: OCR/preprocess S5-T43, LLM extraction S5-T45.
 
+## Importer sandbox (R17-21, ADR-0015)
+Digital importers (`importers/sandbox.py`) parse in an rlimited child fed only the scanned bytes (Linux only); caps/timeouts end as `import_limit_exceeded`.
+
 ## Persistent stores (BUG-04)
 Local default is in-memory. Set `WORKER_DATABASE_URL` for Postgres status/idempotency (schema `worker`, api migration `0003`; `PgIdempotencyStore.claim` is an atomic `INSERT ... ON CONFLICT DO NOTHING`). Set `WORKER_PAGES_BUCKET` (processed bucket; optional `WORKER_RAW_BUCKET`) for the S3 page store. Keys carry opaque ids only. Page and result writes use SSE-KMS (`aws:kms`, never AES256) with the PHI CMK from `PHI_KMS_KEY_ID`; unset falls back to the bucket default key.
 Idempotency is a lease (`claim`/`mark`/`release`, `LEASE_SECONDS`): a done key is never re-claimed; an unfinished one is re-claimable after the lease. `document.validate` (BUG-05b) reads the upload at the `storageKey` in the job message (`quarantine/{profile_id}/{document_id}`, raw bucket), checks size/type/MIME/PDF pages and active content, and copies it to `raw/{document_id}/0000` in the pages bucket, which `S3PageStore.raw_pages` reads. Reasons: `raw_key_missing`, `file_too_large`, `unsupported_type`, `mime_mismatch`, `pdf_active_content`, `too_many_pages`, `image_too_large`, `malware_detected`. With `WORKER_REQUIRE_MALWARE_SCAN=true` the GuardDuty tag `GuardDutyMalwareScanStatus` must be `NO_THREATS_FOUND`; a missing tag retries (scan pending). The PDF page count is a byte-level `/Type /Page` count (shortcut).

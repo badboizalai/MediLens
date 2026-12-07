@@ -71,6 +71,17 @@ def test_load_configures_cpu_without_pretrained_or_beam(monkeypatch):
     assert e._rec is made["p"]
 
 
+def test_load_uses_baked_config_file_when_env_set(monkeypatch):
+    made = _fake_modules(monkeypatch)
+    cfg = made.setdefault("cfg", {"predictor": {}, "cnn": {}})
+    sys.modules["vietocr.tool.config"].Cfg.load_config_from_file = lambda f: (
+        made.setdefault("file", f) and cfg
+    )
+    monkeypatch.setenv("VIETOCR_CONFIG", "/opt/models/x.yml")
+    PaddleVietOcrEngine().load()
+    assert made["file"] == "/opt/models/x.yml" and made["cfg"]["device"] == "cpu"
+
+
 def test_load_failure_is_engine_unavailable_with_type_only(monkeypatch):
     _fake_modules(monkeypatch, boom=True)
     with pytest.raises(EngineUnavailable, match="^OSError$"):

@@ -31,6 +31,7 @@ INVENTORY = {
     "GET /v1/me/consents",
     "POST /v1/me/consents/{consent_type}",
     "POST /v1/me/consents/{consent_type}/withdraw",
+    "POST /v1/me/sessions/revoke",
     "GET /v1/me/export",
     "GET /v1/profiles/{profile_id}/anatomy",
     "PUT /v1/profiles/{profile_id}/anatomy",

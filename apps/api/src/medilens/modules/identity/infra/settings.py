@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -18,6 +19,10 @@ class IdentitySettings(BaseSettings):
     roles_claims: tuple[str, ...] = ("realm_access.roles", "cognito:groups", "roles")
     jwks_ttl_seconds: int = 3600
     jwks_min_refresh_seconds: int = 30
+    user_pool_id: str = (
+        ""  # Cognito pool for AdminUserGlobalSignOut; empty = local Keycloak (no-op)
+    )
+    revocation_backend: Literal["memory", "redis"] = "memory"  # "redis" once >1 API task
 
 
 class PhiServiceSettings(BaseSettings):

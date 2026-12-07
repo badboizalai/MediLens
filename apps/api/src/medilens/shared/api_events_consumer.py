@@ -201,8 +201,8 @@ def consume_once(
         except InvalidEvent as e:
             log.error("api-events: invalid message id=%s reason=%s", m["MessageId"], e.reason)
             continue  # left for the DLQ
-        except Exception:
-            log.exception("api-events: apply failed id=%s", m["MessageId"])
+        except Exception as e:  # class name only: exception text can quote row values (PHI)
+            log.error("api-events: apply failed id=%s error=%s", m["MessageId"], type(e).__name__)
             continue  # transaction rolled back; SQS redelivers
         client.delete_message(QueueUrl=queue_url, ReceiptHandle=m["ReceiptHandle"])
         deleted += 1

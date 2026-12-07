@@ -115,7 +115,14 @@ with sa.create_engine(url).begin() as c:
                 c=cond,
                 r=REGIONS[n % len(REGIONS)],
             )
-        claims = {"sub": sub, "iss": ISS, "aud": AUD, "exp": int(time.time()) + 6 * 3600}
+        now = int(time.time())
+        claims = {
+            "sub": sub,
+            "iss": ISS,
+            "aud": AUD,
+            "iat": now,
+            "exp": now + 900,
+        }  # API caps at 15 min
         tok = jwt.encode({**claims, "roles": ["patient"]}, key, "RS256", {"kid": "k6"})
         users.append({"token": tok, "profile_id": str(pid), "doc_ids": docs})
 (out / "seed.json").write_text(json.dumps(users))

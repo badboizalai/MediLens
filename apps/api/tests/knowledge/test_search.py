@@ -50,7 +50,8 @@ def test_drafts_excluded_unless_allowed(env: Env) -> None:
     env.ingest(ka("001"))
     env.drafts["allow"] = False
     assert env.search(env.alice, "FDI tooth") == []
-    env.ingest(ka("001").replace("cso_review_date: null", "cso_review_date: 2026-11-01"))
+    approved = ka("001").replace("cso_review_date: null", "cso_review_date: 2026-11-01")
+    env.ingest(approved.replace("reviewer: null", "author: a\nreviewer: b"))
     assert env.search(env.alice, "FDI tooth")[0]["article_id"] == "KA-001"
 
 

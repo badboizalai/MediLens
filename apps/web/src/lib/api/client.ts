@@ -51,7 +51,7 @@ export async function call(path: string, init: RequestInit): Promise<unknown> {
     const problem = (await res.json().catch(() => ({}))) as { title?: string; type?: string };
     throw new ApiError(res.status, problem.title, problem.type);
   }
-  return res.json();
+  return res.status === 204 ? undefined : res.json();
 }
 
 /** One document per file (one page = one document). */

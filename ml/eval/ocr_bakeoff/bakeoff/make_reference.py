@@ -18,7 +18,7 @@ FOOTER = "SYNTHETIC - TEST ONLY"  # drawn by synth_gen.render.render_clean on ev
 SYNTH_DIR = Path(__file__).resolve().parents[3] / "datasets" / "synth"
 
 
-def build(golden: Path, synth_dir: Path = SYNTH_DIR) -> list[dict]:
+def build(golden: Path, synth_dir: Path = SYNTH_DIR, profile: str = "v0") -> list[dict]:
     sys.path.insert(0, str(synth_dir))
     from synth_gen import generate  # noqa: PLC0415 - path injected above
 
@@ -31,8 +31,8 @@ def build(golden: Path, synth_dir: Path = SYNTH_DIR) -> list[dict]:
         if line.strip()
     ]
     out = []
-    for i, spec in enumerate(generate.plan(seed)):
-        rec, header, lines = generate.generate_record(i, spec, seed)
+    for i, spec in enumerate(generate.plan(seed, profile)):
+        rec, header, lines = generate.generate_record(i, spec, seed, profile)
         out.append({"doc_id": rec["doc_id"], "text": "\n".join([*header, *lines, FOOTER])})
     if [r["doc_id"] for r in out] != gold_ids:
         raise SystemExit("regenerated doc_ids differ from gold.jsonl: generator/seed drift")
@@ -42,9 +42,10 @@ def build(golden: Path, synth_dir: Path = SYNTH_DIR) -> list[dict]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--golden", type=Path, required=True)
+    ap.add_argument("--profile", default="v0", help="synth_gen profile of the golden set (v0|v1)")
     ap.add_argument("--out", type=Path, default=DEFAULT_REFERENCE)
     a = ap.parse_args()
-    rows = build(a.golden)
+    rows = build(a.golden, profile=a.profile)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(
         "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8"

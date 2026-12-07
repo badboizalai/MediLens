@@ -5,7 +5,7 @@ import logging
 from dataclasses import dataclass
 
 from medilens_worker.jobs.registry import REGISTRY, JobContext, JobSpec
-from medilens_worker.pipeline.idempotency import IdempotencyStore, dedup_key
+from medilens_worker.pipeline.idempotency import IdempotencyStore, dedup_key, tombstone_key
 from medilens_worker.pipeline.state import DocStatus, NonRetryable, RetryLater, StatusRepo
 from medilens_worker.queue.base import Message, Queue
 from medilens_worker.queue.events import EventSink, InMemoryEventSink
@@ -63,6 +63,17 @@ def _chain(queue: Queue, registry: dict[str, JobSpec], doc_id: str, dst: DocStat
         queue.send(json.dumps({"type": nxt, "documentId": doc_id, "attempt": 1}))
 
 
+def _drop_if_erased(
+    queue: Queue, msg: Message, store: IdempotencyStore, doc_id: str, step: str
+) -> bool:
+    """Erased account: ack the job and write no state, event or document_id log."""
+    if not store.seen(tombstone_key(doc_id)):
+        return False
+    queue.ack(msg)
+    _event("erased", step=step)
+    return True
+
+
 def handle(
     queue: Queue,
     msg: Message,
@@ -72,7 +83,7 @@ def handle(
     registry: dict[str, JobSpec] = REGISTRY,
     events: EventSink | None = None,
 ) -> str:
-    """Returns outcome: done | duplicate | in_progress | retry | dlq | terminal."""
+    """Returns outcome: done | erased | duplicate | in_progress | retry | dlq | terminal."""
     try:
         d = _parse(msg.body)
     except ValueError:  # includes JSONDecodeError
@@ -82,6 +93,8 @@ def handle(
 
     events = events or InMemoryEventSink()
     step, doc_id, attempt = d["type"], d["documentId"], d.get("attempt", 1)
+    if _drop_if_erased(queue, msg, store, doc_id, step):  # before any DLQ path
+        return "erased"
     spec = registry.get(step)
     if spec is None:
         queue.send_dlq(msg, "unknown_job_type")
@@ -126,12 +139,18 @@ def _run(queue, msg, d, spec, statuses, store, policy, registry, events, key) ->
         dst = spec.handler(
             JobContext(doc_id, attempt, lambda s: queue.extend_visibility(msg, s), d)
         )
+        if _drop_if_erased(queue, msg, store, doc_id, step):  # erased while the step ran
+            store.release(key)
+            return "erased"
         dst = dst if dst in spec.skips else spec.dst
         statuses.set(doc_id, dst)
         _emit(events, doc_id, dst)
         if spec.chain:
             _chain(queue, registry, doc_id, dst)
     except NonRetryable as out:
+        if _drop_if_erased(queue, msg, store, doc_id, step):
+            store.release(key)
+            return "erased"
         statuses.set(doc_id, out.status)
         statuses.reasons[doc_id] = out.reason
         _emit(events, doc_id, out.status, out.reason)
@@ -143,6 +162,8 @@ def _run(queue, msg, d, spec, statuses, store, policy, registry, events, key) ->
         return "terminal"
     except Exception as exc:  # noqa: BLE001 - boundary: any handler failure is retried
         store.release(key)
+        if _drop_if_erased(queue, msg, store, doc_id, step):  # no retry, no FAILED
+            return "erased"
         reason = type(exc).__name__
         max_attempts = exc.max_attempts if isinstance(exc, RetryLater) else policy.max_attempts
         if attempt < max_attempts:

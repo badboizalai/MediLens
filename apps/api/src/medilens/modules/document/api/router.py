@@ -67,6 +67,7 @@ _PROBLEMS = {
 
 
 class UploadRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     content_type: str = Field(examples=["application/pdf"])
     size_bytes: int = Field(gt=0)  # oversize is a 413 business rule, not a 400
 
@@ -269,11 +270,13 @@ def request_ct_upload(
 
 
 class CtRepresignPart(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     part_number: int = Field(ge=1, le=CT_MAX_PARTS)
     size_bytes: int = Field(ge=1, le=CT_PART_BYTES)  # must equal the size of the part to PUT
 
 
 class CtRepresignRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     parts: list[CtRepresignPart] = Field(min_length=1, max_length=CT_MAX_PARTS)
 
     @field_validator("parts")

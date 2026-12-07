@@ -181,3 +181,15 @@ def test_real_paddleocr_finds_burned_in_text():
     px = body(512)
     px[np.asarray(img) > 0] = 4095
     assert PixelBurnedInOcr().check(ct_slice(px, intercept=-1024)) == "text_found"
+
+
+@pytest.mark.parametrize("text_value", [1700, 2300])  # R50: text a modest step off a mid-grey field
+def test_real_paddleocr_finds_mid_grey_burned_in_text(text_value):
+    pytest.importorskip("paddleocr")
+    pytest.importorskip("vietocr")
+    img = Image.new("L", (512, 512))
+    ImageDraw.Draw(img).text((20, 20), FAKE_TEXT, fill=255, font=ImageFont.load_default(size=28))
+    px = np.full((512, 512), 2048)  # ~1024 HU field: mid-range, not air
+    px[np.asarray(img) > 0] = text_value
+    px[0, 0], px[500, 500] = 0, 4095  # outliers pin the full-range window (hardest case)
+    assert PixelBurnedInOcr().check(ct_slice(px, intercept=-1024)) == "text_found"

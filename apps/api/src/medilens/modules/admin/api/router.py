@@ -6,7 +6,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy.orm import Session, sessionmaker
 
 from medilens.core.db import make_engine, make_session_factory
@@ -67,6 +67,7 @@ class StatsOut(BaseModel):
 
 
 class BreakGlassRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     profile_id: UUID
     reason: Annotated[
         str, StringConstraints(strip_whitespace=True, min_length=MIN_REASON_LEN, max_length=500)

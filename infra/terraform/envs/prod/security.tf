@@ -17,3 +17,13 @@ variable "waf_rate_limit" {
   default     = 2000
   description = "Max requests per IP per 5 minutes before the WAF rate rule blocks."
 }
+
+# SEC-DP-02: every new EBS volume in the account is encrypted with the data CMK by default.
+resource "aws_ebs_encryption_by_default" "this" {
+  enabled = true
+}
+
+resource "aws_ebs_default_kms_key" "this" {
+  key_arn    = aws_kms_key.data.arn
+  depends_on = [aws_ebs_encryption_by_default.this]
+}

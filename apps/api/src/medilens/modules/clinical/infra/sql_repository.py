@@ -46,7 +46,7 @@ class SqlClinicalRepository:
         run = self._s.execute(
             text(
                 "SELECT profile_id, raw_output FROM clinical.extraction_runs "
-                "WHERE id = :r AND deleted_at IS NULL"
+                "WHERE id = :r AND deleted_at IS NULL FOR UPDATE"  # one projection per run at a time
             ),
             {"r": run_id},
         ).first()

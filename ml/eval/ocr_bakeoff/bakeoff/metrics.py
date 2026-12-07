@@ -29,23 +29,29 @@ def cer_counts(ref: str, pred: str) -> tuple[int, int]:
     return levenshtein(r, p), len(r)
 
 
-def _rate(rows: list[dict]) -> float | None:
-    chars = sum(r["chars"] for r in rows)
-    return sum(r["edits"] for r in rows) / chars if chars else None
+def wer_counts(ref: str, pred: str) -> tuple[int, int]:
+    """Returns (word edit distance, reference words) after normalisation; levenshtein works on lists."""
+    r, p = normalize(ref).split(), normalize(pred).split()
+    return levenshtein(r, p), len(r)
+
+
+def _rate(rows: list[dict], e: str = "edits", n: str = "chars") -> float | None:
+    total = sum(r[n] for r in rows)
+    return sum(r[e] for r in rows) / total if total else None
 
 
 def aggregate(rows: list[dict]) -> dict:
-    """rows: {lang, quality, variant, edits, chars}. Micro-averaged CER overall and per group."""
-    by_lang: dict[str, list[dict]] = defaultdict(list)
-    by_quality: dict[str, list[dict]] = defaultdict(list)
-    by_variant: dict[str, list[dict]] = defaultdict(list)
-    for r in rows:
-        by_variant[r["variant"]].append(r)
-        by_lang[r["lang"]].append(r)
-        by_quality[r["quality"]].append(r)
-    return {
-        "overall": _rate(rows),
-        "by_lang": {k: _rate(v) for k, v in sorted(by_lang.items())},
-        "by_quality": {k: _rate(v) for k, v in sorted(by_quality.items())},
-        "by_variant": {k: _rate(v) for k, v in sorted(by_variant.items())},
-    }
+    """rows: {unit, lang, quality, variant, edits, chars[, w_edits, words]}. Micro-averaged."""
+    out: dict = {"overall": _rate(rows)}
+    wer = [r for r in rows if "w_edits" in r]  # rows from before WER was added are skipped
+    out["wer_overall"] = _rate(wer, "w_edits", "words") if wer else None
+    for key in ("lang", "quality", "variant", "unit"):
+        groups: dict[str, list[dict]] = defaultdict(list)
+        for r in rows:
+            groups[r[key]].append(r)
+        out[f"by_{key}"] = {k: _rate(v) for k, v in sorted(groups.items())}
+        out[f"wer_by_{key}"] = {
+            k: _rate([r for r in v if "w_edits" in r], "w_edits", "words")
+            for k, v in sorted(groups.items())
+        }
+    return out

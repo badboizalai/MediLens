@@ -12,7 +12,7 @@ from medilens_worker.ocr.service import PageStore
 from medilens_worker.pipeline.state import NonRetryable, RetryLater
 
 MAX_BYTES = 20 * 1024 * 1024  # same limit as the API (BR-010)
-MAX_PDF_PAGES = 50  # assumption: no documented limit; a record longer than this is out of scope
+MAX_PDF_PAGES = 30  # BR-010
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 FHIR_JSON = "application/fhir+json"
 _HEIC_BRANDS = {b"heic", b"heix", b"heim", b"heis", b"mif1", b"msf1"}  # copied from the API sniff
@@ -56,6 +56,15 @@ def sniff_mime(head: bytes) -> str | None:
     return None
 
 
+def scan_gate(scan: str | None, require_scan: bool) -> None:
+    """Shared by the document and CT intake paths (same semantics and reason codes)."""
+    if require_scan:
+        if scan == "THREATS_FOUND":
+            raise Rejected("malware_detected")
+        if scan != "NO_THREATS_FOUND":
+            raise ScanPending("malware_scan_pending")
+
+
 def validate_upload(
     document_id: str,
     message: Mapping[str, object],
@@ -68,15 +77,13 @@ def validate_upload(
     if require_scan is None:
         require_scan = os.environ.get("WORKER_REQUIRE_MALWARE_SCAN") == "true"
 
-    size, scan = store.upload_info(key)
+    size, scan, version_id = store.upload_info(key)
+    if not version_id:  # SEC-AP-07a: cannot pin what was scanned, so refuse
+        raise Rejected("object_version_missing")
     if size > MAX_BYTES:
         raise Rejected("file_too_large")
-    if require_scan:
-        if scan == "THREATS_FOUND":
-            raise Rejected("malware_detected")
-        if scan != "NO_THREATS_FOUND":
-            raise ScanPending("malware_scan_pending")
-    data = store.read_upload(key)
+    scan_gate(scan, require_scan)
+    data = store.read_upload(key, version_id)  # the exact version that was checked
     real = sniff_mime(data[:12])
     if real is None:
         raise Rejected("unsupported_type")

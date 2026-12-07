@@ -16,6 +16,7 @@ else:
 
 
 CONFIG_PATH = Path(__file__).with_name("config.toml")
+WORKER_SRC = Path(__file__).resolve().parents[4] / "apps" / "worker" / "src"
 
 
 def load_config(path: Path = CONFIG_PATH) -> dict:
@@ -68,8 +69,11 @@ class VietOcrEngine:
 
     name = "vietocr"
 
-    def __init__(self) -> None:
+    def __init__(self, unclip: str | None = None) -> None:
+        # "1.5" (default), "2.0" everywhere, or "gated" (worker quality_score routing, R16-10).
+        self.unclip = unclip or os.environ.get("BAKEOFF_UNCLIP", "1.5")
         self._det = None
+        self._det_clean = None
         self._rec = None
 
     def load(self) -> None:
@@ -78,7 +82,12 @@ class VietOcrEngine:
             from vietocr.tool.config import Cfg  # noqa: PLC0415
             from vietocr.tool.predictor import Predictor  # noqa: PLC0415
 
-            self._det = PaddleOCR(lang="vi", use_angle_cls=False, show_log=False)
+            kw = {"det_db_unclip_ratio": 2.0} if self.unclip == "2.0" else {}
+            self._det = PaddleOCR(lang="vi", use_angle_cls=False, show_log=False, **kw)
+            if self.unclip == "gated":
+                self._det_clean = PaddleOCR(
+                    lang="vi", use_angle_cls=False, show_log=False, det_db_unclip_ratio=2.0
+                )
             cfg = Cfg.load_config_from_name("vgg_transformer")
             cfg["device"] = "cpu"
             cfg["predictor"]["beamsearch"] = False
@@ -91,7 +100,10 @@ class VietOcrEngine:
         from PIL import Image  # noqa: PLC0415
 
         img = Image.open(image).convert("RGB")
-        boxes = self._det.ocr(str(image), rec=False, cls=False)[0] or []
+        det = self._det
+        if self.unclip == "gated" and self._clean(image):
+            det = self._det_clean
+        boxes = det.ocr(str(image), rec=False, cls=False)[0] or []
         lines = []
         for box in boxes:
             xs, ys = [p[0] for p in box], [p[1] for p in box]
@@ -103,6 +115,15 @@ class VietOcrEngine:
             )
             lines.append((y0, x0, self._rec.predict(img.crop((x0, y0, x1, y1)))))
         return OcrResult("\n".join(t for _, _, t in sorted(lines)))
+
+    @staticmethod
+    def _clean(image: Path) -> bool:
+        sys.path.insert(0, str(WORKER_SRC))
+        import cv2  # noqa: PLC0415
+        from medilens_worker.ocr.gate import quality_score, unclip_ratio  # noqa: PLC0415
+        from medilens_worker.ocr.preprocess import measure  # noqa: PLC0415
+
+        return unclip_ratio(quality_score(measure(cv2.imread(str(image)))), True) == 2.0
 
 
 class LlmVisionEngine:

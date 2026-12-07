@@ -7,6 +7,7 @@ import types
 
 import pytest
 from medilens_worker.ocr.adapters import EngineUnavailable, PaddleVietOcrEngine
+from medilens_worker.ocr.types import Metrics
 from PIL import Image
 
 
@@ -121,3 +122,76 @@ def test_recognize_lazy_loads_when_unloaded(monkeypatch):
     e = PaddleVietOcrEngine()
     assert e.recognize(_png()) == []
     assert "paddle" in made and e._det is not None
+
+
+def test_gate_routes_unclip_by_page_quality():
+    from medilens_worker.ocr.gate import (
+        CLEAN_MIN_QUALITY,
+        UNCLIP_CLEAN,
+        UNCLIP_DEFAULT,
+        unclip_ratio,
+    )
+
+    assert unclip_ratio(CLEAN_MIN_QUALITY, gated=True) == UNCLIP_CLEAN == 2.0
+    assert unclip_ratio(CLEAN_MIN_QUALITY - 0.01, gated=True) == UNCLIP_DEFAULT == 1.5
+    assert unclip_ratio(1.0, gated=False) == UNCLIP_DEFAULT  # flag off: never 2.0
+
+
+def _gated_engine(monkeypatch, quality):
+    made = _fake_modules(monkeypatch)
+    e = PaddleVietOcrEngine(gated_unclip=True)
+    e._metrics_of = lambda img: Metrics(quality * 200, 140.0, 0.05, residual=7.0)
+    e.load()
+    return e, made
+
+
+def test_gated_clean_page_uses_unclip_2_detector(monkeypatch):
+    e, made = _gated_engine(monkeypatch, 0.78)
+    e._det, e._det_clean = _Det([]), _Det([])
+    e.recognize(_png())
+    assert not e._det.calls and len(e._det_clean.calls) == 1
+
+
+def test_gated_degraded_page_keeps_default_detector(monkeypatch):
+    e, made = _gated_engine(monkeypatch, 0.33)
+    e._det, e._det_clean = _Det([]), _Det([])
+    e.recognize(_png())
+    assert len(e._det.calls) == 1 and not e._det_clean.calls
+
+
+def test_load_builds_second_detector_only_when_gated(monkeypatch):
+    made = _fake_modules(monkeypatch)
+    PaddleVietOcrEngine().load()
+    assert "det_db_unclip_ratio" not in made["paddle"]
+    made.clear()
+    _fake_modules(monkeypatch)
+    e = PaddleVietOcrEngine(gated_unclip=True)
+    e.load()
+    assert e._det_clean is not None
+
+
+def test_unclip_skips_pages_with_low_residual():
+    from medilens_worker.ocr.gate import MIN_RESIDUAL, unclip_ratio
+
+    assert unclip_ratio(0.8, gated=True, residual=MIN_RESIDUAL) == 2.0
+    assert unclip_ratio(0.8, gated=True, residual=MIN_RESIDUAL - 0.1) == 1.5
+    assert unclip_ratio(0.8, gated=True) == 2.0  # residual unknown: quality decides alone
+    assert unclip_ratio(0.8, gated=False, residual=99.0) == 1.5
+
+
+def test_quality_gate_and_score_ignore_residual():
+    from medilens_worker.ocr.gate import decide, quality_score
+    from medilens_worker.ocr.types import Metrics
+
+    a, b = Metrics(400.0, 150.0, 0.05, residual=0.0), Metrics(400.0, 150.0, 0.05, residual=9.0)
+    assert decide(a) is decide(b) is None and quality_score(a) == quality_score(b)
+
+
+def test_gated_softened_page_keeps_default_detector(monkeypatch):
+    e, _ = _gated_engine(monkeypatch, 0.78)
+    e._metrics_of = lambda img: Metrics(
+        400.0, 140.0, 0.05, residual=3.0
+    )  # sharp by blur, soft by residual
+    e._det, e._det_clean = _Det([]), _Det([])
+    e.recognize(_png())
+    assert len(e._det.calls) == 1 and not e._det_clean.calls

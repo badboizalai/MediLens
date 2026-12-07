@@ -34,6 +34,19 @@ ENV=<staging|prod> DATABASE_URL=<read-only URL, app_ro is enough> \
   `audit chain BROKEN: anchor D seq=S does not match the chain`. **This is the alarm.**
 Output holds only sequence numbers, reasons and hashes; no PHI.
 
+## Schedule and alarm (Terraform)
+`infra/terraform/envs/{staging,prod}/audit-integrity.tf`: EventBridge rule `<env>-audit-integrity-daily`
+(`cron(15 18 * * ? *)` = 18:15 UTC, 01:15 Vietnam) starts a one-off Fargate task `<env>-audit-integrity`
+(api image, command above, app subnets, api security group, its own task role: S3 list/get/put on `audit-anchors/` + the audit CMK only, no PHI key; logs in the api log group,
+stream prefix `audit-integrity`). The rule's role may only `ecs:RunTask` on that task family in this
+cluster and `iam:PassRole` that task role and its execution role (not the api roles).
+Rule `<env>-audit-integrity-failed` matches the task stopping with a non-zero exit or
+`TaskFailedToStart`; alarm `<env>-audit-integrity-failed` (AWS/Events `TriggeredRules`) notifies the
+existing alarm SNS topic. A run that never starts at all (rule disabled) raises no alarm: check that
+a run exists in the ECS stopped-task list or that `audit-anchors/<today>.json` is in the bucket.
+Failure: read the task log, then follow "What to do" below (a non-zero exit with a stack trace, e.g.
+DB unreachable, is an ops fault first; `audit chain BROKEN` is a security incident).
+
 ## What the alarm means
 | reason | meaning |
 | --- | --- |
@@ -57,3 +70,7 @@ Output holds only sequence numbers, reasons and hashes; no PHI.
 - Only the newest anchor is compared each run; older anchors stay in the bucket for forensics.
 - The job scans the whole table; switch to verifying from the last anchor when it gets slow.
 - All audit writers are serialised until commit; keep audit inserts at the end of transactions.
+- Failure events (task stopped non-zero or never started) are also recorded in the log group `/aws/events/<env>-audit-integrity-failed`.
+
+## Owner action
+- Before the first live run: create the `app_ro` login, store its SQLAlchemy URL in Secrets Manager and set `audit_integrity_database_url_secret_arn` in the env tfvars.

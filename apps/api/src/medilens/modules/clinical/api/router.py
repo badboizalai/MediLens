@@ -61,6 +61,7 @@ class FindingsPage(BaseModel):
 
 
 class ReportIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     text: Annotated[str, Field(min_length=1, max_length=500, pattern=r"\S")]
     observed_at: datetime | None = None
 

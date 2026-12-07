@@ -29,6 +29,9 @@ for bucket in ("medilens-quarantine", "medilens-phi"):  # StorageSettings defaul
     s3.create_bucket(
         Bucket=bucket, CreateBucketConfiguration={"LocationConstraint": "ap-southeast-1"}
     )
+    s3.put_bucket_versioning(
+        Bucket=bucket, VersioningConfiguration={"Status": "Enabled"}
+    )  # SEC-AP-07a VersionId pin
 PDF = b"%PDF-1.4\n% synthetic DAST document\n%%EOF\n"
 ids: dict[str, dict[str, str]] = {}
 

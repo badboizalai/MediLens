@@ -1,1 +1,26 @@
-{ "extends": "next/core-web-vitals" }
+{
+  "extends": "next/core-web-vitals",
+  "rules": {
+    "react/no-danger": "error",
+    "no-eval": "error",
+    "no-implied-eval": "error",
+    "no-new-func": "error",
+    "no-restricted-syntax": [
+      "error",
+      {
+        "selector": "AssignmentExpression[left.property.name=/^(innerHTML|outerHTML)$/]",
+        "message": "SEC-AP-03: no raw HTML sinks."
+      },
+      {
+        "selector": "CallExpression[callee.property.name='insertAdjacentHTML'], CallExpression[callee.object.name='document'][callee.property.name=/^(write|writeln)$/]",
+        "message": "SEC-AP-03: no raw HTML sinks."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/components/ui/index.tsx"],
+      "rules": { "react/no-danger": "off" }
+    }
+  ]
+}

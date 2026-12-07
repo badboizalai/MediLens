@@ -61,6 +61,9 @@ class DsrRepository(Protocol):
 
     def leftovers(self, user_id: UUID, profile_ids: list[UUID]) -> list[str]: ...
 
+    def lock_subject(self, subject_hash: str) -> None:
+        """Serialise erasures of one subject until the transaction ends."""
+
     def receipt_for(self, subject_hash: str) -> UUID | None: ...
 
     def add_receipt(self, receipt_id: UUID, subject_hash: str, summary: dict[str, Any]) -> None: ...

@@ -2,7 +2,7 @@ import json
 
 import pytest
 from medilens_worker.jobs.registry import JobSpec
-from medilens_worker.pipeline.idempotency import InMemoryIdempotencyStore
+from medilens_worker.pipeline.idempotency import InMemoryIdempotencyStore, tombstone_key
 from medilens_worker.pipeline.runner import RetryPolicy, handle
 from medilens_worker.pipeline.state import (
     DocStatus,
@@ -117,3 +117,29 @@ def test_handler_failure_releases_lease(env):
     q.send(body())
     assert handle(q, q.receive(), st, store, registry=reg) == "retry"
     assert store.claim("d1:document.validate:1")
+
+
+def test_erased_document_job_is_dropped_without_side_effects(env):
+    q, st, store = env
+    ran = []
+    reg = {
+        "document.validate": JobSpec(
+            lambda c: ran.append(1), DocStatus.UPLOADED, DocStatus.VALIDATED
+        )
+    }
+    store.mark(tombstone_key("d1"))
+    q.send(body())
+    assert handle(q, q.receive(), st, store, registry=reg) == "erased"
+    assert not ran and st.get("d1") == DocStatus.UPLOADED and q.receive() is None
+
+
+def test_document_erased_while_the_step_runs_writes_nothing(env):
+    q, st, store = env
+    reg = {
+        "document.validate": JobSpec(
+            lambda c: store.mark(tombstone_key("d1")), DocStatus.UPLOADED, DocStatus.VALIDATED
+        )
+    }
+    q.send(body())
+    assert handle(q, q.receive(), st, store, registry=reg) == "erased"
+    assert st.get("d1") == DocStatus.UPLOADED

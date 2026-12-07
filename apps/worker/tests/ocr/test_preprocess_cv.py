@@ -169,3 +169,20 @@ def test_crop_rejects_dark_slice_flush_with_three_sides():
     img = _text_page(1000, 1300)
     img[650:] = (img[650:] * 0.55).astype(np.uint8)  # shadow over the lower half
     assert crop_document(img).shape == img.shape
+
+
+def test_residual_separates_sharp_from_softened_page():
+    # R17-18: median-filter residual drops when text edges are softened, even if blur stays high.
+    sharp = _text_page()
+    soft = cv2.GaussianBlur(sharp, (0, 0), 1.2)
+    from medilens_worker.ocr.gate import MIN_RESIDUAL
+
+    assert measure(sharp).residual > MIN_RESIDUAL > measure(soft).residual
+
+
+def test_residual_is_zero_on_flat_page_and_rises_with_noise():
+    flat = np.full((1000, 1000, 3), 200, np.uint8)
+    grain = np.random.default_rng(0).normal(0, 12, flat.shape)
+    noisy = np.clip(flat + grain, 0, 255).astype(np.uint8)
+    assert measure(flat).residual == 0.0
+    assert measure(noisy).residual > 5.0  # grain also counts as degradation energy

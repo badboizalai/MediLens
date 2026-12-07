@@ -89,7 +89,7 @@ Skill names are in `docs/agents/skill-catalog.md`. A human signs anything in the
 | Roadmap and risk register | product-manager | all | owner |
 
 ## 3. SLOs and their review
-Targets come from `docs/operations/slo.md` (30-day window): api-availability 99.5%, api-latency p95 <= 300 ms, document-processing 95% within 2 min, pipeline-durability zero loss, worker-capacity 99.5%. The generic catalog adds AI gateway availability, AI cost guardrail and CT processing (v2); those are not alarmed yet.
+Targets come from `docs/operations/slo.md` (30-day window): api-availability 99.5%, api-latency p95 <= 300 ms, document-processing 95% within 2 min, pipeline-durability zero loss, worker-capacity 99.5%. The generic catalog adds AI gateway availability, AI cost guardrail and CT processing (v2). AI gateway availability and AI cost guardrail are alarmed in Terraform, not applied (R17-20, `docs/operations/slo.md`); CT processing is not alarmed yet.
 
 - **Monthly:** error-budget report. If a budget is exhausted, freeze Normal changes (plan 20.2) until it recovers.
 - **Quarterly:** ask whether each target still fits the real user count. Targets change by PR and a decision-log entry, only with measured data. This plan changes no target.

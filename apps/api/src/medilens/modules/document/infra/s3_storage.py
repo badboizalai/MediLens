@@ -201,13 +201,31 @@ class S3DsrStorage:
                 return url
         return None
 
+    def _versions(self, bucket: str, prefix: str) -> list[dict[str, str]]:
+        """Every version and delete marker: the buckets are versioned, so a plain delete would
+        only add a marker and leave the data readable until the lifecycle rule expires it."""
+        pages = self._client.get_paginator("list_object_versions").paginate(
+            Bucket=bucket, Prefix=prefix
+        )
+        return [
+            {"Key": o["Key"], "VersionId": o["VersionId"]}
+            for p in pages
+            for o in (*p.get("Versions", []), *p.get("DeleteMarkers", []))
+        ]
+
     def list_prefix(self, prefix: str) -> list[str]:
-        return [k for b in self._buckets for k in self._keys(b, prefix)]
+        return sorted({v["Key"] for b in self._buckets for v in self._versions(b, prefix)})
+
+    def _abort_multipart(self, bucket: str, prefix: str) -> None:
+        pages = self._client.get_paginator("list_multipart_uploads").paginate(
+            Bucket=bucket, Prefix=prefix
+        )
+        for u in (u for p in pages for u in p.get("Uploads", [])):
+            self._client.abort_multipart_upload(Bucket=bucket, Key=u["Key"], UploadId=u["UploadId"])
 
     def delete_prefix(self, prefix: str) -> None:
         for b in self._buckets:
-            keys = self._keys(b, prefix)
-            for i in range(0, len(keys), 1000):  # DeleteObjects limit
-                self._client.delete_objects(
-                    Bucket=b, Delete={"Objects": [{"Key": k} for k in keys[i : i + 1000]]}
-                )
+            self._abort_multipart(b, prefix)  # open uploads hold bytes that versions do not list
+            objs = self._versions(b, prefix)
+            for i in range(0, len(objs), 1000):  # DeleteObjects limit
+                self._client.delete_objects(Bucket=b, Delete={"Objects": objs[i : i + 1000]})

@@ -462,7 +462,11 @@
       "deleteWarning": "This cannot be undone. Your account and the data linked to it will be deleted now.",
       "deleteLabel": "Type {phrase} to confirm",
       "deleteButton": "Delete my account",
-      "deleting": "Deleting..."
+      "deleting": "Deleting...",
+      "signOutAllTitle": "Sign out of all devices",
+      "signOutAllText": "Ends every session of your account on all browsers and phones, including this one. You will need to sign in again.",
+      "signOutAllButton": "Sign out of all devices",
+      "signingOut": "Signing out..."
     }
   },
   "ctViewer": {

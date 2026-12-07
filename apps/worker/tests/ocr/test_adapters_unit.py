@@ -185,3 +185,13 @@ def test_quality_gate_and_score_ignore_residual():
 
     a, b = Metrics(400.0, 150.0, 0.05, residual=0.0), Metrics(400.0, 150.0, 0.05, residual=9.0)
     assert decide(a) is decide(b) is None and quality_score(a) == quality_score(b)
+
+
+def test_gated_softened_page_keeps_default_detector(monkeypatch):
+    e, _ = _gated_engine(monkeypatch, 0.78)
+    e._metrics_of = lambda img: Metrics(
+        400.0, 140.0, 0.05, residual=3.0
+    )  # sharp by blur, soft by residual
+    e._det, e._det_clean = _Det([]), _Det([])
+    e.recognize(_png())
+    assert len(e._det.calls) == 1 and not e._det_clean.calls

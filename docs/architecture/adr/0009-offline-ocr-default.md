@@ -112,3 +112,33 @@ uv run python -m bakeoff.bootstrap /tmp/v1-1.5.json /tmp/v1-gated.json --seed 20
 **Decision.** Rule (no subset point estimate worse than baseline) fails, so the default is NOT changed: unclip stays 1.5, the gate stays behind `MEDILENS_OCR_GATED_UNCLIP` and defaults OFF. Unclip 2.0 remains rejected as a default.
 
 **Open.** A degradation detector for non-blur degradation (noise, shadow, low contrast) would be needed for the gate to isolate the harmful pages; out of scope here. Owner may still enable the flag knowingly (overall -0.9 to -1.3 CER points for a +0.4 to +0.6 point degraded regression). All numbers synthetic, local, CPU-only.
+
+### Addendum R17-18: degradation-aware gate (decided by AI under owner's full authority 2026-12-05, owner may revert)
+
+**What changed.** `Metrics.residual` (std of `gray - median3x3(gray)` at short side 1000 px, `ocr/preprocess.py`) and `MIN_RESIDUAL = 5.5` in `ocr/gate.py`. `unclip_ratio(quality, gated, residual)` now needs the page to pass the old quality test **and** `residual >= 5.5` for 2.0. `decide()` and `quality_score()` ignore it, so retake behaviour is unchanged (test `test_quality_gate_and_score_ignore_residual`). Flag and default are unchanged (`MEDILENS_OCR_GATED_UNCLIP`, OFF).
+
+**What the measure is.** Honest label: a high-frequency energy / softness measure, not a pure noise detector. The golden degradations are blur + skew (+ shadow/fold on `poor`); Laplacian variance saturates for mild blur, but the median residual keeps falling, so it separates clean (6.2-9.3 on v1) from degraded (0.9-6.5) pages where `quality_score` could not. Grain raises it too (unit test), which is why it is "degradation energy" and only used to withhold 2.0. Other candidates tried on the same pages and rejected (no effect on the degraded regression): background gradient/shadow range, skew angle, dynamic range. No real grain/JPEG-blockiness pages exist in the synthetic sets, so noise sensitivity is untested.
+
+**How the threshold was chosen (overfitting guard).** Grid 4.0..7.0 step 0.5, rule fixed beforehand: smallest value where every golden-v0 subset point estimate (variant) is <= 0 -> 5.5 (v0 only; no CER-tuning on v1). Validated on golden-v1 (150 different docs). Reverse check (choose on v1: 7.0, validate on v0): also no v0 regression. The score gap, not a CER fit, motivates the idea; the constant is one number from a coarse grid.
+
+**Measured** (same VietOCR runs and paired document bootstrap as R16-10: 1000 resamples, seed 20261207, CER points, gated - baseline 1.5; replayed by `ml/eval/ocr_bakeoff/bakeoff/gate_sim.py` from the 1.5 and 2.0 per-page runs, which is exact because a page's gated result is one of those two rows; `--min-residual 0` reproduces the R16-10 gated table to the digit).
+
+| Subset | v0 R16-10 gate | v0 residual 5.5 | v1 R16-10 gate | v1 residual 5.5 (validation) | v1 residual 7.0 |
+| --- | --- | --- | --- | --- | --- |
+| overall | -1.26 [-1.76, -0.82] | -1.33 [-1.74, -0.99] | -0.92 [-1.09, -0.75] | -1.06 [-1.21, -0.91] | -0.83 [-0.94, -0.72] |
+| clean | -2.02 [-2.39, -1.73] | -2.02 [-2.39, -1.73] | -1.78 [-1.96, -1.60] | -1.78 [-1.96, -1.60] | -1.38 [-1.54, -1.22] |
+| degraded | +0.37 [-0.40, 1.06] | 0.00 [0.00, 0.00] | +0.55 [0.23, 0.91] | +0.07 [-0.01, 0.19] | 0.00 [0.00, 0.00] |
+| handwriting | -0.97 [-2.25, -0.05] | -0.21 [-0.78, 0.15] | -0.32 [-0.72, 0.05] | -0.27 [-0.65, 0.10] | 0.00 [0.00, 0.00] |
+| perspective | -2.23 [-5.92, 0.97] | -2.23 [-5.92, 0.97] | -0.24 [-0.91, 0.27] | -0.24 [-0.91, 0.27] | -0.24 [-0.91, 0.27] |
+
+All other subsets (lang, unit, quality) have point estimates and CIs below 0 at 5.5 on both sets (full tables reproducible with the commands below). The degraded regression goes from +0.55 (CI excludes 0) to +0.07 with CI [-0.01, 0.19]; overall gain is kept (v0 -1.33, v1 -1.06, better than before because handwriting/degraded losses are gone). Cost: the residual gate also routes the degraded pages that 2.0 helped on v0 to 1.5.
+
+**Decision.** The criterion for changing the default (no subset with CI upper bound <= 0 failing) is NOT met: `variant=degraded` v1 upper 0.19, `handwriting` 0.15 / 0.10 and `perspective` 0.97 / 0.27 are small-n subsets whose CIs straddle 0 (perspective also under the R16-10 gate). Default stays OFF; `MEDILENS_OCR_GATED_UNCLIP=1` is now a much safer opt-in (no significant regression on any subset). Threshold 7.0 would meet the weaker "point estimate <= 0" rule on both sets but was selected on v1 and still fails the CI rule. Re-evaluate on a larger golden set (R-series v2/v3 golden) or real-photo-like grain before flipping. Synthetic, CPU only.
+
+```
+cd ml/eval/ocr_bakeoff   # runs from R16-10: results/ v?-1.5.json v?-2.0.json (see the R16-10 commands above)
+for g in v0 v1; do
+  uv run python -m bakeoff.gate_sim /tmp/$g-1.5.json /tmp/$g-2.0.json ../golden-$g /tmp/$g-gated.json --min-residual 5.5
+  uv run python -m bakeoff.bootstrap /tmp/$g-1.5.json /tmp/$g-gated.json --seed 20261207 --n 1000
+done
+```

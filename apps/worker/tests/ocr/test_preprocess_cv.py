@@ -175,7 +175,9 @@ def test_residual_separates_sharp_from_softened_page():
     # R17-18: median-filter residual drops when text edges are softened, even if blur stays high.
     sharp = _text_page()
     soft = cv2.GaussianBlur(sharp, (0, 0), 1.2)
-    assert measure(sharp).residual > 6.0 > measure(soft).residual
+    from medilens_worker.ocr.gate import MIN_RESIDUAL
+
+    assert measure(sharp).residual > MIN_RESIDUAL > measure(soft).residual
 
 
 def test_residual_is_zero_on_flat_page_and_rises_with_noise():

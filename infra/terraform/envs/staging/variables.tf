@@ -19,6 +19,11 @@ variable "rds_multi_az" {
   type    = bool
   default = false
 }
+variable "rds_phi_instance_class" {
+  type        = string
+  default     = "db.t4g.medium"
+  description = "PHI RDS class. Smallest that supports Performance Insights (module keeps it on); prod uses db.r6g.large."
+}
 variable "kms_admin_role_arns" {
   type        = list(string)
   description = "Roles that administer (not use) the storage CMKs; the keys have no account-root statement."

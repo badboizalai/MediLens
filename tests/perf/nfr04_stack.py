@@ -111,6 +111,9 @@ def start_stack(fake_ocr: bool, llm_delay: float) -> dict[str, str]:
         s3.create_bucket(
             Bucket=b, CreateBucketConfiguration={"LocationConstraint": "ap-southeast-1"}
         )
+        s3.put_bucket_versioning(
+            Bucket=b, VersioningConfiguration={"Status": "Enabled"}
+        )  # SEC-AP-07a VersionId pin
     q = {
         n: sqs.create_queue(QueueName=n)["QueueUrl"]
         for n in ("jobs", "jobs-dlq", "events", "events-dlq")

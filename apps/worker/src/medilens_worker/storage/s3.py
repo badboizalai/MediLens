@@ -36,14 +36,17 @@ class S3PageStore:
     def _put(self, key: str, body: bytes) -> None:
         self._c.put_object(Bucket=self._b, Key=key, Body=body, **self._sse)
 
-    def upload_info(self, key: str) -> tuple[int, str | None]:
-        size = self._c.head_object(Bucket=self._raw_b, Key=key)["ContentLength"]
-        tags = self._c.get_object_tagging(Bucket=self._raw_b, Key=key)["TagSet"]
+    def upload_info(self, key: str) -> tuple[int, str | None, str | None]:
+        head = self._c.head_object(Bucket=self._raw_b, Key=key)
+        vid = head.get("VersionId")  # absent on an unversioned bucket: caller fails closed
+        extra = {"VersionId": vid} if vid else {}
+        tags = self._c.get_object_tagging(Bucket=self._raw_b, Key=key, **extra)["TagSet"]
         status = next((t["Value"] for t in tags if t["Key"] == "GuardDutyMalwareScanStatus"), None)
-        return size, status
+        return head["ContentLength"], status, vid
 
-    def read_upload(self, key: str) -> bytes:
-        return self._get(self._raw_b, key)
+    def read_upload(self, key: str, version_id: str | None = None) -> bytes:
+        extra = {"VersionId": version_id} if version_id else {}  # None only for CT (unpinned)
+        return self._c.get_object(Bucket=self._raw_b, Key=key, **extra)["Body"].read()
 
     def save_raw(self, document_id: str, data: bytes) -> None:
         self._put(f"raw/{document_id}/0000", data)  # durable copy; the quarantine key is not reused

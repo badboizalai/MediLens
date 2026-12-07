@@ -68,7 +68,9 @@ def validate_upload(
     if require_scan is None:
         require_scan = os.environ.get("WORKER_REQUIRE_MALWARE_SCAN") == "true"
 
-    size, scan = store.upload_info(key)
+    size, scan, version_id = store.upload_info(key)
+    if not version_id:  # SEC-AP-07a: cannot pin what was scanned, so refuse
+        raise Rejected("object_version_missing")
     if size > MAX_BYTES:
         raise Rejected("file_too_large")
     if require_scan:
@@ -76,7 +78,7 @@ def validate_upload(
             raise Rejected("malware_detected")
         if scan != "NO_THREATS_FOUND":
             raise ScanPending("malware_scan_pending")
-    data = store.read_upload(key)
+    data = store.read_upload(key, version_id)  # the exact version that was checked
     real = sniff_mime(data[:12])
     if real is None:
         raise Rejected("unsupported_type")

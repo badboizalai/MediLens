@@ -109,7 +109,10 @@ def run_ct_intake(
     if not salt:
         raise RuntimeError("ct_deid_salt_missing")  # config error: retried, then DLQ
     # shortcut: the whole ZIP (<= 1 GiB) is read into memory; stream to a temp file when needed
-    source = io.BytesIO(store.read_upload(key))
+    _, _, version_id = store.upload_info(key)
+    if not version_id:  # SEC-AP-07a: cannot pin what was checked, so refuse
+        raise CtIntakeRejected("object_version_missing")
+    source = io.BytesIO(store.read_upload(key, version_id))
     with tempfile.TemporaryDirectory() as tmp:
         paths = extract_ct_zip(source, Path(tmp))  # CtZipRejected: stable ct_* reason
         info = None

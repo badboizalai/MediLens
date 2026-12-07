@@ -278,3 +278,41 @@ def test_unversioned_bucket_fails_closed(s3_ct):
     with pytest.raises(ct_intake.CtIntakeRejected) as e:
         ct_intake.run_ct_intake(DOC, {"storageKey": KEY}, store)
     assert e.value.reason == "object_version_missing"
+
+
+def scanned(tag):
+    store = store_with(make_zip({"a/1.dcm": slice_bytes(), "a/2.dcm": slice_bytes(1)}))
+    if tag:
+        store.scan[KEY] = tag
+    return store
+
+
+def test_scan_gate_on_rejects_threat_and_ingests_nothing(on, monkeypatch):
+    monkeypatch.setenv("WORKER_REQUIRE_MALWARE_SCAN", "true")
+    store = scanned("THREATS_FOUND")  # EICAR-tagged
+    with pytest.raises(ct_intake.CtIntakeRejected) as e:
+        run(store)
+    assert e.value.reason == "malware_detected"
+    assert store.ct == {}
+
+
+def test_scan_gate_on_clean_is_ingested(on, monkeypatch):
+    monkeypatch.setenv("WORKER_REQUIRE_MALWARE_SCAN", "true")
+    n, _ = run(scanned("NO_THREATS_FOUND"))
+    assert n == 2
+
+
+def test_scan_gate_on_pending_is_retryable(on, monkeypatch):
+    from medilens_worker.intake.validate import ScanPending
+
+    monkeypatch.setenv("WORKER_REQUIRE_MALWARE_SCAN", "true")
+    store = scanned(None)
+    with pytest.raises(ScanPending, match="malware_scan_pending"):
+        run(store)
+    assert store.ct == {}
+
+
+def test_scan_gate_off_ignores_tag(on, monkeypatch):
+    monkeypatch.delenv("WORKER_REQUIRE_MALWARE_SCAN", raising=False)
+    n, _ = run(scanned("THREATS_FOUND"))
+    assert n == 2

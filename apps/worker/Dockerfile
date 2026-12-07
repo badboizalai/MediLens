@@ -21,12 +21,16 @@ RUN uv venv /opt/venv && uv pip install --python /opt/venv/bin/python --no-cache
 # Fetch OCR weights at build time (no runtime download, which blew OCR_TIMEOUT_S on first use).
 # HOME -> ~/.paddleocr. /opt/models stays root-owned and read-only (a+rX) for the runtime user.
 # VietOCR gets a local weights path (hash-checked) so Predictor never downloads or caches at runtime.
-ENV HOME=/opt/models VIETOCR_CONFIG=/opt/models/vgg_transformer.yml
+# vocr.vn serves an expired TLS cert: weights come from the same pinned HF mirror + SHA-256 as CI (#471),
+# and the merged VietOCR config is the reviewed copy in the repo.
+COPY apps/worker/scripts/fetch_vietocr_weights.py apps/worker/scripts/vietocr_vgg_transformer.yml /tmp/ocr/
+ENV HOME=/opt/models VIETOCR_CONFIG=/opt/models/vgg_transformer.yml VIETOCR_WEIGHTS=/opt/models/vgg_transformer.pth
 # libgomp1 (OpenMP) + libgl1/libglib2.0-0 (opencv-python, pulled by paddleocr): needed to import the engines.
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 libgl1 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /opt/models \
-    && /opt/venv/bin/python -c "import urllib.request as u; from vietocr.tool.config import Cfg; c=Cfg.load_config_from_name('vgg_transformer'); u.urlretrieve(c['weights'], '/opt/models/vgg_transformer.pth'); c['weights']='/opt/models/vgg_transformer.pth'; c.save('$VIETOCR_CONFIG')" \
+    && /opt/venv/bin/python /tmp/ocr/fetch_vietocr_weights.py "$VIETOCR_WEIGHTS" \
+    && cp /tmp/ocr/vietocr_vgg_transformer.yml "$VIETOCR_CONFIG" \
     && echo "380512193a8b6cbf6fad80deacdc9b6939d10d473d199892fc6408d13775ea59  /opt/models/vgg_transformer.pth" | sha256sum -c - \
     && /opt/venv/bin/python -c "from medilens_worker.ocr.adapters import PaddleVietOcrEngine as E; E().load()" \
     && cd /opt/models/.paddleocr/whl \
@@ -50,7 +54,7 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends \
 COPY --from=build /opt/venv /opt/venv
 COPY --from=build /app /app
 COPY --from=build /opt/models /opt/models
-ENV PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1 HOME=/opt/models VIETOCR_CONFIG=/opt/models/vgg_transformer.yml
+ENV PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1 HOME=/opt/models VIETOCR_CONFIG=/opt/models/vgg_transformer.yml VIETOCR_WEIGHTS=/opt/models/vgg_transformer.pth
 WORKDIR /app
 USER 10001
 CMD ["python", "-m", "medilens_worker.main"]

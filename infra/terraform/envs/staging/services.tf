@@ -69,7 +69,7 @@ resource "aws_security_group" "alb" {
 
 resource "aws_security_group" "db" {
   name_prefix = "${local.name}-db-"
-  description = "RDS: 5432 from app and worker only"
+  description = "App RDS (no PHI store): 5432 from app and worker only"
   vpc_id      = module.network.vpc_id
   tags        = merge(local.tags, { Name = "${local.name}-db" })
   lifecycle { create_before_destroy = true }
@@ -237,7 +237,7 @@ data "aws_iam_policy_document" "api_task" {
   }
   statement {
     actions   = ["kms:GenerateDataKey", "kms:Decrypt"]
-    resources = [module.storage.kms_key_arns["quarantine"], module.storage.kms_key_arns["phi"]]
+    resources = [module.storage.kms_key_arns["quarantine"], module.storage.kms_key_arns["phi_docs"]]
   }
   statement {
     actions   = ["sqs:SendMessage", "sqs:GetQueueAttributes"]
@@ -281,7 +281,7 @@ data "aws_iam_policy_document" "worker_task" {
   }
   statement {
     actions   = ["kms:GenerateDataKey", "kms:Decrypt"]
-    resources = [module.storage.kms_key_arns["quarantine"], module.storage.kms_key_arns["phi"]]
+    resources = [module.storage.kms_key_arns["quarantine"], module.storage.kms_key_arns["phi_docs"]]
   }
   statement {
     actions   = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:ChangeMessageVisibility", "sqs:GetQueueAttributes"]
@@ -357,7 +357,7 @@ module "worker" {
     # F1: never promote an upload without a clean GuardDuty verdict.
     WORKER_REQUIRE_MALWARE_SCAN = "true"
     EXTRACTION_RESULTS_BUCKET   = module.storage.bucket_names["phi"]
-    PHI_KMS_KEY_ID              = module.storage.kms_key_arns["phi"]
+    PHI_KMS_KEY_ID              = module.storage.kms_key_arns["phi_docs"]
     AI_GATEWAY_URL              = var.ai_gateway_url
     WORKER_TENANT_ID            = "medilens-staging"
   }

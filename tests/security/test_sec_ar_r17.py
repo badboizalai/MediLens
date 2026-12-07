@@ -22,30 +22,47 @@ def blocks(text: str, rtype: str) -> list[str]:
 # ---------- SEC-AR-01 ----------
 
 
-@pytest.mark.parametrize("env", ["dev", *ENVS])
-def test_ar01_current_phi_key_users_are_pinned_to_api_and_worker(env):
-    """Pins today's reality so it cannot widen (e.g. web tier). The target is the next test."""
+def phi_users(env: str) -> str:
     text = (TF / "envs" / env / "storage.tf").read_text()
-    users = re.search(r"phi_role_arns\s*=\s*\[(.*?)\]", text, re.S).group(1)
-    assert re.findall(r"api|worker|web|phi", users.replace("module.", "")) == ["api", "worker"]
+    return re.search(r"phi_role_arns\s*=\s*\[(.*?)\]", text, re.S).group(1)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="SEC-AR-01 gap: api and worker task roles hold the PHI key and DB ingress"
-)
+@pytest.mark.parametrize("env", ["dev", *ENVS])
+def test_ar01_phi_key_users_are_pinned_to_phi_service_only(env):
+    """ADR-0016: the PHI store CMK is used by the phi-service task role only."""
+    users = phi_users(env).replace("module.", "")
+    assert re.findall(r"api|worker|web|phi", users) == ["phi"]
+    assert "phi_service" in users or "phi-service" in users
+
+
 @pytest.mark.parametrize("env", ENVS)
 def test_ar01_only_phi_service_reaches_phi_key_and_db(env):
-    users = re.search(
-        r"phi_role_arns\s*=\s*\[(.*?)\]", (TF / "envs" / env / "storage.tf").read_text(), re.S
-    ).group(1)
+    users = phi_users(env)
     assert "module.api" not in users and "module.worker" not in users
     t = env_text(env)
-    db_ingress = [
+    phi_sg = re.search(r'resource "aws_security_group" "(phi_db)"', t).group(1)
+    ref = f"aws_security_group.{phi_sg}.id"
+    db_ingress = [b for b in blocks(t, "aws_vpc_security_group_ingress_rule") if ref in b]
+    assert len(db_ingress) == 1 and 'internal["phi-service"]' in db_ingress[0]
+    # api/worker (app/worker SGs and task roles) have no path to the PHI DB
+    for b in blocks(t, "aws_vpc_security_group_ingress_rule") + blocks(
+        t, "aws_vpc_security_group_egress_rule"
+    ):
+        if ref in b:
+            assert "app_security_group_id" not in b and "worker_security_group_id" not in b, b
+    assert 'module "rds_phi"' in t and f"[aws_security_group.{phi_sg}.id]" in t
+    assert 'kms_key_arns["phi"]' in t.split('module "rds_phi"')[1].split("\n}\n")[0]
+    # the shared app DB must not hold the phi-service ingress any more
+    assert not [
         b
         for b in blocks(t, "aws_vpc_security_group_ingress_rule")
-        if "aws_security_group.db.id" in b
+        if "aws_security_group.db.id" in b and "phi-service" in b
     ]
-    assert len(db_ingress) == 1 and 'internal["phi-service"]' in db_ingress[0]
+    # api/worker keep the documents-bucket key, not the PHI store key
+    assert (
+        'kms_key_arns["phi"]'
+        not in t.split('data "aws_iam_policy_document" "api_task"')[1].split('module "api"')[0]
+    )
 
 
 # ---------- SEC-AP-06 ----------

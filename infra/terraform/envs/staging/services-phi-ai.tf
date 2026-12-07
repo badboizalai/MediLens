@@ -115,9 +115,18 @@ resource "aws_vpc_security_group_ingress_rule" "vpce_from_internal" {
   referenced_security_group_id = each.value.id
 }
 
+# SEC-AR-01 / ADR-0016: the PHI store has its own RDS and SG; only phi-service reaches it.
+resource "aws_security_group" "phi_db" {
+  name_prefix = "${local.name}-phi-db-"
+  description = "PHI RDS: 5432 from phi-service only"
+  vpc_id      = module.network.vpc_id
+  tags        = merge(local.tags, { Name = "${local.name}-phi-db" })
+  lifecycle { create_before_destroy = true }
+}
+
 resource "aws_vpc_security_group_ingress_rule" "db_from_phi" {
   description                  = "db from phi"
-  security_group_id            = aws_security_group.db.id
+  security_group_id            = aws_security_group.phi_db.id
   ip_protocol                  = "tcp"
   from_port                    = 5432
   to_port                      = 5432
@@ -130,14 +139,14 @@ resource "aws_vpc_security_group_egress_rule" "phi_to_db" {
   ip_protocol                  = "tcp"
   from_port                    = 5432
   to_port                      = 5432
-  referenced_security_group_id = aws_security_group.db.id
+  referenced_security_group_id = aws_security_group.phi_db.id
 }
 
 # phi-service: its own DB user and the PHI CMK only; no Bedrock.
 data "aws_iam_policy_document" "phi_task" {
   statement {
     actions   = ["rds-db:connect"]
-    resources = ["arn:aws:rds-db:ap-southeast-1:${data.aws_caller_identity.current.account_id}:dbuser:${module.rds.resource_id}/medilens_phi"]
+    resources = ["arn:aws:rds-db:ap-southeast-1:${data.aws_caller_identity.current.account_id}:dbuser:${module.rds_phi.resource_id}/medilens_phi"]
   }
   statement {
     actions   = ["kms:GenerateDataKey", "kms:Decrypt"]
@@ -153,6 +162,18 @@ data "aws_iam_policy_document" "ai_task" {
   }
 }
 
+# PHI RDS: encrypted with the PHI CMK, reachable only through aws_security_group.phi_db.
+module "rds_phi" {
+  source = "../../modules/rds-postgres"
+
+  name               = "${local.name}-phi"
+  subnet_ids         = module.network.worker_subnet_ids
+  security_group_ids = [aws_security_group.phi_db.id]
+  kms_key_arn        = module.storage.kms_key_arns["phi"]
+  multi_az           = var.rds_multi_az
+  tags               = local.tags
+}
+
 module "phi_service" {
   source = "../../modules/ecs-service"
 
@@ -166,7 +187,7 @@ module "phi_service" {
   log_kms_key_arn    = aws_kms_key.data.arn
   environment = {
     ENV     = "staging" # phi-service refuses to start without PHI_KEK_B64 unless ENV=local
-    DB_HOST = split(":", module.rds.endpoint)[0]
+    DB_HOST = split(":", module.rds_phi.endpoint)[0]
   }
   secrets = { PHI_SERVICE_SECRET = var.phi_service_secret_arn, PHI_KEK_B64 = var.phi_kek_secret_arn }
   tags    = local.tags

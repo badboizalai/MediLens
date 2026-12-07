@@ -1,4 +1,5 @@
 import io
+import json
 
 import pytest
 from medilens_worker.importers.pdf_text import extract_text_layer
@@ -155,3 +156,29 @@ def test_invisible_text_in_form_xobject_routes_pdf_to_ocr() -> None:
 def test_visible_render_mode_still_extracted() -> None:
     pages = extract_text_layer(make_pdf([_hidden_run(0)]))
     assert pages is not None and INJECTION in pages[0] and "Nguyen Van Test" in pages[0]
+
+
+def _hidden_count(caplog: pytest.LogCaptureFixture, key: str = "HiddenTextOcrPages") -> list[float]:
+    return [
+        json.loads(r.getMessage())[key]
+        for r in caplog.records
+        if r.getMessage().startswith('{"_aws"')
+    ]
+
+
+def test_hidden_text_ocr_pages_metric_counts_only_hidden_pages(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level("INFO", logger="medilens.worker")
+    assert extract_text_layer(make_pdf([_hidden_run(3), LINE, _hidden_run(7)])) is None
+    assert _hidden_count(caplog) == [3]  # whole document routed to OCR
+    assert _hidden_count(caplog, "HiddenTextPages") == [2]
+    assert INJECTION not in caplog.text and "Nguyen" not in caplog.text
+
+
+def test_hidden_text_ocr_pages_metric_is_zero_for_normal_pdf(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level("INFO", logger="medilens.worker")
+    assert extract_text_layer(make_pdf([LINE, LINE])) is not None
+    assert _hidden_count(caplog) == [0]

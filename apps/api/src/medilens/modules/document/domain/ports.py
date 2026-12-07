@@ -81,8 +81,9 @@ class DocumentRepository(Protocol):
 
     def has_duplicate(self, profile_id: UUID, sha256: str, excluding: UUID) -> bool: ...
 
-    def mark_uploaded(self, document_id: UUID, sha256: str) -> None:
-        """Raises DuplicateDocument when a concurrent upload won the unique index."""
+    def mark_uploaded(self, document_id: UUID, sha256: str) -> bool:
+        """False when the document was no longer pending (a concurrent complete won: publish no
+        second event). Raises DuplicateDocument when a concurrent upload won the unique index."""
 
     def mark_rejected(self, document_id: UUID) -> None: ...
 

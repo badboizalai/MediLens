@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     env: Env = "local"
     log_level: str = "INFO"
     database_url: str = "postgresql+psycopg://medilens:medilens_dev@localhost:5432/medilens"
+    # analytics.product_events belongs to the analytics job; DSR erase needs a role that may DELETE
+    analytics_database_url: str = ""  # empty = database_url
+    marts_pseudo_salt: str = ""  # same secret as the mart job (data/marts/run.py)
     redis_url: str = "redis://localhost:6379/0"
     # Same env vars the identity module reads; declared here so non-local starts fail fast.
     oidc_issuer: str = Field("", validation_alias="MEDILENS_OIDC_ISSUER")

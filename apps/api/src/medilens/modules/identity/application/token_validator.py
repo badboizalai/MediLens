@@ -1,9 +1,10 @@
 """Validate an OIDC access token and map it to a Principal (API only validates; PKCE lives in web/BFF).
 
-Rule (always): RS256 + known `kid`, `exp`/`iss`/`sub` present, `iss` == configured issuer, and any
+Rule (always): RS256 + known `kid`, `exp`/`iat`/`iss`/`sub` present, `exp - iat` <= 15 min, `iss` == configured issuer, and any
 `token_use` other than "access" (e.g. a Cognito ID token) is rejected. Then, by profile:
 - `client_ids` configured (Cognito, required outside local): `token_use` == "access" and
   `client_id` in the allowlist; `aud` is not checked because Cognito access tokens have none.
+A token whose `iat` is at or before the subject's sign-out-all cutoff (SEC-ID-07) is rejected.
 - `client_ids` empty (local Keycloak / DAST IdP only): `aud` == configured audience.
 """
 
@@ -14,6 +15,8 @@ from typing import Any
 import jwt
 
 from medilens.shared.auth import InvalidToken, Principal
+
+MAX_TOKEN_LIFETIME_SECONDS = 900  # SEC-ID-04: matches the 15-minute Cognito access-token validity
 
 # Resolves the signing key for a token's `kid`; raises KeyError if unknown.
 KeyResolver = Callable[[str], Any]
@@ -41,9 +44,15 @@ def _dig(claims: dict[str, Any], path: str) -> Any:
 
 
 class TokenValidator:
-    def __init__(self, config: ValidatorConfig, resolve_key: KeyResolver) -> None:
+    def __init__(
+        self,
+        config: ValidatorConfig,
+        resolve_key: KeyResolver,
+        revoked_after: Callable[[str], int | None] = lambda _sub: None,
+    ) -> None:
         self._cfg = config
         self._resolve_key = resolve_key
+        self._revoked_after = revoked_after  # SEC-ID-07: sign-out-all cutoff for the subject
 
     def validate(self, token: str) -> Principal:
         cfg = self._cfg
@@ -60,14 +69,19 @@ class TokenValidator:
                 issuer=cfg.issuer,
                 audience=None if cfg.client_ids else cfg.audience,
                 leeway=cfg.leeway_seconds,
-                options={"require": ["exp", "iss", "sub"], "verify_aud": not cfg.client_ids},
+                options={"require": ["exp", "iat", "iss", "sub"], "verify_aud": not cfg.client_ids},
             )
+            if claims["exp"] - claims["iat"] > MAX_TOKEN_LIFETIME_SECONDS:
+                raise InvalidToken("lifetime exceeds cap")
             if claims.get("token_use", "access") != "access":
                 raise InvalidToken("not an access token")
             if cfg.client_ids and (
                 claims.get("token_use") != "access" or claims.get("client_id") not in cfg.client_ids
             ):
                 raise InvalidToken("token_use or client_id not allowed")
+            cutoff = self._revoked_after(str(claims["sub"]))
+            if cutoff is not None and claims["iat"] <= cutoff:
+                raise InvalidToken("issued before sign-out of all devices")
         except InvalidToken:
             raise
         except (jwt.PyJWTError, KeyError, ValueError) as exc:

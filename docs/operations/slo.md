@@ -9,6 +9,8 @@ Window: 30 days rolling. Source of truth for targets: NFR-01..NFR-04, NFR-06, NF
 | document-processing | Documents reaching a terminal-for-pipeline state within 2 min of upload / documents uploaded | 95% | 5% of documents | NFR-04 | app metric; proxy: jobs queue `ApproximateAgeOfOldestMessage` |
 | pipeline-durability | Uploaded documents not lost or stuck in a DLQ / uploaded documents | 100% of accepted uploads (0 loss) | 0; any DLQ message is a ticket | NFR-06 | SQS DLQ depth |
 | worker-capacity | Minutes with running ECS tasks == desired / minutes | 99.5% | 0.5% of minutes | NFR-01, NFR-04 | ECS Container Insights |
+| ai-gateway-availability | Provider attempts that do not fail (error, timeout, circuit open) / attempts (alarm proxy: failure ratio) | 99.5% (catalog) | 0.5% of attempts | catalog | `MediLens/AiGateway` `AiProviderFailure` (1 fail / 0 ok) |
+| ai-cost-guardrail | Days with spend <= daily budget / days | 100% (alert at 80%) | 0 | NFR-15 | `MediLens/AiGateway` `AiCostUsd` |
 
 ## Alarm to SLO map
 
@@ -19,6 +21,10 @@ Window: 30 days rolling. Source of truth for targets: NFR-01..NFR-04, NFR-06, NF
 | jobs-queue-oldest-message-age | document-processing | `docs/runbooks/queue-oldest-message-age.md` |
 | jobs-dlq-not-empty, api-events-dlq-not-empty, rds-free-storage-low | pipeline-durability | `docs/runbooks/dlq-not-empty.md`, `docs/runbooks/rds-free-storage-low.md` |
 | ecs-api-running-below-desired, ecs-worker-running-below-desired | worker-capacity | `docs/runbooks/ecs-running-below-desired.md` |
+| ai-gateway-availability | ai-gateway availability | `docs/runbooks/ai-provider-fallback.md` |
+| ai-budget-warning, ai-daily-budget | ai-cost-guardrail | `docs/runbooks/ai-cost-daily-budget.md` |
+
+AI alarms: alarmed in Terraform, not applied; prod only (`enable_ai_cost_monitoring`). Assumptions (VERIFY): the failure-ratio threshold is 5% (`ai_gateway_failure_ratio_threshold`), not the 0.5% budget, until real traffic exists; the daily budget is the 1 USD placeholder. Decided by AI under owner's full authority 2026-12-05, owner may revert.
 
 ## Burn-rate alert policy
 

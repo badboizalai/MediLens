@@ -48,6 +48,10 @@ class PaddleVietOcrEngine:
                 else Cfg.load_config_from_name("vgg_transformer")
             )
             cfg["device"] = "cpu"
+            if weights := os.environ.get(
+                "VIETOCR_WEIGHTS"
+            ):  # local checksum-verified file; no weight-host contact
+                cfg["weights"] = weights
             cfg["predictor"]["beamsearch"] = False
             cfg["cnn"]["pretrained"] = False
             self._rec = Predictor(cfg)

@@ -29,12 +29,11 @@ jobs:
       - run: make api-client-check
   worker-ocr:
     runs-on: ubuntu-latest
-    # shortcut: non-blocking while the external VietOCR weight host fails TLS verification (SSLCertVerificationError); make blocking once weights are cached/baked (see #382 image).
-    continue-on-error: true
     env:
       # CPU-only torch wheels (same as apps/worker/Dockerfile); avoids CUDA downloads.
       UV_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
       UV_INDEX_STRATEGY: unsafe-best-match
+      VIETOCR_WEIGHTS: ${{ github.workspace }}/.cache/vgg_transformer.pth
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
@@ -44,8 +43,11 @@ jobs:
         with:
           path: |
             ~/.paddleocr
-            /tmp/vgg_transformer.pth
-          key: ocr-models-${{ hashFiles('apps/worker/pyproject.toml') }}
+            .cache/vgg_transformer.pth
+          # the script holds the pinned SHA-256 + URL, so the key changes when the pin does
+          key: ocr-models-${{ hashFiles('apps/worker/pyproject.toml', 'apps/worker/scripts/fetch_vietocr_weights.py') }}
+      # pinned HF mirror + SHA-256 check (vocr.vn has an expired TLS cert); no-op when the cached file verifies
+      - run: mkdir -p .cache && python3 apps/worker/scripts/fetch_vietocr_weights.py "$VIETOCR_WEIGHTS"
       # download models outside the burned-in OCR timeout (cold runner)
       - run: uv run --project apps/worker --extra ocr python -c "from medilens_worker.ocr.adapters import PaddleVietOcrEngine as E; E().load()"
       - run: uv run --project apps/worker --extra ocr pytest apps/worker/tests/ocr apps/worker/tests/imaging -q

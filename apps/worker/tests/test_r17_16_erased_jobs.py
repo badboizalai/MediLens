@@ -7,7 +7,8 @@ import pytest
 from medilens_worker.jobs.registry import JobSpec
 from medilens_worker.pipeline.idempotency import InMemoryIdempotencyStore, tombstone_key
 from medilens_worker.pipeline.runner import RetryPolicy, handle
-from medilens_worker.pipeline.state import DocStatus, StatusRepo
+from medilens_worker.pipeline.state import DocStatus, NonRetryable, StatusRepo
+from medilens_worker.queue.events import InMemoryEventSink
 from medilens_worker.queue.memory import InMemoryQueue
 
 DOC = "erased-doc-id-123"
@@ -59,3 +60,19 @@ def test_erased_job_log_has_only_step_and_event(env, caplog):
     q.send(_body())
     assert handle(q, q.receive(), st, store, registry=reg) == "erased"
     _assert_nothing_left(q, st, caplog)
+
+
+def test_erased_while_step_raises_nonretryable_writes_nothing(caplog):
+    q, st, store = InMemoryQueue(), StatusRepo(), InMemoryIdempotencyStore()
+    sink = InMemoryEventSink()
+
+    def boom(_c):
+        store.mark(tombstone_key(DOC))
+        raise NonRetryable()  # default FAILED/non_retryable
+
+    reg = {"document.validate": JobSpec(boom, DocStatus.UPLOADED, DocStatus.VALIDATED)}
+    caplog.set_level(logging.INFO)
+    q.send(_body())
+    assert handle(q, q.receive(), st, store, registry=reg, events=sink) == "erased"
+    _assert_nothing_left(q, st, caplog)
+    assert not sink.events

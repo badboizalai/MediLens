@@ -19,7 +19,7 @@ _PATTERNS: list[tuple[str, re.Pattern[str], bool]] = [
         "PATIENT_CODE",
         re.compile(
             r"(?i)\b(?:mã\s*(?:bn|bệnh nhân|y tế|hồ sơ)|mrn|patient\s*id|record\s*(?:no|number|#))"
-            r"[:\s#.]*([A-Z0-9][A-Z0-9-]{3,})"
+            r"[:\s#.–-]*([A-Z0-9][A-Z0-9-]{3,})"
         ),
         True,
     ),
@@ -47,7 +47,7 @@ _PATTERNS: list[tuple[str, re.Pattern[str], bool]] = [
     (
         "ADDRESS_HINT",
         re.compile(
-            r"(?i)\b(?:số\s*\d+[\w/]*\s+)?(?:đường|phố|phường|quận|huyện|xã|thôn|"
+            r"(?i)\b(?:số\s*\d+[\w/]*\s+)?(?<!tháo )(?:đường|phố|phường|quận|huyện|xã|thôn|"
             r"ward|district|street)\s+[\wÀ-ỹ]+(?:[\s,]+[\wÀ-ỹ]+){0,3}"
         ),
         False,

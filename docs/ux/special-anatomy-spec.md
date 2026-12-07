@@ -165,3 +165,20 @@ Existing: HZ-010 (resected organ drawn), HZ-001, HZ-002, HZ-003, HZ-009 (colour-
 - Mapping `removed` (plan) to `resected` (this spec) needs T174 confirmation.
 - A situs inversus mesh is deferred; v1.5 uses banner plus 2D.
 - VI/EN strings need the Technical Writer and CSO pass (HZ-016). Not clinically reviewed; this file is a draft.
+
+## 8. Contract reconciliation (S18-T178)
+
+The merged code differs from the names above. The code is the contract; sections 1 to 7 are kept as written. Sources: `apps/api/src/medilens/modules/patient/domain/models.py` and `api/router.py` (#220), `apps/web/src/features/viewer/variants.ts` (#228), `packages/anatomy-assets` (#208). CSO questions on each gap: `safety/reviews/special-anatomy-kit.md`.
+
+| Spec name | Code name | Difference |
+| --- | --- | --- |
+| `organ_status` values incl. `unknown` | `OrganStatus`: `present`, `resected`, `transplanted`, `absent_congenital`, `partial` | No `unknown`: an organ with no row is `present`. `organ_status_detail` / `side_not_stated` and `source_text` do not exist. |
+| `status_date` (day/month/year) | `since_year` (1900-2100, nullable) on organ status and device items | Year only; the timeline does not swap ghost and organ by date yet. |
+| `devices[].device_type` | `devices[].kind`: `implant`, `stent`, `pacemaker`, `icd`, `joint_replacement`, `dental_implant`, `other` | Viewer maps `pacemaker`, `icd` to glyph `pacemaker_icd`; `implant`, `other` to `other_implant`. No `plate_screw` kind (its glyph and copy are unused). No `laterality` or `source_ref` on the item. |
+| `variants[].variant_code` | `variants[].code`: `situs_inversus`, `single_kidney`, `horseshoe_kidney`, `dextrocardia`, `other` (+ optional `note` ≤ 200 chars) | `dextrocardia` added (2D first like `situs_inversus`); `supernumerary_tooth` absent; `other_variant` is `other`. No side, so `single_kidney` ghosts nothing. |
+| every item | `source`: `record` or `patient_reported` | Not in the spec; the viewer does not style `patient_reported` items apart yet. |
+| `template_id` `adult_male`, `adult_female`, `child_0_4/5_11/12_17`, `adult_neutral` | viewer `TemplateId`: `male`, `female`, `child`, `default`; files `templates/{male,female,child}/body.glb`, `default` = `glb/body.glb` | One child band (age under 18). Not stored on the profile: derived in the viewer from sex and age, which the profile API does not send yet. |
+| `scale` clamp 50-210 cm, 3-200 kg, factor 0.6-1.2 | `ratio = clamp(value / reference, 0.6, 1.2)` per axis; references in `variants.ts` `REF` | No cm/kg clamp; weight scales the whole model, organs included. Proposals. |
+| Glyphs `glb/glyphs.glb`, `svg/glyphs.svg` | `glb/devices.glb` with `aux_device_<glyph>`; no SVG glyphs | 2D shows devices in the list only. |
+| Variant mesh `<region_code>__variant_<code>` | naming accepted by `tests/assets/test_glb_regions.py`; no such mesh exists | Banner only for every variant. |
+| `region_code` per item | any code in `region-tree.v1.yaml`, group nodes included | Viewer places nothing on a group node (list only). |

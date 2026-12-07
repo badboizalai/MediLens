@@ -40,7 +40,13 @@ class PaddleVietOcrEngine:
                 self._det_clean = PaddleOCR(
                     lang="vi", use_angle_cls=False, show_log=False, det_db_unclip_ratio=UNCLIP_CLEAN
                 )
-            cfg = Cfg.load_config_from_name("vgg_transformer")
+            # The image bakes the merged config (VietOCR otherwise fetches its yml over HTTP on every load).
+            baked = os.environ.get("VIETOCR_CONFIG")
+            cfg = (
+                Cfg.load_config_from_file(baked)
+                if baked
+                else Cfg.load_config_from_name("vgg_transformer")
+            )
             cfg["device"] = "cpu"
             cfg["predictor"]["beamsearch"] = False
             cfg["cnn"]["pretrained"] = False

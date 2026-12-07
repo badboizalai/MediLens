@@ -2,6 +2,7 @@
 
 import re
 from collections.abc import Callable
+from pathlib import Path
 
 import pytest
 
@@ -22,7 +23,9 @@ def test_daily_schedule_runs_integrity_command_in_private_subnets(
     assert '"medilens.modules.audit.infra.integrity"' in task
     assert "var.api_image" in task
     assert "MEDILENS_AUDIT_ANCHOR_BUCKET" in task
-    assert "module.api.task_role_arn" in task  # the role the audit bucket policy allows
+    assert "task_role_arn            = aws_iam_role.audit_integrity_task.arn" in task
+    assert "execution_role_arn       = aws_iam_role.audit_integrity_execution.arn" in task
+    assert "module.api.task_role_arn" not in task and "module.api.execution_role_arn" not in task
     target = tf(_f(env), 'resource "aws_cloudwatch_event_target" "audit_integrity"')
     assert "module.network.app_subnet_ids" in target
     assert "module.network.app_security_group_id" in target
@@ -41,7 +44,9 @@ def test_events_role_is_least_privilege(tf: Callable[[str, str], str], env: str)
     assert "ecs:cluster" in run
     assert 'actions   = ["iam:PassRole"]' in passrole
     assert re.search(
-        r"resources = \[module\.api\.task_role_arn, module\.api\.execution_role_arn\]", passrole
+        r"resources = \[aws_iam_role\.audit_integrity_task\.arn, "
+        r"aws_iam_role\.audit_integrity_execution\.arn\]",
+        passrole,
     )
     assert "ecs-tasks.amazonaws.com" in passrole
     assert not re.search(r'resources\s*=\s*\["\*"\]', pol)
@@ -70,3 +75,28 @@ def test_failure_rule_has_scoped_log_target(tf: Callable[[str, str], str], env: 
     assert not re.search(r'resources\s*=\s*\[[^\]]*"\*"', pol)
     rp = tf(_f(env), 'resource "aws_cloudwatch_log_resource_policy" "audit_integrity_failed"')
     assert "audit_integrity_failed_logs" in rp
+
+
+@pytest.mark.parametrize("env", ENVS)
+def test_task_role_is_dedicated_and_scoped_to_audit_anchor(
+    tf: Callable[[str, str], str], env: str
+) -> None:
+    """R17-25: not the api role; no PHI key; no "*"; the audit key is granted to the new role only."""
+    pol = tf(_f(env), 'data "aws_iam_policy_document" "audit_integrity_task"')
+    assert "*" not in re.sub(r'/audit-anchors/\*"', "", pol)
+    assert 'kms_key_arns["audit"]' in pol and "phi" not in pol
+    assert 'bucket_arns["audit"]' in pol
+    acts = set(re.findall(r'"((?:s3|kms):[A-Za-z*]+)"', pol))
+    assert acts == {
+        "s3:ListBucket",
+        "s3:GetObject",
+        "s3:PutObject",
+        "kms:Decrypt",
+        "kms:GenerateDataKey",
+    }
+    attach = tf(_f(env), 'resource "aws_iam_role_policy" "audit_integrity_task"')
+    assert "aws_iam_role.audit_integrity_task.id" in attach
+    storage = (
+        Path(__file__).resolve().parents[2] / f"infra/terraform/envs/{env}/storage.tf"
+    ).read_text()
+    assert "audit_role_arns      = [aws_iam_role.audit_integrity_task.arn]" in storage

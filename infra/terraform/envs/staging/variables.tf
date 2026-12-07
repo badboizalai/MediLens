@@ -23,3 +23,9 @@ variable "kms_admin_role_arns" {
   type        = list(string)
   description = "Roles that administer (not use) the storage CMKs; the keys have no account-root statement."
 }
+
+variable "ses_source_arn" {
+  type        = string
+  default     = ""
+  description = "Verified SES identity ARN for Cognito takeover-risk emails (SEC-ID-08). Empty skips the risk configuration."
+}

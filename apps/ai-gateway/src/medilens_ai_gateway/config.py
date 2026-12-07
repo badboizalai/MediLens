@@ -17,6 +17,8 @@ DEFAULT_ESCALATION_THRESHOLD = 0.7  # BR-012: fields below 0.7 need user confirm
 DEFAULT_DAILY_TOKEN_QUOTA = (
     50_000  # SEC-AI-07: input+output tokens per user per UTC day (assumption)
 )
+DEFAULT_BREAKER_FAILURES = 5  # SEC-AI-07: consecutive provider failures/timeouts that open it
+DEFAULT_BREAKER_COOLDOWN_S = 30.0  # open time before one half-open probe (assumption)
 
 
 @dataclass(frozen=True)
@@ -39,6 +41,8 @@ class GatewayConfig:
     escalation_threshold: float = DEFAULT_ESCALATION_THRESHOLD
     daily_token_quota: int = DEFAULT_DAILY_TOKEN_QUOTA
     provider_allowlist: frozenset[str] = frozenset()
+    breaker_failures: int = DEFAULT_BREAKER_FAILURES
+    breaker_cooldown_s: float = DEFAULT_BREAKER_COOLDOWN_S
 
 
 def load_config(path: Path | str = DEFAULT_PATH) -> GatewayConfig:
@@ -52,6 +56,8 @@ def load_config(path: Path | str = DEFAULT_PATH) -> GatewayConfig:
         cache_ttl_s=int(raw.get("cache_ttl_s", 3600)),
         provider_allowlist=frozenset(raw["allowlist"].get("providers", [])),
         provider=raw.get("providers", {}).get("default", "stub"),
+        breaker_failures=int(raw.get("breaker_failures", DEFAULT_BREAKER_FAILURES)),
+        breaker_cooldown_s=float(raw.get("breaker_cooldown_s", DEFAULT_BREAKER_COOLDOWN_S)),
         tier_s_model=os.environ.get("AI_GATEWAY_TIER_S_MODEL")
         or raw.get("tier_s_model", raw["default_model"]),
         tier_m_model=os.environ.get("AI_GATEWAY_TIER_M_MODEL")

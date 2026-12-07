@@ -4,6 +4,7 @@ S3 objects are deleted before the caller commits: if S3 fails the DB rolls back 
 erasure can simply be retried (deletes are idempotent).
 """
 
+import hashlib
 from typing import Any
 from uuid import UUID
 
@@ -66,11 +67,33 @@ class SqlDocumentDsr:
             text("DELETE FROM worker.document_status WHERE document_id = ANY(:ids)"),
             {"ids": [str(i) for i in ids]},
         )
+        for i in map(str, ids):
+            self._tombstone(i)
         prefixes = [f"quarantine/{profile_id}/"]
         prefixes += [p.format(i) for i in ids for p in _PER_DOC_PREFIXES]
         for prefix in prefixes:
             self._storage.delete_prefix(prefix)
         self._erased_prefixes += prefixes
+
+    def _tombstone(self, doc_id: str) -> None:
+        """Worker guard (R13-D75/D79): app_rw cannot DELETE worker.idempotency_keys, so the
+        '<doc>:<step>:<n>' keys are renamed to a hash of the id and one tombstone is added;
+        the worker drops jobs of a tombstoned document and never recreates its status."""
+        tomb = "erased:" + hashlib.sha256(doc_id.encode()).hexdigest()  # = worker tombstone_key
+        self._s.execute(
+            text(
+                "UPDATE worker.idempotency_keys SET key = :t || substr(key, :n) "
+                "WHERE key LIKE :d || ':%'"
+            ),
+            {"t": tomb, "n": len(doc_id) + 1, "d": doc_id},
+        )
+        self._s.execute(
+            text(
+                "INSERT INTO worker.idempotency_keys (key, done) VALUES (:t, true) "
+                "ON CONFLICT (key) DO NOTHING"
+            ),
+            {"t": tomb},
+        )
 
     def leftovers(self, profile_ids: list[UUID]) -> list[str]:
         out = [

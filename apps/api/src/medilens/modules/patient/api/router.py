@@ -71,6 +71,7 @@ class VariantItem(_Item):
 
 
 class Anatomy(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     organ_status: Annotated[list[OrganStatusItem], Field(max_length=MAX_ITEMS)]
     devices: Annotated[list[DeviceItem], Field(max_length=MAX_ITEMS)]
     variants: Annotated[list[VariantItem], Field(max_length=MAX_ITEMS)]

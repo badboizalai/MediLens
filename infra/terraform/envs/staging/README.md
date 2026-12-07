@@ -27,3 +27,6 @@ Known limits: (F6) S3 policy cannot deny overwrite of an existing key; versionin
 
 ## api-events (ADR-0005)
 `module.api_events_queue` (+ DLQ and DLQ-not-empty alarm) carries worker status/result events (ids only). Tasks read `API_EVENTS_QUEUE_URL`; extraction results use `extractions/*` in the phi bucket. Not applied: no AWS credentials.
+
+## runtime config (R17-19)
+api gets `DATABASE_URL`, `REDIS_URL` (secrets) and `MEDILENS_OIDC_REVOCATION_BACKEND`/`RATE_LIMIT_BACKEND=redis`; worker gets `WORKER_DATABASE_URL` (secret). `cache.tf` adds a Redis replication group (TLS, AUTH, CMK; reachable only from the app SG) which COSTS MONEY once applied: owner action. Cognito `AdminUserGlobalSignOut` + user-pool env wiring waits for SEC-ID-07 (#454).

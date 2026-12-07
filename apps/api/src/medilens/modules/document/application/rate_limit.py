@@ -37,6 +37,9 @@ class UsageLimiter(Protocol):
 
     def release(self, key: str) -> None: ...
 
+    def erase_subject(self, subject: str) -> None:
+        """DSR: forget every counter whose key ends with ':<subject>'."""
+
 
 class InMemoryLimiter:
     def __init__(self, now: Callable[[], float] = time.monotonic) -> None:
@@ -65,6 +68,12 @@ class InMemoryLimiter:
     def release(self, key: str) -> None:
         with self._lock:
             self._open[key] = max(0, self._open[key] - 1)
+
+    def erase_subject(self, subject: str) -> None:
+        with self._lock:
+            for d in (self._hits, self._open):
+                for k in [k for k in d if k.endswith(":" + subject)]:
+                    del d[k]
 
 
 def check_upload_allowed(

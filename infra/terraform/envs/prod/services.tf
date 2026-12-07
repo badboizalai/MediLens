@@ -69,7 +69,7 @@ resource "aws_security_group" "alb" {
 
 resource "aws_security_group" "db" {
   name_prefix = "${local.name}-db-"
-  description = "RDS: 5432 from app and worker only"
+  description = "App RDS (no PHI store): 5432 from app and worker only"
   vpc_id      = module.network.vpc_id
   tags        = merge(local.tags, { Name = "${local.name}-db" })
   lifecycle { create_before_destroy = true }
@@ -134,7 +134,7 @@ resource "aws_vpc_security_group_egress_rule" "client_to_db" {
 
 resource "aws_vpc_security_group_egress_rule" "client_https" {
   description       = "client https"
-  for_each          = { app = module.network.app_security_group_id, worker = module.network.worker_security_group_id }
+  for_each          = { app = module.network.app_security_group_id }
   security_group_id = each.value
   ip_protocol       = "tcp"
   from_port         = 443
@@ -189,14 +189,52 @@ module "alb" {
 }
 
 # ---------- Services ----------
+locals {
+  dsr_phi_prefixes = ["raw", "pre", "ocr", "extractions", "retake", "ct"] # keep in sync with dsr.py _PER_DOC_PREFIXES
+}
+
 data "aws_iam_policy_document" "api_task" {
+  # SEC-ID-07: sign out all devices; exactly this action on this pool.
+  statement {
+    actions   = ["cognito-idp:AdminUserGlobalSignOut"]
+    resources = [module.identity.user_pool_arn]
+  }
   statement {
     actions   = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:ChangeMessageVisibility", "sqs:GetQueueAttributes"]
     resources = [module.api_events_queue.queue_arn]
   }
   statement {
-    actions   = ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"]
+    actions   = ["s3:PutObject", "s3:GetObject", "s3:DeleteObject", "s3:DeleteObjectVersion", "s3:AbortMultipartUpload"]
     resources = ["${local.quarantine_arn}/quarantine/*"]
+  }
+  # DSR erase (R14-03): the buckets are versioned, so erase lists and deletes every version and
+  # delete marker per user-data prefix, and aborts open multipart uploads. No KMS change needed.
+  statement {
+    actions   = ["s3:DeleteObject", "s3:DeleteObjectVersion", "s3:AbortMultipartUpload"]
+    resources = [for p in local.dsr_phi_prefixes : "${local.phi_arn}/${p}/*"]
+  }
+  statement {
+    actions   = ["s3:ListBucket", "s3:ListBucketVersions"]
+    resources = [local.quarantine_arn]
+    condition {
+      test     = "StringLike"
+      variable = "s3:prefix"
+      values   = ["quarantine/*"]
+    }
+  }
+  statement {
+    actions   = ["s3:ListBucket", "s3:ListBucketVersions"]
+    resources = [local.phi_arn]
+    condition {
+      test     = "StringLike"
+      variable = "s3:prefix"
+      values   = [for p in local.dsr_phi_prefixes : "${p}/*"]
+    }
+  }
+  # shortcut: ListBucketMultipartUploads has no s3:prefix condition key, so bucket-wide; narrow if S3 adds one.
+  statement {
+    actions   = ["s3:ListBucketMultipartUploads"]
+    resources = [local.quarantine_arn, local.phi_arn]
   }
   statement {
     actions   = ["s3:GetObject"]
@@ -204,7 +242,7 @@ data "aws_iam_policy_document" "api_task" {
   }
   statement {
     actions   = ["kms:GenerateDataKey", "kms:Decrypt"]
-    resources = [module.storage.kms_key_arns["quarantine"], module.storage.kms_key_arns["phi"]]
+    resources = [module.storage.kms_key_arns["quarantine"], module.storage.kms_key_arns["phi_docs"]]
   }
   statement {
     actions   = ["sqs:SendMessage", "sqs:GetQueueAttributes"]
@@ -248,7 +286,7 @@ data "aws_iam_policy_document" "worker_task" {
   }
   statement {
     actions   = ["kms:GenerateDataKey", "kms:Decrypt"]
-    resources = [module.storage.kms_key_arns["quarantine"], module.storage.kms_key_arns["phi"]]
+    resources = [module.storage.kms_key_arns["quarantine"], module.storage.kms_key_arns["phi_docs"]]
   }
   statement {
     actions   = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:ChangeMessageVisibility", "sqs:GetQueueAttributes"]
@@ -289,14 +327,23 @@ module "api" {
     API_EVENTS_QUEUE_URL = module.api_events_queue.queue_url
     MEDILENS_S3_BUCKET   = module.storage.bucket_names["quarantine"]
     # Result bucket for extractions/* (ADR-0005).
-    EXTRACTION_RESULTS_BUCKET = module.storage.bucket_names["phi"]
-    MEDILENS_OIDC_ISSUER      = module.identity.issuer_url
-    MEDILENS_OIDC_CLIENT_IDS  = jsonencode([module.identity.client_id])
-    MEDILENS_OIDC_JWKS_URL    = "${module.identity.issuer_url}/.well-known/jwks.json"
-    PHI_SERVICE_URL           = var.phi_service_url
+    EXTRACTION_RESULTS_BUCKET  = module.storage.bucket_names["phi"]
+    MEDILENS_OIDC_ISSUER       = module.identity.issuer_url
+    MEDILENS_OIDC_USER_POOL_ID = module.identity.user_pool_id
+    MEDILENS_OIDC_CLIENT_IDS   = jsonencode([module.identity.client_id])
+    MEDILENS_OIDC_JWKS_URL     = "${module.identity.issuer_url}/.well-known/jwks.json"
+    PHI_SERVICE_URL            = var.phi_service_url
+    # R17-19: shared state; per-process memory would miss a revoke or a rate hit on another task.
+    MEDILENS_OIDC_REVOCATION_BACKEND = "redis"
+    RATE_LIMIT_BACKEND               = "redis"
   }
-  secrets = { PHI_SERVICE_SECRET = var.phi_service_secret_arn }
-  tags    = local.tags
+  # The code has no RDS IAM-auth token flow (core/db.py reads DATABASE_URL), so the login URL comes from Secrets Manager.
+  secrets = {
+    PHI_SERVICE_SECRET = var.phi_service_secret_arn
+    DATABASE_URL       = var.api_database_url_secret_arn
+    REDIS_URL          = var.redis_url_secret_arn
+  }
+  tags = local.tags
 }
 
 module "worker" {
@@ -320,10 +367,27 @@ module "worker" {
     # F1: never promote an upload without a clean GuardDuty verdict.
     WORKER_REQUIRE_MALWARE_SCAN = "true"
     EXTRACTION_RESULTS_BUCKET   = module.storage.bucket_names["phi"]
-    PHI_KMS_KEY_ID              = module.storage.kms_key_arns["phi"]
+    PHI_KMS_KEY_ID              = module.storage.kms_key_arns["phi_docs"]
     AI_GATEWAY_URL              = var.ai_gateway_url
     WORKER_TENANT_ID            = "medilens-prod"
   }
-  secrets = { AI_GATEWAY_SERVICE_SECRET = var.ai_gateway_secret_arn }
-  tags    = local.tags
+  # The worker reads WORKER_DATABASE_URL (apps/worker storage), not DB_HOST.
+  secrets = {
+    AI_GATEWAY_SERVICE_SECRET = var.ai_gateway_secret_arn
+    WORKER_DATABASE_URL       = var.worker_database_url_secret_arn
+  }
+  tags = local.tags
+}
+
+variable "audit_integrity_database_url_secret_arn" {
+  type        = string
+  description = "Secret holding DATABASE_URL (SQLAlchemy URL, read-only app_ro login) for the audit-integrity job."
+}
+variable "api_database_url_secret_arn" {
+  type        = string
+  description = "Secret holding DATABASE_URL (SQLAlchemy URL, medilens_app login) for the api."
+}
+variable "worker_database_url_secret_arn" {
+  type        = string
+  description = "Secret holding WORKER_DATABASE_URL (medilens_worker login) for the worker."
 }

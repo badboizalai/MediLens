@@ -10,6 +10,7 @@ from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import dataclass, field, replace
 
 from .cache import SemanticCache
+from .circuit import CircuitBreaker, CircuitOpen
 from .config import GatewayConfig
 from .fallback import FallbackSwitch
 from .guardrails import check_input, check_output
@@ -101,6 +102,7 @@ class Gateway:
         self.total_tokens = 0
         self._docs: dict[str, DocumentUsage] = {}
         self._pool = ThreadPoolExecutor(max_workers=4)
+        self._breakers: dict[str, CircuitBreaker] = {}
 
     def cache_key(self, req: CompletionRequest, model: str, redacted: str) -> str:
         """Scoped by tenant + profile + prompt version + model (O-02, A-09); only a hash is kept."""
@@ -190,11 +192,19 @@ class Gateway:
             cost_usd=first.cost_usd + second.cost_usd,
         )
 
-    def _active_provider(self) -> Provider:
+    def _active_provider(self) -> tuple[str, Provider]:
         name = self.fallback.provider() if self.fallback else None
         if name in self.config.provider_allowlist and name in self.fallback_providers:
-            return self.fallback_providers[name]
-        return self.provider
+            return name, self.fallback_providers[name]
+        return "primary", self.provider
+
+    def _breaker_for(self, name: str) -> CircuitBreaker:
+        if name not in self._breakers:
+            c = self.config
+            self._breakers[name] = CircuitBreaker(
+                c.breaker_failures, c.breaker_cooldown_s, self.clock
+            )
+        return self._breakers[name]
 
     def _check_allowed(self, model: str) -> None:
         if model not in self.config.allowlist:
@@ -215,8 +225,19 @@ class Gateway:
             emit_metrics(AiCostUsd=0.0, AiCacheHit=1)
             return replace(hit[1], cached=True, cost_usd=0.0, tier=tier)
 
+        name, provider = self._active_provider()
+        breaker = self._breaker_for(name)
+        try:
+            breaker.allow()  # open: fail fast, no provider call
+        except CircuitOpen as exc:
+            emit_metrics(
+                AiProviderFailure=1
+            )  # availability SLO: 1 per failed attempt, 0 per success
+            raise GatewayError(
+                "provider_unavailable", "provider circuit open", exc.retry_after_s
+            ) from exc
         future = self._pool.submit(
-            self._active_provider().complete,
+            provider.complete,
             model=model,
             prompt=redacted,
             max_output_tokens=req.max_output_tokens,
@@ -225,10 +246,16 @@ class Gateway:
             result: ProviderResult = future.result(timeout=self.config.timeout_s)
         except FutureTimeout as exc:
             future.cancel()
+            breaker.failure()
+            emit_metrics(AiProviderFailure=1)
             raise GatewayError("provider_timeout", "provider call timed out") from exc
         except Exception as exc:
+            breaker.failure()
+            emit_metrics(AiProviderFailure=1)
             raise GatewayError("provider_error", "provider call failed") from exc
 
+        breaker.success()
+        emit_metrics(AiProviderFailure=0)
         out = self._redact(result.text, "response")
         cost = self._cost(model, result)
         self.total_cost_usd += cost

@@ -42,6 +42,17 @@
         "securityhub:DisassociateFromAdministratorAccount"
       ],
       "Resource": "*"
+    },
+    {
+      "Sid": "DenySnapshotAndImageSharing",
+      "Effect": "Deny",
+      "Action": [
+        "rds:ModifyDBSnapshotAttribute",
+        "rds:ModifyDBClusterSnapshotAttribute",
+        "ec2:ModifySnapshotAttribute",
+        "ec2:ModifyImageAttribute"
+      ],
+      "Resource": "*"
     }
   ]
 }

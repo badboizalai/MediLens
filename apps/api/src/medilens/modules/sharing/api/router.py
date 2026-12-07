@@ -25,6 +25,7 @@ _PROBLEMS = {
 
 
 class ShareCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     grantee_user_id: UUID
     expires_in_hours: int = Field(ge=1, le=MAX_EXPIRES_HOURS)
 

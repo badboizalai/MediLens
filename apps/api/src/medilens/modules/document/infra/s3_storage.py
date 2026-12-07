@@ -216,8 +216,16 @@ class S3DsrStorage:
     def list_prefix(self, prefix: str) -> list[str]:
         return sorted({v["Key"] for b in self._buckets for v in self._versions(b, prefix)})
 
+    def _abort_multipart(self, bucket: str, prefix: str) -> None:
+        pages = self._client.get_paginator("list_multipart_uploads").paginate(
+            Bucket=bucket, Prefix=prefix
+        )
+        for u in (u for p in pages for u in p.get("Uploads", [])):
+            self._client.abort_multipart_upload(Bucket=bucket, Key=u["Key"], UploadId=u["UploadId"])
+
     def delete_prefix(self, prefix: str) -> None:
         for b in self._buckets:
+            self._abort_multipart(b, prefix)  # open uploads hold bytes that versions do not list
             objs = self._versions(b, prefix)
             for i in range(0, len(objs), 1000):  # DeleteObjects limit
                 self._client.delete_objects(Bucket=b, Delete={"Objects": objs[i : i + 1000]})

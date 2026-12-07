@@ -375,12 +375,15 @@ Decisions (AI-decided, owner may revert): the "remaining 3 untested rows" (SEC-I
 | ID | Task | Model / effort | Status | Branch | PR | Rounds |
 | --- | --- | --- | --- | --- | --- | --- |
 | R17-01 | Build SEC-ID-07 sign out all devices + sessions | sonnet / medium | in-progress | fix/R17-01-sec-id-07 | | |
-| R17-02 | Build SEC-ID-08 new device/country email alert | sonnet / medium | in-progress | fix/R17-02-sec-id-08 | | |
+| R17-02 | Build SEC-ID-08 new device/country email alert | sonnet / medium | done (merged; risk config gated on ses_source_arn; password/MFA-change mail = owner action) | fix/R17-02-sec-id-08 | #441 | 1 |
 | R17-03 | Build SEC-AP-07a promote only scanned VersionId | sonnet / medium | in-progress | fix/R17-03-sec-ap-07a | | |
-| R17-04 | FE-SEC-04 no PHI in URL queries/analytics/RUM | sonnet / medium | in-progress | test/R17-04-fe-sec-04 | | |
+| R17-04 | FE-SEC-04 no PHI in URL queries/analytics/RUM | sonnet / medium | changes-requested (R2 sonnet/low: trim allowlist, word-boundary regex) | test/R17-04-fe-sec-04 | #439 | 2 |
 | R17-05 | Partial: identity ID-02,03,04,05,06,09 | sonnet / medium | in-progress | test/R17-05-partial-identity | | |
 | R17-06 | Partial: upload/boundary AP-06,AP-07,AR-01,AR-03,AR-09 | sonnet / medium | in-progress | test/R17-06-partial-upload-boundary | | |
-| R17-07 | Partial: AI gateway AI-01,AI-07,AI-08 | sonnet / medium | in-progress | test/R17-07-partial-ai | | |
+| R17-07 | Partial: AI gateway AI-01,AI-07,AI-08 | sonnet / medium | in-progress | fix/R17-07-partial-ai | | |
 | R17-08 | Partial: audit/authz/crypto AZ-06,LG-01,AR-05,AR-06,AR-07 | sonnet / medium | in-progress | test/R17-08-partial-audit-authz | | |
 | R17-09 | Partial: web DP-09,AP-03,AP-05 | sonnet / medium | in-progress | test/R17-09-partial-web | | |
-| R17-10 | Partial: data-protection IaC DP-01,DP-02,DP-04,DP-07,IN-06 | sonnet / medium | in-progress | test/R17-10-partial-dp-iac | | |
+| R17-10 | Partial: data-protection IaC DP-01,DP-02,DP-04,DP-07,IN-06 | sonnet / medium | done (merged; EBS default CMK, Access Analyzer, 3 Config rules, WAF query_string redaction; all stay partial) | fix/R17-10-partial-dp-iac | #440 | 1 |
+| R17-11 | SEC-AI-02 recall set >= 2000 synthetic spans + Wilson CI (Run 16 gap: 300 same-team spans, no CI) | sonnet / medium | in-progress | test/R17-11-redaction-recall-ci | | |
+Crash 06:50: parent session died with all workers. Resumed 06:58: R17-01, 03, 05, 06, 07, 08, 09, 11 restarted in their own worktrees (sonnet/medium; uncommitted work kept, suspected unrestored mutations flagged to each worker). Stale worktrees from Runs 9-15 and merged R17 ones removed (all pushed; test/S18-T177-special-anatomy-set kept: unpushed commit, no PR).
+Merged batch 1: #441, #440 (python, web, Semgrep green). Follow-up (from #440 review): when gpu-worker or llm-serving is wired into an env, grant the AutoScaling service-linked role use of the data CMK (account default EBS key) or set kms_key_id.

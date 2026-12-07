@@ -165,3 +165,20 @@ def test_qa_fast_fail_does_not_charge_quota(setup):
         ask(g, 7, traffic="qa")
     assert e.value.code == "provider_unavailable"
     assert g.quota._usage(("t", "p")) == before
+
+
+def test_emits_provider_failure_metric_per_attempt(setup, caplog):
+    """R17-20: AiProviderFailure (1 fail / 0 ok, incl. circuit-open) feeds the availability alarm."""
+    import json
+
+    caplog.set_level("INFO", logger="medilens.ai_gateway")
+    g, prov, _ = setup
+    trip(g)  # N provider_error
+    code(g, 200)  # circuit open: fail fast
+    prov.fail = False
+    g.clock.t += COOL + 1
+    ask(g, 300)  # probe succeeds
+    ev = [
+        json.loads(r.getMessage()) for r in caplog.records if r.getMessage().startswith('{"_aws"')
+    ]
+    assert [e["AiProviderFailure"] for e in ev if "AiProviderFailure" in e] == [1] * N + [1, 0]

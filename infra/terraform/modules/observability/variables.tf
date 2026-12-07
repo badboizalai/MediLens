@@ -48,3 +48,8 @@ variable "enable_burn_rate_alarms" {
   default     = false
   description = "Multi-window SLO burn-rate alarms on the ALB; enable where real traffic makes the ratios meaningful (prod)."
 }
+variable "ai_gateway_failure_ratio_threshold" {
+  type        = number
+  default     = 0.05
+  description = "Provider failure ratio (5 min x3) that alarms. ASSUMPTION (VERIFY): 5% not the 0.5% SLO budget, because low volume makes 0.5% flap; revisit with measured traffic."
+}

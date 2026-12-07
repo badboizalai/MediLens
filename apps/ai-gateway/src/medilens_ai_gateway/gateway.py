@@ -230,6 +230,9 @@ class Gateway:
         try:
             breaker.allow()  # open: fail fast, no provider call
         except CircuitOpen as exc:
+            emit_metrics(
+                AiProviderFailure=1
+            )  # availability SLO: 1 per failed attempt, 0 per success
             raise GatewayError(
                 "provider_unavailable", "provider circuit open", exc.retry_after_s
             ) from exc
@@ -244,12 +247,15 @@ class Gateway:
         except FutureTimeout as exc:
             future.cancel()
             breaker.failure()
+            emit_metrics(AiProviderFailure=1)
             raise GatewayError("provider_timeout", "provider call timed out") from exc
         except Exception as exc:
             breaker.failure()
+            emit_metrics(AiProviderFailure=1)
             raise GatewayError("provider_error", "provider call failed") from exc
 
         breaker.success()
+        emit_metrics(AiProviderFailure=0)
         out = self._redact(result.text, "response")
         cost = self._cost(model, result)
         self.total_cost_usd += cost

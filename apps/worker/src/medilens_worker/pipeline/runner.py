@@ -82,16 +82,18 @@ def handle(
 
     events = events or InMemoryEventSink()
     step, doc_id, attempt = d["type"], d["documentId"], d.get("attempt", 1)
+    if store.seen(
+        tombstone_key(doc_id)
+    ):  # erased account: drop (before any DLQ path) the job, no state, no events
+        queue.ack(msg)
+        _event("erased", step=step)
+        return "erased"
     spec = registry.get(step)
     if spec is None:
         queue.send_dlq(msg, "unknown_job_type")
         _event("dlq", reason="unknown_job_type", step=step, document_id=doc_id)
         return "dlq"
 
-    if store.seen(tombstone_key(doc_id)):  # erased account: drop the job, no state, no events
-        queue.ack(msg)
-        _event("erased", step=step)
-        return "erased"
     key = dedup_key(doc_id, step, attempt)
     reached = statuses.get(doc_id) in (spec.dst, *spec.skips)
     if store.seen(key) or reached:
@@ -152,6 +154,10 @@ def _run(queue, msg, d, spec, statuses, store, policy, registry, events, key) ->
         return "terminal"
     except Exception as exc:  # noqa: BLE001 - boundary: any handler failure is retried
         store.release(key)
+        if store.seen(tombstone_key(doc_id)):  # erased during a failing step: no retry, no FAILED
+            queue.ack(msg)
+            _event("erased", step=step)
+            return "erased"
         reason = type(exc).__name__
         max_attempts = exc.max_attempts if isinstance(exc, RetryLater) else policy.max_attempts
         if attempt < max_attempts:

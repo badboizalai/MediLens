@@ -10,6 +10,11 @@ variable "jobs_dlq_arn" { type = string }
 variable "api_events_queue_arn" { type = string }
 variable "api_events_dlq_arn" { type = string }
 variable "rds_identifier" { type = string }
+variable "rds_phi_identifier" {
+  type        = string
+  default     = null
+  description = "PHI RDS instance identifier (ADR-0016); null skips its alarms."
+}
 variable "alert_email" {
   type        = string
   default     = null

@@ -26,7 +26,8 @@ module "observability" {
   jobs_dlq_arn              = module.jobs_queue.dlq_arn
   api_events_queue_arn      = module.api_events_queue.queue_arn
   api_events_dlq_arn        = module.api_events_queue.dlq_arn
-  rds_identifier            = local.name # rds-postgres module sets identifier = name
+  rds_identifier            = local.name          # rds-postgres module sets identifier = name
+  rds_phi_identifier        = "${local.name}-phi" # must match module.rds_phi name
   alert_email               = var.alert_email
   tags                      = local.tags
 }

@@ -16,6 +16,18 @@ locals {
   alb_dims = { LoadBalancer = local.alb_suffix }
   rds_dims = { DBInstanceIdentifier = var.rds_identifier }
 
+  # Same two alarms as the app DB, on the separate PHI instance (ADR-0016); empty when not passed.
+  rds_phi_alarms = var.rds_phi_identifier == null ? {} : {
+    rds-phi-cpu-high = merge(local.alarms["rds-cpu-high"], {
+      summary = "PHI RDS CPU above 80% for 15 min (NFR-02)"
+      metrics = { m = { ns = "AWS/RDS", name = "CPUUtilization", stat = "Average", dims = { DBInstanceIdentifier = var.rds_phi_identifier } } }
+    })
+    rds-phi-free-storage-low = merge(local.alarms["rds-free-storage-low"], {
+      summary = "PHI RDS free storage below threshold (NFR-06, NFR-07)"
+      metrics = { m = { ns = "AWS/RDS", name = "FreeStorageSpace", stat = "Minimum", dims = { DBInstanceIdentifier = var.rds_phi_identifier } } }
+    })
+  }
+
   # Key = alarm suffix. `runbook` must exist (tools/check_runbooks.py).
   # Alarms with `expr` use metric math over `metrics`; the others alarm on their single metric.
   alarms = {
@@ -142,7 +154,7 @@ resource "aws_sns_topic_subscription" "email" {
 
 # ---------- Alarms ----------
 resource "aws_cloudwatch_metric_alarm" "this" {
-  for_each = { for k, v in local.alarms : k => v if k != "alb-unhealthy-targets-green" || local.green_tg_suffix != null }
+  for_each = { for k, v in merge(local.alarms, local.rds_phi_alarms) : k => v if k != "alb-unhealthy-targets-green" || local.green_tg_suffix != null }
 
   alarm_name          = "${var.name}-${each.key}"
   alarm_description   = "${each.value.summary}. Runbook: ${each.value.runbook}"

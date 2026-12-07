@@ -171,6 +171,7 @@ module "rds_phi" {
   security_group_ids = [aws_security_group.phi_db.id]
   kms_key_arn        = module.storage.kms_key_arns["phi"]
   multi_az           = var.rds_multi_az
+  instance_class     = var.rds_phi_instance_class
   tags               = local.tags
 }
 

@@ -64,6 +64,13 @@ resource "aws_cognito_user_pool_client" "web" {
     id_token      = "minutes"
     refresh_token = "hours"
   }
+
+  # SEC-ID-04: each refresh issues a new refresh token; the old one stays valid only for the grace
+  # window (retries). Needs AWS provider >= 5.98.
+  refresh_token_rotation {
+    feature                    = "ENABLED"
+    retry_grace_period_seconds = 30
+  }
 }
 
 # SEC-ID-08: email the user on risky sign-ins and act on them. Needs a verified SES identity

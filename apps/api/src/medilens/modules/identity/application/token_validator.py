@@ -4,6 +4,7 @@ Rule (always): RS256 + known `kid`, `exp`/`iat`/`iss`/`sub` present, `exp - iat`
 `token_use` other than "access" (e.g. a Cognito ID token) is rejected. Then, by profile:
 - `client_ids` configured (Cognito, required outside local): `token_use` == "access" and
   `client_id` in the allowlist; `aud` is not checked because Cognito access tokens have none.
+A token whose `iat` is at or before the subject's sign-out-all cutoff (SEC-ID-07) is rejected.
 - `client_ids` empty (local Keycloak / DAST IdP only): `aud` == configured audience.
 """
 
@@ -43,9 +44,15 @@ def _dig(claims: dict[str, Any], path: str) -> Any:
 
 
 class TokenValidator:
-    def __init__(self, config: ValidatorConfig, resolve_key: KeyResolver) -> None:
+    def __init__(
+        self,
+        config: ValidatorConfig,
+        resolve_key: KeyResolver,
+        revoked_after: Callable[[str], int | None] = lambda _sub: None,
+    ) -> None:
         self._cfg = config
         self._resolve_key = resolve_key
+        self._revoked_after = revoked_after  # SEC-ID-07: sign-out-all cutoff for the subject
 
     def validate(self, token: str) -> Principal:
         cfg = self._cfg
@@ -72,6 +79,9 @@ class TokenValidator:
                 claims.get("token_use") != "access" or claims.get("client_id") not in cfg.client_ids
             ):
                 raise InvalidToken("token_use or client_id not allowed")
+            cutoff = self._revoked_after(str(claims["sub"]))
+            if cutoff is not None and claims["iat"] <= cutoff:
+                raise InvalidToken("issued before sign-out of all devices")
         except InvalidToken:
             raise
         except (jwt.PyJWTError, KeyError, ValueError) as exc:

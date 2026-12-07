@@ -34,14 +34,13 @@ names, counts and opaque object keys.
    python tools/phi_migration/db_cutover.py copy --schema <phi> --apply    # one transaction on the target
    ```
 5. **Verify.** `python tools/phi_migration/db_cutover.py verify --schema <phi>` must print `verify OK` (exit 0). Any difference: stop, do not continue (see Rollback). Also: a sample read through phi-service (synthetic profile in staging) and a download of one document through the api.
-6. **Switch phi-service to `rds_phi`.** Deploy the phi-service task with `DB_HOST` = `module.rds_phi.endpoint` (already set by Terraform), scale api/worker back up, run the smoke test and `/health` checks. Writes resume here; keep the source PHI tables untouched for the soak period (suggested 7 days).
-7. **Revoke the old grants (separate, explicit, after soak and security approval).**
+6. **Revoke the old grants (still frozen, right after verify; security approval).** The app DB keeps no PHI path from here on (ADR-0016). REVOKE is reversible with GRANT, so do it now, while the row-count guard is still meaningful.
    ```sh
-   python tools/phi_migration/db_cutover.py revoke --schema <phi> --role <role>                 # dry run: prints the statements
+   python tools/phi_migration/db_cutover.py revoke --schema <phi> --role <role>          # dry run: prints the statements
    python tools/phi_migration/db_cutover.py revoke --schema <phi> --role <role> --apply
-   python tools/phi_migration/db_cutover.py revoke --schema <phi> --role <role> --apply --drop-schema   # optional, irreversible
    ```
-   `revoke` re-runs the row-count check first and refuses (exit 1) on any mismatch. Note that rows written to `rds_phi` after step 6 make the counts differ from the frozen source; for a revoke after the soak, compare against the step-5 counts recorded by the Scribe and, if they legitimately differ, have security approve a manual revoke instead. `--drop-schema` also needs a fresh snapshot.
+   `revoke` re-runs the row-count check first and refuses (exit 1) on any mismatch. Do not revoke by hand to get around it: a mismatch means stop and go to Rollback.
+7. **Switch phi-service to `rds_phi` and unfreeze.** If any target table uses a sequence (PKs are UUIDv7, so normally none), reset it first: `SELECT setval(<seq>, max(<col>)) FROM <table>`. Deploy the phi-service task with `DB_HOST` = `module.rds_phi.endpoint` (already set by Terraform), scale api/worker back up, run the smoke test and `/health` checks. Writes resume here. Keep the (now ungranted) source tables for the soak period (suggested 7 days). After the soak, with a fresh snapshot and security sign-off, drop them: `DROP SCHEMA <phi> CASCADE` on the app DB (the script's `--drop-schema` works only while counts still match, i.e. inside the freeze window).
 8. **Retire the old key access.** After the last noncurrent version under the old `phi` CMK is gone (lifecycle) and the soak ends, confirm with security that nothing but the PHI store uses the `phi` key (ADR-0016 follow-ups). Do not schedule key deletion from this runbook.
 
 ## Rollback
@@ -49,8 +48,8 @@ names, counts and opaque object keys.
 | --- | --- |
 | Step 3 | Nothing to undo for readers: objects remain readable by principals still on the old key policy. Re-run or abandon. A copied object can be restored by copying back its previous version (`list-object-versions`) |
 | Step 4 or 5 | The source tables were never modified. `TRUNCATE` the target tables (they were empty before), fix, repeat step 4. Unfreeze api/worker pointing at the old DB settings |
-| Step 6 | Redeploy the previous phi-service task definition (old DB settings); the source tables are still intact. If writes already went to `rds_phi`, export them first with security approval |
-| Step 7 | Re-grant from the snapshot or migration (`GRANT ... TO <role>`); a dropped schema is restored only from the step-1 snapshot, so do not use `--drop-schema` until the soak is signed off |
+| Step 6 | Re-grant from the snapshot or migration (`GRANT ... TO <role>`); a dropped schema is restored only from the step-1 snapshot, so drop the schema only after the soak is signed off |
+| Step 7 | Redeploy the previous phi-service task definition (old DB settings); re-grant as in the Step 6 row; the source tables are still intact. If writes already went to `rds_phi`, export them first with security approval |
 
 ## Evidence to keep
 Dry-run and apply summaries (counts only), the `verify OK` output, snapshot id, approver names and times. No row or object content.

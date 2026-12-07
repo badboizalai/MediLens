@@ -20,7 +20,7 @@ ignore = ["S101", "E501", "N818", "UP038"]  # assert in tests; line length handl
 "**/tests/**" = ["S"]
 
 [tool.pytest.ini_options]
-testpaths = ["apps", "tests", "ml/donation/tests", "tools/tests", "tools/finops", "tools/test_check_data_catalog.py", "tools/test_check_runbooks.py", "ml/eval/golden-ct", "ml/eval/bakeoff/tests", "ml/drift/tests", "ml/distill/tests"]
+testpaths = ["apps", "tests", "ml/donation/tests", "tools/tests", "tools/phi_migration/tests", "tools/finops", "tools/test_check_data_catalog.py", "tools/test_check_runbooks.py", "ml/eval/golden-ct", "ml/eval/bakeoff/tests", "ml/drift/tests", "ml/distill/tests"]
 addopts = "-q --import-mode=importlib"
 
 [dependency-groups]

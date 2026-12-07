@@ -388,24 +388,39 @@ Decisions (AI-decided, owner may revert): the "remaining 3 untested rows" (SEC-I
 | R17-12 | Defect (R17-08): audit anchor Object Lock 400 d < 3-year SEC-LG-01 | sonnet / medium | done (merged) | fix/R17-12-audit-anchor-retention | #451 | 1 |
 | R17-13 | Gap (R17-08): schedule daily audit integrity check (SEC-AR-05) in Terraform | sonnet / medium | done (merged) | fix/R17-13-audit-integrity-schedule | #448 | 2 |
 | R17-14 | Gap (R17-05): Cognito refresh-token rotation (SEC-ID-04) | sonnet / medium | done (merged) | fix/R17-14-refresh-rotation | #452 | 1 |
-| R17-15 | Coverage: measure python apps, close top risk-weighted gaps (brief item) | sonnet / medium | in-progress | test/R17-15-coverage-gaps | | |
+| R17-15 | Coverage: measure python apps, close top risk-weighted gaps (brief item) | sonnet / medium | done (merged) | test/R17-15-coverage-gaps | #455 | 1 |
 | R17-16 | Run 14 gap D76: queued jobs for erased documents | sonnet / medium | done (merged) | fix/R17-16-erased-id-jobs | #453 | 2 |
 | R17-17 | FE-SEC-06 runtime cache-clear assertion (Run 16 gap) | sonnet / medium | done (merged; FE-SEC-06 stays partial) | test/R17-17-fe-sec-06-runtime | #450 | 1 |
-| R17-18 | OCR non-blur degradation signal for gated unclip (Run 16 gap) | sonnet / medium | in-progress | perf/R17-18-ocr-degradation-signal | | |
+| R17-18 | OCR non-blur degradation signal for gated unclip (Run 16 gap) | sonnet / medium | done (merged; MIN_RESIDUAL 5.5, default stays OFF) | perf/R17-18-ocr-degradation-signal | #456 | 1 |
 | R17-D01 | SEC-AR-01 IaC: api and worker task roles hold the PHI CMK (phi_role_arns) and the DB SG admits app/worker — pinned strict xfail in #447 | - | blocked (owner/architect: PHI service own DB + CMK, DSR shredding path via phi-service; ADR needed) | | | |
-| R17-D02 | CT intake never checked the malware-scan status (found by R17-22) | - | in-progress as R17-24 | | | |
+| R17-D02 | CT intake never checked the malware-scan status (found by R17-22) | - | done (fixed by R17-24) | | #463 | |
 | R17-D03 | main python CI red between #449 and #461: #447's FakeScanStore returned a 2-tuple after #449 changed upload_info (merged without re-running on updated main) | - | done (fixed in #461); lesson: re-check main CI after each merge batch when PRs share an interface | | #461 | |
-| R17-19 | Defects (reviews of #448/#454): api/worker lack DATABASE_URL, no Redis in Terraform, sign-out IAM/env | sonnet / medium | in-progress | fix/R17-19-runtime-config-wiring | | |
-| R17-20 | Year-2 maintenance gap: alarm AI gateway availability + AI cost SLOs | sonnet / medium | in-progress | fix/R17-20-slo-alarms-ai | | |
+| R17-19 | Defects (reviews of #448/#454): api/worker lack DATABASE_URL, no Redis in Terraform, sign-out IAM/env | sonnet / medium | done (merged; DATABASE_URL/WORKER_DATABASE_URL secrets, ElastiCache, REDIS_URL) | fix/R17-19-runtime-config-wiring | #457 | 1 |
+| R17-20 | Year-2 maintenance gap: alarm AI gateway availability + AI cost SLOs | sonnet / medium | done (merged; AiProviderFailure EMF, availability alarm, 80 % budget warning) | fix/R17-20-slo-alarms-ai | #458 | 1 |
 | R17-21 | SEC-AR-09 importer sandbox (rlimited child process), R17-06 design | sonnet / medium | blocked (RULES B4: 2nd failed round; write test passes via import_failed, exact fix in PR comment) | fix/R17-21-importer-sandbox | #459 | 3 |
-| R17-22 | SEC-AP-07a follow-up: pin VersionId in CT intake | sonnet / medium | in-progress | fix/R17-22-ct-intake-version-pin | | |
+| R17-22 | SEC-AP-07a follow-up: pin VersionId in CT intake | sonnet / medium | done (merged; also fixed the D03 2-tuple break) | fix/R17-22-ct-intake-version-pin | #461 | 1 |
 | R17-23 | Sign-out IAM + pool env for api; read-only DB secret for integrity job | sonnet / medium | done (merged; CI re-run after main fix) | fix/R17-23-signout-iam-integrity-db | #460 | 1 |
-| R17-24 | Defect R17-D02: CT intake ignores the malware-scan gate | sonnet / medium | in-progress | fix/R17-24-ct-intake-scan-gate | | |
+| R17-24 | Defect R17-D02: CT intake ignores the malware-scan gate | sonnet / medium | done (merged; shared scan_gate in intake/validate.py) | fix/R17-24-ct-intake-scan-gate | #463 | 1 |
 | R17-25 | Dedicated least-privilege task/execution roles for the audit-integrity job (review follow-up of #448/#460) | sonnet / medium | done (merged; R2 sonnet/low: DB secret grant moved to own exec role) | fix/R17-25-integrity-task-role | #462 | 2 |
-| R17-26 | sec-traceability + catalog after Run 17; drop fixed LG-01 xfail | haiku / low | in-progress | docs/R17-26-sec-traceability-run17 | | |
+| R17-26 | sec-traceability + catalog after Run 17; drop fixed LG-01 xfail | haiku / low | done (merged; R2 sonnet/low: AP-07a partial, honest catalog evidence) | docs/R17-26-sec-traceability-run17 | #464 | 2 |
 Crash 06:50: parent session died with all workers. Resumed 06:58: R17-01, 03, 05, 06, 07, 08, 09, 11 restarted in their own worktrees (sonnet/medium; uncommitted work kept, suspected unrestored mutations flagged to each worker). Stale worktrees from Runs 9-15 and merged R17 ones removed (all pushed; test/S18-T177-special-anatomy-set kept: unpushed commit, no PR).
 Merged batch 1: #441, #440 (python, web, Semgrep green). Follow-up (from #440 review): when gpu-worker or llm-serving is wired into an env, grant the AutoScaling service-linked role use of the data CMK (account default EBS key) or set kms_key_id.
 Merged batch 2: #439, #442, #443, #444, #445, #446, #447 (python, web, Semgrep green). Owner action: /tmp (RAM-backed tmpfs) is 92 % full with a worker's Terraform provider downloads and a venv under the session scratchpad; deletion was denied to the orchestrator.
 Merged batch 3: #450, #451, #452, #448, #449, #454, #455 (python, web, Semgrep green).
 Merged batch 4: #453, #456, #457, #458, #461.
 Usage limit hit ~07:50 (R17-24 worker died); resumed 11:20 after reset. Merged batch 5: #460, #463, #462. Main at 212fc19, CI green.
+Merged batch 6: #464 (R17-26 docs).
+
+### Run 17 handover (2026-12-07 ~12:30 +07; stopped early: no worthwhile unblocked work left)
+- **Merged (26 PRs, AI-merged on green python + web + Semgrep, each with a posted verdict):** #439–#458, #460–#464. No PR touched RULES.md, `.claude/settings*` or `.github/workflows`. Owner-held PRs (#352 #373 #381 #382 #385 #407) and tracker PRs untouched.
+- **Measured:** SEC matrix (72 rows) tested/partial/untested/outside-code 28/27/3/14 → 32/26/0/14. Redaction recall set 2200 synthetic spans, Wilson 95 % lower bound 0.9983 (#446). OCR unclip residual gate MIN_RESIDUAL 5.5, default stays OFF (#456).
+- **Defects fixed:** AZ-06 approval accepted non-string author/reviewer (#444); redaction PATIENT_CODE dash miss and "đái tháo đường" false positive (#446); audit anchor Object Lock 400 d < 3 y (#451); queued jobs for erased documents leaked through 4 paths (#453); CT intake ignored the malware scan (#463) and did not pin the scanned VersionId (#461); main CI break D03 (#461); api/worker lacked DATABASE_URL/Redis/sign-out IAM (#457, #460); integrity job shared broad roles (#462).
+- **Built:** sign out all devices + iat cutoff + ADR-0011 (#454); Cognito risk notify (#441); per-provider circuit breaker (#442); Cognito refresh rotation (#452); daily audit integrity schedule + alarm (#448); AI availability/cost SLO alarms (#458); EBS default CMK, Access Analyzer, Config rules, WAF redaction (#440).
+- **Decisions (AI-decided, owner may revert):** R17-04 took FE-SEC-04 (only other untested row); `is_approved` requires string identities (#444); risk configuration created only when `ses_source_arn` is set (#441); MIN_RESIDUAL 5.5 with gate default OFF (#456); session-revoke store Redis in prod, in-memory locally (ADR-0011).
+- **Blocked:** R17-21 / #459 importer sandbox (RULES B4 after round 3; the write-denial test passes via import_failed; exact fix in the PR comment: no chdir, absolute path in the input bytes, assert `reason == LIMIT_EXCEEDED`). R17-D01 / SEC-AR-01 (api and worker roles hold the PHI CMK, DB SG admits app/worker): needs an owner/architect ADR (phi-service owns its DB + CMK).
+- **Honest gaps:** nothing is applied to AWS (all IaC is static, rows stay partial); sessions list for ID-07 is a product decision; email on password/MFA change (ID-08) not built, SES identity unset; AP-07a checksum verification and quarantine overwrite-deny policy not built; AI-01 "obedience" half needs a live LLM run; AR-01 stays a strict xfail until D01 is decided.
+- **Owner actions:** decide R17-D01; take or re-dispatch #459 with the PR-comment fix; set SES identity + `ses_source_arn`; clean `/tmp` (RAM tmpfs ~92 % full from worker Terraform providers/venv under session scratchpads — deletion was denied to the orchestrator); merge the still-held #382 #407 #385 #381 #373 #352 and tracker PRs (incl. #438); worktree `test/S18-T177-special-anatomy-set` (earlier run) has an unpushed commit, kept.
+- **Agent calls (approx.):** orchestrator opus/high (reviews inline); implementation sonnet/medium ~33 (25 tasks + 8 post-crash restarts); round-2/3 fixes sonnet/low ~9; docs haiku/low 1. Two interruptions: crash 06:50, usage limit ~07:50–11:20.
+- Session is long: run `/compact` before the next run.
+
+RUN17: COMPLETE

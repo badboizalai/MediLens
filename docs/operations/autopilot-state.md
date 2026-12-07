@@ -399,10 +399,13 @@ Decisions (AI-decided, owner may revert): the "remaining 3 untested rows" (SEC-I
 | R17-20 | Year-2 maintenance gap: alarm AI gateway availability + AI cost SLOs | sonnet / medium | in-progress | fix/R17-20-slo-alarms-ai | | |
 | R17-21 | SEC-AR-09 importer sandbox (rlimited child process), R17-06 design | sonnet / medium | blocked (RULES B4: 2nd failed round; write test passes via import_failed, exact fix in PR comment) | fix/R17-21-importer-sandbox | #459 | 3 |
 | R17-22 | SEC-AP-07a follow-up: pin VersionId in CT intake | sonnet / medium | in-progress | fix/R17-22-ct-intake-version-pin | | |
-| R17-23 | Sign-out IAM + pool env for api; read-only DB secret for integrity job | sonnet / medium | ready-to-merge (CI re-run after main fix) | fix/R17-23-signout-iam-integrity-db | #460 | 1 |
+| R17-23 | Sign-out IAM + pool env for api; read-only DB secret for integrity job | sonnet / medium | done (merged; CI re-run after main fix) | fix/R17-23-signout-iam-integrity-db | #460 | 1 |
 | R17-24 | Defect R17-D02: CT intake ignores the malware-scan gate | sonnet / medium | in-progress | fix/R17-24-ct-intake-scan-gate | | |
+| R17-25 | Dedicated least-privilege task/execution roles for the audit-integrity job (review follow-up of #448/#460) | sonnet / medium | done (merged; R2 sonnet/low: DB secret grant moved to own exec role) | fix/R17-25-integrity-task-role | #462 | 2 |
+| R17-26 | sec-traceability + catalog after Run 17; drop fixed LG-01 xfail | haiku / low | in-progress | docs/R17-26-sec-traceability-run17 | | |
 Crash 06:50: parent session died with all workers. Resumed 06:58: R17-01, 03, 05, 06, 07, 08, 09, 11 restarted in their own worktrees (sonnet/medium; uncommitted work kept, suspected unrestored mutations flagged to each worker). Stale worktrees from Runs 9-15 and merged R17 ones removed (all pushed; test/S18-T177-special-anatomy-set kept: unpushed commit, no PR).
 Merged batch 1: #441, #440 (python, web, Semgrep green). Follow-up (from #440 review): when gpu-worker or llm-serving is wired into an env, grant the AutoScaling service-linked role use of the data CMK (account default EBS key) or set kms_key_id.
 Merged batch 2: #439, #442, #443, #444, #445, #446, #447 (python, web, Semgrep green). Owner action: /tmp (RAM-backed tmpfs) is 92 % full with a worker's Terraform provider downloads and a venv under the session scratchpad; deletion was denied to the orchestrator.
 Merged batch 3: #450, #451, #452, #448, #449, #454, #455 (python, web, Semgrep green).
 Merged batch 4: #453, #456, #457, #458, #461.
+Usage limit hit ~07:50 (R17-24 worker died); resumed 11:20 after reset. Merged batch 5: #460, #463, #462. Main at 212fc19, CI green.

@@ -15,7 +15,7 @@ def test_sec_dp_02_data_buckets_use_the_per_class_cmk(tf: Callable[[str, str], s
         'resource "aws_s3_bucket_server_side_encryption_configuration" "this"',
     )
     assert re.search(r'sse_algorithm\s*=\s*"aws:kms"', sse)
-    assert "aws_kms_key.this[each.key].arn" in sse
+    assert "aws_kms_key.this[local.bucket_key[each.key]].arn" in sse
 
 
 def test_sec_dp_02_rds_encrypted_with_cmk_and_never_public(tf: Callable[[str, str], str]) -> None:

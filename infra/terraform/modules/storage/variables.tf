@@ -25,7 +25,13 @@ variable "quarantine_role_arns" {
 }
 
 variable "phi_role_arns" {
-  description = "Roles that may use the PHI key (e.g. api task role, worker task role). Least privilege: do not add the web tier."
+  description = "Roles that may use the PHI store key: the phi-service task role ONLY (SEC-AR-01, ADR-0016)."
+  type        = list(string)
+  default     = []
+}
+
+variable "phi_docs_role_arns" {
+  description = "Roles that may use the key of the phi documents bucket (api and worker task roles). Not the PHI store key."
   type        = list(string)
   default     = []
 }

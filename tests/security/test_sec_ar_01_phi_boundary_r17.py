@@ -1,9 +1,8 @@
 """R17-06 SEC-AR-01 (static IaC): the PHI service's own identity is the only one with the PHI DB user.
 
-Terraform text only, not applied. NOT covered (stays partial): api/worker also hold KMS on the PHI
-CMK and a DB SG rule on the shared RDS (the phi SQL repository is still a stub, S4-T34b), so
-"only the PHI service can reach the store" is true of the `medilens_phi` DB user and the service
-SGs, not of the shared database network path or the CMK.
+Terraform text only, not applied. Since ADR-0016 the PHI store has its own RDS + SG and CMK, so the
+network path and key are phi-service-only too (see test_sec_ar_r17.py). Still partial: the phi SQL
+repository is a stub (S4-T34b) and nothing is applied.
 """
 
 import re

@@ -18,23 +18,21 @@ def import_digital(document_id: str, mime: str, store: PageStore) -> DocStatus |
         return None
     data = store.raw_pages(document_id)[0]
     if mime == "application/pdf":
-        from medilens_worker.importers.pdf_text import extract_text_layer  # noqa: PLC0415
+        from medilens_worker.importers.sandbox import extract_text_layer  # noqa: PLC0415
 
         pages = extract_text_layer(data)
         return _as_ocr(document_id, store, pages) if pages else None
     if mime == DOCX:
-        from medilens_worker.importers.docx import DocxRejected, extract_docx_text  # noqa: PLC0415
+        from medilens_worker.importers.docx import DocxRejected  # noqa: PLC0415
+        from medilens_worker.importers.sandbox import extract_docx_text  # noqa: PLC0415
 
         text = "\n".join(extract_docx_text(data))
         if not text.strip():
             raise DocxRejected("docx_empty")
         return _as_ocr(document_id, store, [text])
     from medilens_worker.extraction.deps import get_deps  # noqa: PLC0415
-    from medilens_worker.importers.fhir import (  # noqa: PLC0415
-        fhir_pages,
-        map_fhir_bundle,
-        route_unit,
-    )
+    from medilens_worker.importers.fhir import fhir_pages, route_unit  # noqa: PLC0415
+    from medilens_worker.importers.sandbox import map_fhir_bundle  # noqa: PLC0415
 
     run = map_fhir_bundle(data, document_id)
     if route_unit(run.result) != run.unit:  # other/mixed/no Unit: extraction's fallback decides

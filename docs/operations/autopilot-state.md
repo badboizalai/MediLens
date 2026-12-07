@@ -372,5 +372,14 @@ Base: main 8c2f7f3. Brief: run18-brief.md. Orchestrator opus; workers per brief.
 
 | ID | Task | Model/effort | Branch | PR | Status | Rounds |
 |---|---|---|---|---|---|---|
-| R18-01 | #459 importer sandbox, last waived fix round (no chdir, abs path, assert LIMIT_EXCEEDED) | sonnet/low | fix/R17-21-importer-sandbox | #459 | in progress | 4 (waiver) |
-| R18-02 | D01 / SEC-AR-01 ADR 0016 + Terraform, flip strict xfail from #447 | sonnet/medium | feat/R18-02-sec-ar-01-phi-boundary | - | in progress | 0 |
+| R18-01 | #459 importer sandbox, last waived fix round (no chdir, abs path, assert LIMIT_EXCEEDED) | sonnet/low | fix/R17-21-importer-sandbox | #459 | MERGED c60be12 | 4 (waiver), READY first pass |
+| R18-02 | D01 / SEC-AR-01 ADR 0016 + Terraform, flip strict xfail from #447 | sonnet/medium | feat/R18-02-sec-ar-01-phi-boundary | #466 | MERGED a1b610d | 1, READY first pass (Opus security) |
+
+### Run 18 handover (2026-12-07)
+- #459 (R18-01): test_child_cannot_write_files now fails for the right reason (absolute probe path, asserts LIMIT_EXCEEDED; the mutation that skips _apply goes red). sandbox.py maps OSError EFBIG to LIMIT_EXCEEDED, because CPython ignores SIGXFSZ.
+- #466 (R18-02): ADR-0016 "AI decision under owner authority 2026-12-07; owner may revert". There is a separate PHI RDS + `phi_db` SG with one ingress, from phi-service. `phi_role_arns` = phi-service only. A new `phi_docs` CMK covers the phi documents bucket (api/worker). DSR shredding already runs through phi-service over HTTP. The strict xfail from #447 now passes. Static only (fmt/validate), not applied.
+- Merges were blocked by required conversation resolution. The open threads were resolved with reply notes (#459 preexec_fn was fixed in round 3; #466 inline note is an owner action).
+- Owner actions: 1) before any apply of #466: re-encrypt or copy phi-bucket objects from the `phi` key to `phi_docs`, and migrate PHI DB data into `rds_phi`; 2) accept the cost of a second RDS per env (staging may be downsized); 3) add PHI RDS alarms in observability.tf; 4) rename PHI_KMS_KEY_ID to DOCS_KMS_KEY_ID; 5) remove medilens_phi grants from the app DB migrations after the cutover; 6) merge this tracker PR #465 (and older tracker PRs).
+- SEC-AR-01 stays "partial" (not applied, PHI SQL repository still a stub, S4-T34b).
+
+RUN18: COMPLETE

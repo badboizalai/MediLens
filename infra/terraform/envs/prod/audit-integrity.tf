@@ -40,7 +40,7 @@ resource "aws_iam_role_policy" "audit_integrity_task" {
   policy = data.aws_iam_policy_document.audit_integrity_task.json
 }
 
-# Image pull + logs only. The DATABASE_URL secret grant goes here with the task's `secrets` (R17-23).
+# Image pull + logs + the job's own DATABASE_URL secret (below), nothing else.
 resource "aws_iam_role" "audit_integrity_execution" {
   name               = "${local.name}-audit-integrity-exec"
   assume_role_policy = data.aws_iam_policy_document.audit_integrity_assume_task.json
@@ -52,7 +52,6 @@ resource "aws_iam_role_policy_attachment" "audit_integrity_execution" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
-# The task reuses the api execution role, so grant it the job's own secret, and only that.
 data "aws_iam_policy_document" "audit_integrity_execution_secret" {
   statement {
     actions   = ["secretsmanager:GetSecretValue"]
@@ -62,7 +61,7 @@ data "aws_iam_policy_document" "audit_integrity_execution_secret" {
 
 resource "aws_iam_role_policy" "audit_integrity_execution_secret" {
   name   = "audit-integrity-secret"
-  role   = module.api.execution_role_name
+  role   = aws_iam_role.audit_integrity_execution.id
   policy = data.aws_iam_policy_document.audit_integrity_execution_secret.json
 }
 

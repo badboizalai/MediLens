@@ -44,6 +44,15 @@ def test_integrity_job_has_own_readonly_database_secret(env: str) -> None:
         r"resources\s*=\s*\[var\.audit_integrity_database_url_secret_arn\]",
         pol.group(1),
     )
+    att = re.search(
+        r'resource "aws_iam_role_policy" "audit_integrity_execution_secret" \{\n(.*?)\n\}\n',
+        t,
+        re.S,
+    )
+    assert att
+    assert "role   = aws_iam_role.audit_integrity_execution.id" in att.group(1)
+    # the api execution role must not carry the integrity secret grant
+    assert "module.api.execution_role_name" not in t
     assert 'variable "audit_integrity_database_url_secret_arn"' in _read(env, "services.tf")
 
 

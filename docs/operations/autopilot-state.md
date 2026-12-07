@@ -374,24 +374,27 @@ Decisions (AI-decided, owner may revert): the "remaining 3 untested rows" (SEC-I
 
 | ID | Task | Model / effort | Status | Branch | PR | Rounds |
 | --- | --- | --- | --- | --- | --- | --- |
-| R17-01 | Build SEC-ID-07 sign out all devices + sessions | sonnet / medium | in-progress | fix/R17-01-sec-id-07 | | |
+| R17-01 | Build SEC-ID-07 sign out all devices + sessions | sonnet / medium | ready-to-merge (POST /v1/me/sessions/revoke + iat cutoff + web button, ADR-0011; prod needs Redis + IAM: owner)  | fix/R17-01-sec-id-07 | #454 | 1 |
 | R17-02 | Build SEC-ID-08 new device/country email alert | sonnet / medium | done (merged; risk config gated on ses_source_arn; password/MFA-change mail = owner action) | fix/R17-02-sec-id-08 | #441 | 1 |
-| R17-03 | Build SEC-AP-07a promote only scanned VersionId | sonnet / medium | in-progress | fix/R17-03-sec-ap-07a | | |
-| R17-04 | FE-SEC-04 no PHI in URL queries/analytics/RUM | sonnet / medium | ready-to-merge (R2 sonnet/low: allowlist = cursor only, word-part regex; sonnet/medium review) | test/R17-04-fe-sec-04 | #439 | 2 |
-| R17-05 | Partial: identity ID-02,03,04,05,06,09 | sonnet / medium | ready-to-merge (ID-05 -> tested: real Auth.js session cookie flags; others stay partial; sonnet review) | test/R17-05-partial-identity | #445 | 1 |
-| R17-06 | Partial: upload/boundary AP-06,AP-07,AR-01,AR-03,AR-09 | sonnet / medium | ready-to-merge (EICAR end-to-end; AR-01 IaC gap pinned as strict xfail = R17-D01; sonnet review) | test/R17-06-partial-upload-boundary | #447 | 1 |
-| R17-07 | Partial: AI gateway AI-01,AI-07,AI-08 | sonnet / medium | ready-to-merge (circuit breaker built; AI-07 + AI-01 -> tested; AI-08 partial) | fix/R17-07-partial-ai | #442 | 1 |
-| R17-08 | Partial: audit/authz/crypto AZ-06,LG-01,AR-05,AR-06,AR-07 | sonnet / medium | ready-to-merge (AZ-06 type-bypass fix; Cedar BR-006 as documentation; all stay partial) | test/R17-08-partial-audit-authz | #444 | 1 |
-| R17-09 | Partial: web DP-09,AP-03,AP-05 | sonnet / medium | ready-to-merge (R2 sonnet/low: typecheck; AP-03 -> tested; AP-05 stays partial: server actions only framework Origin check; DP-09 partial) | test/R17-09-partial-web | #443 | 2 |
+| R17-03 | Build SEC-AP-07a promote only scanned VersionId | sonnet / medium | ready-to-merge (R2 sonnet/low: harness buckets versioned; CT intake unpinned = follow-up) | fix/R17-03-sec-ap-07a | #449 | 2 |
+| R17-04 | FE-SEC-04 no PHI in URL queries/analytics/RUM | sonnet / medium | done (merged) | test/R17-04-fe-sec-04 | #439 | 2 |
+| R17-05 | Partial: identity ID-02,03,04,05,06,09 | sonnet / medium | done (merged; ID-05 tested) | test/R17-05-partial-identity | #445 | 1 |
+| R17-06 | Partial: upload/boundary AP-06,AP-07,AR-01,AR-03,AR-09 | sonnet / medium | done (merged; AR-01 gap strict xfail) | test/R17-06-partial-upload-boundary | #447 | 1 |
+| R17-07 | Partial: AI gateway AI-01,AI-07,AI-08 | sonnet / medium | done (merged; circuit breaker) | fix/R17-07-partial-ai | #442 | 1 |
+| R17-08 | Partial: audit/authz/crypto AZ-06,LG-01,AR-05,AR-06,AR-07 | sonnet / medium | done (merged; AZ-06 type-bypass fix) | test/R17-08-partial-audit-authz | #444 | 1 |
+| R17-09 | Partial: web DP-09,AP-03,AP-05 | sonnet / medium | done (merged; AP-03 tested, AP-05/DP-09 partial) | test/R17-09-partial-web | #443 | 2 |
 | R17-10 | Partial: data-protection IaC DP-01,DP-02,DP-04,DP-07,IN-06 | sonnet / medium | done (merged; EBS default CMK, Access Analyzer, 3 Config rules, WAF query_string redaction; all stay partial) | fix/R17-10-partial-dp-iac | #440 | 1 |
-| R17-11 | SEC-AI-02 recall set >= 2000 synthetic spans + Wilson CI (Run 16 gap) | sonnet / medium | ready-to-merge (2200/2200, Wilson [0.9983, 1]; 2 regex misses fixed) | test/R17-11-redaction-recall-ci | #446 | 1 |
-| R17-12 | Defect (R17-08): audit anchor Object Lock 400 d < 3-year SEC-LG-01 | sonnet / medium | in-progress | fix/R17-12-audit-anchor-retention | | |
-| R17-13 | Gap (R17-08): schedule daily audit integrity check (SEC-AR-05) in Terraform | sonnet / medium | in-progress | fix/R17-13-audit-integrity-schedule | | |
-| R17-14 | Gap (R17-05): Cognito refresh-token rotation (SEC-ID-04) | sonnet / medium | in-progress | fix/R17-14-refresh-rotation | | |
+| R17-11 | SEC-AI-02 recall set >= 2000 synthetic spans + Wilson CI (Run 16 gap) | sonnet / medium | done (merged; 2200 spans, Wilson [0.9983,1]) | test/R17-11-redaction-recall-ci | #446 | 1 |
+| R17-12 | Defect (R17-08): audit anchor Object Lock 400 d < 3-year SEC-LG-01 | sonnet / medium | ready-to-merge (default 1096 d + validation) | fix/R17-12-audit-anchor-retention | #451 | 1 |
+| R17-13 | Gap (R17-08): schedule daily audit integrity check (SEC-AR-05) in Terraform | sonnet / medium | ready-to-merge (R2 sonnet/low: failure rule log target) | fix/R17-13-audit-integrity-schedule | #448 | 2 |
+| R17-14 | Gap (R17-05): Cognito refresh-token rotation (SEC-ID-04) | sonnet / medium | ready-to-merge (rotation ENABLED, provider floor 5.98; reuse detection not claimed) | fix/R17-14-refresh-rotation | #452 | 1 |
 | R17-15 | Coverage: measure python apps, close top risk-weighted gaps (brief item) | sonnet / medium | in-progress | test/R17-15-coverage-gaps | | |
-| R17-16 | Run 14 gap D76: queued jobs for erased documents | sonnet / medium | in-progress | fix/R17-16-erased-id-jobs | | |
-| R17-17 | FE-SEC-06 runtime cache-clear assertion (Run 16 gap) | sonnet / medium | in-progress | test/R17-17-fe-sec-06-runtime | | |
+| R17-16 | Run 14 gap D76: queued jobs for erased documents | sonnet / medium | ready-to-merge (R2 sonnet/low: NonRetryable path + helper) | fix/R17-16-erased-id-jobs | #453 | 2 |
+| R17-17 | FE-SEC-06 runtime cache-clear assertion (Run 16 gap) | sonnet / medium | ready-to-merge (runtime test; FE-SEC-06 stays partial) | test/R17-17-fe-sec-06-runtime | #450 | 1 |
 | R17-18 | OCR non-blur degradation signal for gated unclip (Run 16 gap) | sonnet / medium | in-progress | perf/R17-18-ocr-degradation-signal | | |
 | R17-D01 | SEC-AR-01 IaC: api and worker task roles hold the PHI CMK (phi_role_arns) and the DB SG admits app/worker — pinned strict xfail in #447 | - | blocked (owner/architect: PHI service own DB + CMK, DSR shredding path via phi-service; ADR needed) | | | |
+| R17-19 | Defects (reviews of #448/#454): api/worker lack DATABASE_URL, no Redis in Terraform, sign-out IAM/env | sonnet / medium | in-progress | fix/R17-19-runtime-config-wiring | | |
+| R17-20 | Year-2 maintenance gap: alarm AI gateway availability + AI cost SLOs | sonnet / medium | in-progress | fix/R17-20-slo-alarms-ai | | |
 Crash 06:50: parent session died with all workers. Resumed 06:58: R17-01, 03, 05, 06, 07, 08, 09, 11 restarted in their own worktrees (sonnet/medium; uncommitted work kept, suspected unrestored mutations flagged to each worker). Stale worktrees from Runs 9-15 and merged R17 ones removed (all pushed; test/S18-T177-special-anatomy-set kept: unpushed commit, no PR).
 Merged batch 1: #441, #440 (python, web, Semgrep green). Follow-up (from #440 review): when gpu-worker or llm-serving is wired into an env, grant the AutoScaling service-linked role use of the data CMK (account default EBS key) or set kms_key_id.
+Merged batch 2: #439, #442, #443, #444, #445, #446, #447 (python, web, Semgrep green). Owner action: /tmp (RAM-backed tmpfs) is 92 % full with a worker's Terraform provider downloads and a venv under the session scratchpad; deletion was denied to the orchestrator.

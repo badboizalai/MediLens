@@ -55,10 +55,8 @@ jobs:
           { echo "## pip-audit apps/${{ matrix.app }}"; echo '```'; tail -n 40 audit.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   sca-node:
-    name: pnpm audit (non-blocking, threshold high)
+    name: pnpm audit (blocking, threshold high)
     runs-on: ubuntu-latest
-    # Non-blocking at first to baseline existing findings. Follow-up: make blocking once clean.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

@@ -1,4 +1,4 @@
-import { globSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -71,7 +71,9 @@ describe('SEC-AP-05 server actions', () => {
     expect(readFileSync(join(WEB, 'next.config.mjs'), 'utf8')).not.toMatch(/allowedOrigins/);
   });
   it('has no hand-written mutating route handlers besides Auth.js', () => {
-    const routes = globSync('src/app/**/route.{ts,tsx}', { cwd: WEB });
-    expect(routes.map((r) => r.replace(/\\/g, '/'))).toEqual(['src/app/api/auth/[...nextauth]/route.ts']);
+    const routes = (readdirSync(join(WEB, 'src/app'), { recursive: true }) as string[])
+      .filter((f) => /(^|[\\/])route\.tsx?$/.test(f))
+      .map((f) => `src/app/${f.replace(/\\/g, '/')}`);
+    expect(routes).toEqual(['src/app/api/auth/[...nextauth]/route.ts']);
   });
 });

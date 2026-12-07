@@ -32,6 +32,8 @@ jobs:
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile || pnpm install
       - run: pnpm lint && pnpm typecheck && pnpm -r test -- --passWithNoTests
+      - run: pnpm --filter @medilens/web build
+      - run: make bundle-check # budgets: docs/architecture/adr/0008-bundle-size-budget.md
   security:
     runs-on: ubuntu-latest
     steps:

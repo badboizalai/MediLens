@@ -16,7 +16,7 @@ module "storage" {
   # Task roles are created by modules/ecs-service; CMK use is granted to them only.
   quarantine_role_arns = [module.api.task_role_arn, module.worker.task_role_arn]
   phi_role_arns        = [module.api.task_role_arn, module.worker.task_role_arn]
-  audit_role_arns      = [module.api.task_role_arn] # audit integrity job runs the api image
+  audit_role_arns      = [aws_iam_role.audit_integrity_task.arn] # dedicated role, see audit-integrity.tf
 
   quarantine_expiration_days = 1 # U-08: rejected files gone in 24 h
   scan_result_queue_arn      = module.scan_results_queue.queue_arn

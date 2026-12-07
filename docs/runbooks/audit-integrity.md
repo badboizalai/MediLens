@@ -37,9 +37,9 @@ Output holds only sequence numbers, reasons and hashes; no PHI.
 ## Schedule and alarm (Terraform)
 `infra/terraform/envs/{staging,prod}/audit-integrity.tf`: EventBridge rule `<env>-audit-integrity-daily`
 (`cron(15 18 * * ? *)` = 18:15 UTC, 01:15 Vietnam) starts a one-off Fargate task `<env>-audit-integrity`
-(api image, command above, app subnets, api security group, api task role; logs in the api log group,
+(api image, command above, app subnets, api security group, its own task role: S3 list/get/put on `audit-anchors/` + the audit CMK only, no PHI key; logs in the api log group,
 stream prefix `audit-integrity`). The rule's role may only `ecs:RunTask` on that task family in this
-cluster and `iam:PassRole` the api task and execution roles.
+cluster and `iam:PassRole` that task role and its execution role (not the api roles).
 Rule `<env>-audit-integrity-failed` matches the task stopping with a non-zero exit or
 `TaskFailedToStart`; alarm `<env>-audit-integrity-failed` (AWS/Events `TriggeredRules`) notifies the
 existing alarm SNS topic. A run that never starts at all (rule disabled) raises no alarm: check that
@@ -73,4 +73,4 @@ DB unreachable, is an ops fault first; `audit chain BROKEN` is a security incide
 - Failure events (task stopped non-zero or never started) are also recorded in the log group `/aws/events/<env>-audit-integrity-failed`.
 
 ## Owner action
-- Before the first live run: the api service and this job get only `DB_HOST` while the code reads `DATABASE_URL`, and the api task role connects as `medilens_app`, not `app_ro`. Wire DB credentials/IAM auth (prefer `app_ro` for the job).
+- Before the first live run: create the `app_ro` login, store its SQLAlchemy URL in Secrets Manager and set `audit_integrity_database_url_secret_arn` in the env tfvars.

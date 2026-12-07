@@ -47,8 +47,8 @@ def sleep(_d: bytes) -> None:
     time.sleep(60)
 
 
-def write_file(_d: bytes) -> str:
-    with open(os.path.join(os.getcwd(), "sandbox-probe.bin"), "wb") as f:  # noqa: PTH123
+def write_file(d: bytes) -> str:  # input is an absolute path: a failed open cannot mimic the cap
+    with open(d.decode(), "wb") as f:  # noqa: PTH123
         f.write(b"x" * 4096)
         f.flush()
     return "wrote"
@@ -91,11 +91,12 @@ def test_wall_clock_kills_a_sleeping_child():
     assert time.monotonic() - t0 < 5
 
 
-def test_child_cannot_write_files(tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
-    with pytest.raises(SandboxFailed):
-        run_sandboxed(f"{ME}:write_file", b"", FAST)
-    assert not list(tmp_path.iterdir())
+def test_child_cannot_write_files(tmp_path):
+    probe = tmp_path / "probe.bin"
+    with pytest.raises(SandboxFailed) as e:
+        run_sandboxed(f"{ME}:write_file", str(probe).encode(), FAST)
+    assert e.value.reason == LIMIT_EXCEEDED  # SIGXFSZ, not an import/open failure
+    assert not probe.exists() or probe.stat().st_size == 0
 
 
 def test_open_file_cap():

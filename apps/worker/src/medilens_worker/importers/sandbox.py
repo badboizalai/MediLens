@@ -9,6 +9,7 @@ do it; the worker subnet has no NAT/IGW (SEC-AR-03). See ADR 0015. Content is ne
 from __future__ import annotations
 
 import contextlib
+import errno
 import importlib
 import json
 import os
@@ -117,6 +118,10 @@ def _main(target: str, limits: Limits) -> None:
         msg = {"rejected": ["SandboxFailed", LIMIT_EXCEEDED]}
     except NonRetryable as exc:
         msg = {"rejected": [type(exc).__name__, exc.reason]}
+    except OSError as exc:  # Python ignores SIGXFSZ, so the fsize cap surfaces as EFBIG
+        msg = {
+            "rejected": ["SandboxFailed", LIMIT_EXCEEDED if exc.errno == errno.EFBIG else FAILED]
+        }
     except Exception:  # noqa: BLE001  # reason only; the message may quote content
         msg = {"rejected": ["SandboxFailed", FAILED]}
     out.write(json.dumps(msg).encode())

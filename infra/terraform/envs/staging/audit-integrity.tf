@@ -1,0 +1,139 @@
+# SEC-AR-05: daily audit hash-chain verification + anchor (docs/runbooks/audit-integrity.md).
+# One-off Fargate task of the api image, started by an EventBridge rule. It reuses the api task
+# role (already allowed on the audit anchor bucket, see storage.tf) and the api security group.
+
+resource "aws_ecs_task_definition" "audit_integrity" {
+  family                   = "${local.name}-audit-integrity"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = 512
+  memory                   = 1024
+  execution_role_arn       = module.api.execution_role_arn
+  task_role_arn            = module.api.task_role_arn
+  tags                     = local.tags
+
+  container_definitions = jsonencode([{
+    name                   = "audit-integrity"
+    image                  = var.api_image
+    essential              = true
+    command                = ["python", "-m", "medilens.modules.audit.infra.integrity"]
+    readonlyRootFilesystem = true
+    environment = [
+      { name = "ENV", value = "staging" },
+      { name = "DB_HOST", value = split(":", module.rds.endpoint)[0] },
+      { name = "MEDILENS_AUDIT_ANCHOR_BUCKET", value = module.storage.bucket_names["audit"] },
+    ]
+    logConfiguration = {
+      logDriver = "awslogs"
+      options = {
+        awslogs-group         = module.api.log_group_name
+        awslogs-region        = "ap-southeast-1"
+        awslogs-stream-prefix = "audit-integrity"
+      }
+    }
+  }])
+}
+
+data "aws_iam_policy_document" "audit_integrity_assume" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["events.amazonaws.com"]
+    }
+  }
+}
+
+data "aws_iam_policy_document" "audit_integrity_start" {
+  statement {
+    actions   = ["ecs:RunTask"]
+    resources = ["${aws_ecs_task_definition.audit_integrity.arn_without_revision}:*"]
+    condition {
+      test     = "ArnEquals"
+      variable = "ecs:cluster"
+      values   = [aws_ecs_cluster.this.arn]
+    }
+  }
+  statement {
+    actions   = ["iam:PassRole"]
+    resources = [module.api.task_role_arn, module.api.execution_role_arn]
+    condition {
+      test     = "StringEquals"
+      variable = "iam:PassedToService"
+      values   = ["ecs-tasks.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "audit_integrity_events" {
+  name               = "${local.name}-audit-integrity-events"
+  assume_role_policy = data.aws_iam_policy_document.audit_integrity_assume.json
+  tags               = local.tags
+}
+
+resource "aws_iam_role_policy" "audit_integrity_events" {
+  name   = "start-audit-integrity"
+  role   = aws_iam_role.audit_integrity_events.id
+  policy = data.aws_iam_policy_document.audit_integrity_start.json
+}
+
+resource "aws_cloudwatch_event_rule" "audit_integrity" {
+  name                = "${local.name}-audit-integrity-daily"
+  description         = "Daily audit hash-chain verification (SEC-AR-05)"
+  schedule_expression = "cron(15 18 * * ? *)" # 01:15 Asia/Ho_Chi_Minh, after the UTC day rolls over
+  tags                = local.tags
+}
+
+resource "aws_cloudwatch_event_target" "audit_integrity" {
+  rule     = aws_cloudwatch_event_rule.audit_integrity.name
+  arn      = aws_ecs_cluster.this.arn
+  role_arn = aws_iam_role.audit_integrity_events.arn
+
+  ecs_target {
+    task_definition_arn = aws_ecs_task_definition.audit_integrity.arn
+    launch_type         = "FARGATE"
+    task_count          = 1
+    network_configuration {
+      subnets          = module.network.app_subnet_ids
+      security_groups  = [module.network.app_security_group_id]
+      assign_public_ip = false
+    }
+  }
+}
+
+# Failure: the task stopped with a non-zero exit (chain BROKEN, exit 1) or never started.
+resource "aws_cloudwatch_event_rule" "audit_integrity_failed" {
+  name = "${local.name}-audit-integrity-failed"
+  event_pattern = jsonencode({
+    source        = ["aws.ecs"]
+    "detail-type" = ["ECS Task State Change"]
+    detail = {
+      clusterArn = [aws_ecs_cluster.this.arn]
+      group      = ["family:${aws_ecs_task_definition.audit_integrity.family}"]
+      lastStatus = ["STOPPED"]
+      "$or" = [
+        { containers = { exitCode = [{ "anything-but" = 0 }] } },
+        { stopCode = ["TaskFailedToStart"] },
+      ]
+    }
+  })
+  tags = local.tags
+}
+
+# EventBridge cannot publish to the KMS-encrypted alarm topic without a key change in the
+# observability module, so count the rule's matches and alarm through the existing topic.
+resource "aws_cloudwatch_metric_alarm" "audit_integrity_failed" {
+  alarm_name          = "${local.name}-audit-integrity-failed"
+  alarm_description   = "Audit chain BROKEN or the daily check failed: docs/runbooks/audit-integrity.md"
+  namespace           = "AWS/Events"
+  metric_name         = "TriggeredRules"
+  dimensions          = { RuleName = aws_cloudwatch_event_rule.audit_integrity_failed.name }
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [module.observability.alarm_topic_arn]
+  tags                = local.tags
+}

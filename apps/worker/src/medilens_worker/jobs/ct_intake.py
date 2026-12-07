@@ -28,7 +28,8 @@ from medilens_worker.imaging.segment import (
     run_segmentation,
 )
 from medilens_worker.imaging.series import SeriesError, read_ct_series
-from medilens_worker.intake.ct_zip import extract_ct_zip
+from medilens_worker.intake.ct_zip import Verdict, extract_ct_zip
+from medilens_worker.intake.validate import Rejected, scan_gate
 from medilens_worker.ocr.service import PageStore
 from medilens_worker.pipeline.state import NonRetryable
 from medilens_worker.queue.events import EventSink
@@ -109,9 +110,20 @@ def run_ct_intake(
     if not salt:
         raise RuntimeError("ct_deid_salt_missing")  # config error: retried, then DLQ
     # shortcut: the whole ZIP (<= 1 GiB) is read into memory; stream to a temp file when needed
-    source = io.BytesIO(store.read_upload(key))
+    _, scan, version_id = store.upload_info(key)
+    if not version_id:  # SEC-AP-07a: cannot pin what was checked, so refuse
+        raise CtIntakeRejected("object_version_missing")
+    try:  # same gate as validate_upload; ScanPending (retryable) propagates
+        scan_gate(scan, os.environ.get("WORKER_REQUIRE_MALWARE_SCAN") == "true")
+    except Rejected as e:
+        raise CtIntakeRejected(e.reason) from None
+    source = io.BytesIO(store.read_upload(key, version_id))
     with tempfile.TemporaryDirectory() as tmp:
-        paths = extract_ct_zip(source, Path(tmp))  # CtZipRejected: stable ct_* reason
+        # the S3 tag is the scanner verdict; the sync stub would reject every gated upload
+        verdict: Verdict = "clean" if scan == "NO_THREATS_FOUND" else "unscanned"
+        paths = extract_ct_zip(
+            source, Path(tmp), scan=lambda _: verdict
+        )  # CtZipRejected: stable ct_* reason
         info = None
         if paths:
             try:

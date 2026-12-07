@@ -37,3 +37,5 @@ export const deleteAccount = () =>
 export const isAiConsentRequired = (e: unknown) =>
   typeof e === 'object' && e !== null && (e as { status?: number; type?: string }).status === 403 &&
   /ai-consent-required$/.test((e as { type?: string }).type ?? '');
+
+export const signOutAllDevices = () => call('/v1/me/sessions/revoke', { method: 'POST' });

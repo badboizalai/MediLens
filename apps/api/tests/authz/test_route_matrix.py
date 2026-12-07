@@ -59,6 +59,7 @@ ROUTES: dict[Route, str] = {
     ("GET", "/v1/me/consents"): SELF,
     ("POST", "/v1/me/consents/{consent_type}"): SELF,
     ("POST", "/v1/me/consents/{consent_type}/withdraw"): SELF,
+    ("POST", "/v1/me/sessions/revoke"): SELF,
     ("POST", "/v1/profiles/{profile_id}/documents"): OWNER,
     ("POST", "/v1/documents/{document_id}/complete"): OWNER,
     ("GET", "/v1/documents/{document_id}"): OWNER,

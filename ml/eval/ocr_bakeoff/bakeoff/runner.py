@@ -7,7 +7,7 @@ import time
 
 from bakeoff.engines import EngineUnavailable, OcrEngine
 from bakeoff.golden import Page
-from bakeoff.metrics import aggregate, cer_counts
+from bakeoff.metrics import aggregate, cer_counts, wer_counts
 
 # Illustrative assumption: 2 vCPU / 4 GB container ~ 0.10 USD/h (verify vs AWS Fargate price page).
 CPU_USD_PER_HOUR = 0.10
@@ -35,6 +35,7 @@ def run_engine(engine: OcrEngine, pages: list[Page], warmup: bool = True) -> dic
         res = engine.recognize(p.image)
         dt = time.perf_counter() - t0
         edits, chars = cer_counts(p.reference, res.text)
+        w_edits, words = wer_counts(p.reference, res.text)
         rows.append(
             {
                 "doc_id": p.doc_id,
@@ -47,6 +48,8 @@ def run_engine(engine: OcrEngine, pages: list[Page], warmup: bool = True) -> dic
                 "latency_s": round(dt, 3),
                 "edits": edits,
                 "chars": chars,
+                "w_edits": w_edits,
+                "words": words,
             }
         )
         lat.append(dt)

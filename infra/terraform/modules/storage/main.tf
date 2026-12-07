@@ -10,10 +10,15 @@ data "aws_caller_identity" "current" {}
 locals {
   # audit: Object Lock bucket for the daily audit-chain head anchor (SEC-AR-05).
   buckets = toset(["quarantine", "phi", "assets", "audit"])
+  # SEC-AR-01 (ADR-0016): the "phi" key is the PHI store CMK (phi-service only). The "phi" bucket
+  # holds documents that api/worker read directly, so it gets its own key ("phi_docs").
+  keys       = setunion(local.buckets, ["phi_docs"])
+  bucket_key = { for b in local.buckets : b => b == "phi" ? "phi_docs" : b }
   # The GuardDuty plan role also needs the quarantine key.
   key_users = {
     quarantine = concat(var.quarantine_role_arns, var.enable_malware_protection ? [aws_iam_role.guardduty[0].arn] : [])
     phi        = var.phi_role_arns
+    phi_docs   = var.phi_docs_role_arns
     assets     = var.assets_role_arns
     audit      = var.audit_role_arns
   }
@@ -24,7 +29,7 @@ data "aws_iam_policy_document" "key" {
   #checkov:skip=CKV_AWS_109:False positive: KMS key policy "*" resource means "this key"; kms:* for the account root is the AWS default.
   #checkov:skip=CKV_AWS_111:Same: key policy.
   #checkov:skip=CKV_AWS_356:Same: key policy.
-  for_each = local.buckets
+  for_each = local.keys
 
   statement {
     sid       = "Administer"
@@ -51,7 +56,7 @@ data "aws_iam_policy_document" "key" {
 }
 
 resource "aws_kms_key" "this" {
-  for_each                = local.buckets
+  for_each                = local.keys
   description             = "${var.name} ${each.key} data class"
   enable_key_rotation     = true
   deletion_window_in_days = 30
@@ -60,7 +65,7 @@ resource "aws_kms_key" "this" {
 }
 
 resource "aws_kms_alias" "this" {
-  for_each      = local.buckets
+  for_each      = local.keys
   name          = "alias/${var.name}-${each.key}"
   target_key_id = aws_kms_key.this[each.key].key_id
 }
@@ -202,7 +207,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
     bucket_key_enabled = true
     apply_server_side_encryption_by_default {
       sse_algorithm     = "aws:kms"
-      kms_master_key_id = aws_kms_key.this[each.key].arn
+      kms_master_key_id = aws_kms_key.this[local.bucket_key[each.key]].arn
     }
   }
 }
@@ -245,7 +250,7 @@ data "aws_iam_policy_document" "bucket" {
     condition {
       test     = "StringNotEqualsIfExists"
       variable = "s3:x-amz-server-side-encryption-aws-kms-key-id"
-      values   = [aws_kms_key.this[each.key].arn]
+      values   = [aws_kms_key.this[local.bucket_key[each.key]].arn]
     }
   }
 

@@ -47,3 +47,12 @@ purpose = "Extraction / classify / repair prompts with few-shot examples"
 status = "shadow"
 card = "docs/ai/model-cards/extract-prompts.md"
 owner = "medilens-ai-ml-engineer"
+
+[[entry]]
+id = "extract-ct-v1"
+kind = "prompt"
+provider = "n/a"
+purpose = "CT radiology-report extraction (v2 CT feature), text only, not wired into the worker yet"
+status = "shadow"
+card = "ml/prompts/extract-ct-v1/README.md"  # shortcut: README stands in until a CT Model Card exists
+owner = "medilens-ai-ml-engineer"

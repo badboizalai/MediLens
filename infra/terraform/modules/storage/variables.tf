@@ -25,7 +25,13 @@ variable "quarantine_role_arns" {
 }
 
 variable "phi_role_arns" {
-  description = "Roles that may use the PHI key (e.g. api task role, worker task role). Least privilege: do not add the web tier."
+  description = "Roles that may use the PHI store key: the phi-service task role ONLY (SEC-AR-01, ADR-0016)."
+  type        = list(string)
+  default     = []
+}
+
+variable "phi_docs_role_arns" {
+  description = "Roles that may use the key of the phi documents bucket (api and worker task roles). Not the PHI store key."
   type        = list(string)
   default     = []
 }
@@ -66,7 +72,11 @@ variable "audit_role_arns" {
 }
 
 variable "audit_anchor_retention_days" {
-  description = "COMPLIANCE-mode Object Lock retention for daily audit anchors. Cannot be shortened for written objects."
+  description = "COMPLIANCE-mode Object Lock retention for daily audit anchors. Cannot be shortened for written objects. Must cover the 3-year audit retention rule (SEC-LG-01)."
   type        = number
-  default     = 400
+  default     = 1096 # 3 years + 1 day leap-year headroom
+  validation {
+    condition     = var.audit_anchor_retention_days >= 1095
+    error_message = "audit_anchor_retention_days must be >= 1095 (3 years, SEC-LG-01)."
+  }
 }

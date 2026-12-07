@@ -43,6 +43,7 @@ _STATUS = {
     "redaction_failed": 422,
     "provider_timeout": 504,
     "provider_error": 502,
+    "provider_unavailable": 503,
     "quota_exceeded": 429,
 }
 

@@ -5,7 +5,7 @@ from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session, sessionmaker
 
 from medilens.core.db import make_engine, make_session_factory
@@ -41,6 +41,7 @@ class FieldOut(BaseModel):
 
 
 class EditRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     user_value: str = Field(min_length=1, max_length=MAX_USER_VALUE_LEN)
 
 

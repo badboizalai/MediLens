@@ -39,6 +39,10 @@ const server = setupServer(
     active.push(String(params.type));
     return HttpResponse.json({});
   }),
+  http.post('*/v1/me/sessions/revoke', () => {
+    log.push('revoke');
+    return new HttpResponse(null, { status: 204 });
+  }),
   http.get('*/v1/me/export', () => HttpResponse.json({ ok: true })),
   http.delete('*/v1/me', async ({ request }) => {
     log.push(`delete:${JSON.stringify(await request.json())}`);
@@ -109,6 +113,19 @@ describe('PrivacySettings', () => {
     await user.click(btn);
     await waitFor(() => expect(onDeleted).toHaveBeenCalled());
     expect(log).toEqual(['delete:{"confirmation":"DELETE MY ACCOUNT"}']);
+  });
+});
+
+describe('PrivacySettings sign out all devices', () => {
+  it.each([
+    ['en', en],
+    ['vi', vi_],
+  ] as const)('revokes sessions then signs out (%s)', async (locale, m) => {
+    const onDeleted = vi.fn();
+    render(wrap(<PrivacySettings onDeleted={onDeleted} />, locale));
+    await userEvent.setup().click(screen.getByRole('button', { name: m.privacy.settings.signOutAllButton }));
+    await waitFor(() => expect(onDeleted).toHaveBeenCalled());
+    expect(log).toEqual(['revoke']);
   });
 });
 

@@ -10,6 +10,7 @@ from pypdf import PdfReader
 from pypdf.generic import ArrayObject, DictionaryObject, IndirectObject, NameObject
 
 from medilens_worker.intake.validate import MAX_BYTES, MAX_PDF_PAGES, Rejected
+from medilens_worker.metrics import emit_metrics
 
 # assumption: fewer non-whitespace chars than this on any page means scanned/image content
 MIN_CHARS_PER_PAGE = 20
@@ -76,7 +77,12 @@ def extract_text_layer(
             if op == b"Tr" and args and int(args[0]) in _INVISIBLE_MODES:
                 invisible = True
 
-        pages = [page.extract_text(visitor_operand_before=_watch_tr) for page in reader.pages]
+        hidden_pages = 0
+        pages = []
+        for page in reader.pages:
+            invisible = False
+            pages.append(page.extract_text(visitor_operand_before=_watch_tr))
+            hidden_pages += invisible
     except Rejected:
         raise
     except Exception as exc:  # pypdf raises many types on hostile input; all mean "unreadable"
@@ -85,7 +91,9 @@ def extract_text_layer(
     # mode, so per-run filtering would mean re-tracking Tr across q/Q; OCR reads only what renders.
     # shortcut: white-on-white, clipped and off-page text still pass; add a colour/bbox check
     # (or a 1-page OCR cross-check) if that is abused
-    if invisible:
+    # R46: a hidden page sends the whole document to OCR; emit pages routed (0 when clean)
+    emit_metrics(HiddenTextOcrPages=len(pages) if hidden_pages else 0, HiddenTextPages=hidden_pages)
+    if hidden_pages:
         return None
     if not pages or any(len("".join(p.split())) < MIN_CHARS_PER_PAGE for p in pages):
         return None

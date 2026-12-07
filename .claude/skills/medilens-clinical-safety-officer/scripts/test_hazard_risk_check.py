@@ -70,4 +70,5 @@ def test_project_schema_without_cs_refs_blocks(tmp_path):
 def test_real_hazard_log():
     log = ROOT / "safety" / "hazard-log.csv"
     r = subprocess.run([sys.executable, str(SCRIPT), str(log)], capture_output=True, text=True)
-    assert "Rows: 24 | acceptable 22 | ALARP 2 | UNACCEPTABLE 0" in r.stdout
+    # Counts change as hazards are added (#235 took it to 27 rows); the gate is: no UNACCEPTABLE row.
+    assert r.returncode == 0 and "| UNACCEPTABLE 0" in r.stdout

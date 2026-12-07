@@ -56,3 +56,17 @@ def test_failed_run_alarms_through_existing_topic(tf: Callable[[str, str], str],
     alarm = tf(_f(env), 'resource "aws_cloudwatch_metric_alarm" "audit_integrity_failed"')
     assert "module.observability.alarm_topic_arn" in alarm
     assert "aws_cloudwatch_event_rule.audit_integrity_failed.name" in alarm
+
+
+@pytest.mark.parametrize("env", ENVS)
+def test_failure_rule_has_scoped_log_target(tf: Callable[[str, str], str], env: str) -> None:
+    tgt = tf(_f(env), 'resource "aws_cloudwatch_event_target" "audit_integrity_failed"')
+    assert "aws_cloudwatch_event_rule.audit_integrity_failed.name" in tgt
+    assert "aws_cloudwatch_log_group.audit_integrity_failed.arn" in tgt
+    lg = tf(_f(env), 'resource "aws_cloudwatch_log_group" "audit_integrity_failed"')
+    assert "kms_key_id" in lg and "retention_in_days" in lg
+    pol = tf(_f(env), 'data "aws_iam_policy_document" "audit_integrity_failed_logs"')
+    assert "aws_cloudwatch_log_group.audit_integrity_failed.arn" in pol
+    assert not re.search(r'resources\s*=\s*\[[^\]]*"\*"', pol)
+    rp = tf(_f(env), 'resource "aws_cloudwatch_log_resource_policy" "audit_integrity_failed"')
+    assert "audit_integrity_failed_logs" in rp

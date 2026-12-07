@@ -70,3 +70,7 @@ DB unreachable, is an ops fault first; `audit chain BROKEN` is a security incide
 - Only the newest anchor is compared each run; older anchors stay in the bucket for forensics.
 - The job scans the whole table; switch to verifying from the last anchor when it gets slow.
 - All audit writers are serialised until commit; keep audit inserts at the end of transactions.
+- Failure events (task stopped non-zero or never started) are also recorded in the log group `/aws/events/<env>-audit-integrity-failed`.
+
+## Owner action
+- Before the first live run: the api service and this job get only `DB_HOST` while the code reads `DATABASE_URL`, and the api task role connects as `medilens_app`, not `app_ro`. Wire DB credentials/IAM auth (prefer `app_ro` for the job).

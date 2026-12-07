@@ -137,3 +137,34 @@ resource "aws_cloudwatch_metric_alarm" "audit_integrity_failed" {
   alarm_actions       = [module.observability.alarm_topic_arn]
   tags                = local.tags
 }
+
+# A rule with no target is not reliably reported in TriggeredRules; log the failure events too.
+resource "aws_cloudwatch_log_group" "audit_integrity_failed" {
+  name              = "/aws/events/${local.name}-audit-integrity-failed"
+  retention_in_days = 30
+  kms_key_id        = aws_kms_key.data.arn
+  tags              = local.tags
+}
+
+data "aws_iam_policy_document" "audit_integrity_failed_logs" {
+  statement {
+    actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+    resources = ["${aws_cloudwatch_log_group.audit_integrity_failed.arn}:*"]
+    principals {
+      type        = "Service"
+      identifiers = ["events.amazonaws.com", "delivery.logs.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_cloudwatch_log_resource_policy" "audit_integrity_failed" {
+  policy_name     = "${local.name}-audit-integrity-failed"
+  policy_document = data.aws_iam_policy_document.audit_integrity_failed_logs.json
+}
+
+resource "aws_cloudwatch_event_target" "audit_integrity_failed" {
+  rule = aws_cloudwatch_event_rule.audit_integrity_failed.name
+  arn  = aws_cloudwatch_log_group.audit_integrity_failed.arn
+
+  depends_on = [aws_cloudwatch_log_resource_policy.audit_integrity_failed]
+}

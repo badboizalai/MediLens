@@ -34,6 +34,8 @@ jobs:
       UV_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
       UV_INDEX_STRATEGY: unsafe-best-match
       VIETOCR_WEIGHTS: ${{ github.workspace }}/.cache/vgg_transformer.pth
+      # merged upstream config (vocr.vn would otherwise serve the yml too); checked in, reviewed
+      VIETOCR_CONFIG: ${{ github.workspace }}/apps/worker/scripts/vietocr_vgg_transformer.yml
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2

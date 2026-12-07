@@ -102,3 +102,7 @@ Decision record and full table with 95% CIs per subset: `docs/architecture/adr/0
 - Gate = worker `quality_score` >= 0.7 routes to unclip 2.0, else 1.5. Overall gain kept (v0 -1.26, v1 -0.92 points), but v1 degraded regresses (+0.55, CI excludes 0), so the default is unchanged and the gate is behind `MEDILENS_OCR_GATED_UNCLIP` (OFF).
 - Cause: the score measures blur/exposure only; the degraded pages that 2.0 hurts are not blurry, so the gate sends them to 2.0.
 - Commands and bootstrap tool (`bakeoff.bootstrap`, `BAKEOFF_UNCLIP=1.5|2.0|gated`) are in the ADR addendum. Confidence intervals now exist for these comparisons (the earlier caveat "no confidence interval was computed" no longer applies to unclip).
+
+## Run 17 (R17-18): degradation-aware gate, default still OFF
+
+- Added `Metrics.residual` (median-filter residual std) and `MIN_RESIDUAL = 5.5` (chosen on v0, validated on v1). Degraded-variant regression of the gate: v1 +0.55 [0.23, 0.91] -> +0.07 [-0.01, 0.19]; v0 +0.37 -> 0.00. Overall v0 -1.33, v1 -1.06. Small-n subsets (handwriting, perspective) still have CI upper bounds above 0, so the CI rule fails and the flag stays OFF. Details and commands: ADR-0009 addendum R17-18.

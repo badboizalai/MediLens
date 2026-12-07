@@ -95,7 +95,7 @@ def test_extract_deps_with_bucket_builds_s3_store(monkeypatch):
         "AI_GATEWAY_SERVICE_SECRET": "s",
         "WORKER_TENANT_ID": "t",
         "AWS_ENDPOINT_URL": "http://ls",
-        "PHI_KMS_KEY_ID": "k",
+        "DOCS_KMS_KEY_ID": "k",
     }
     d = m.build_extract_deps(env)
     assert seen == [("res", "http://ls", "k")]

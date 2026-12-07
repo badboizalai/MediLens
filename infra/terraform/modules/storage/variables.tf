@@ -66,7 +66,11 @@ variable "audit_role_arns" {
 }
 
 variable "audit_anchor_retention_days" {
-  description = "COMPLIANCE-mode Object Lock retention for daily audit anchors. Cannot be shortened for written objects."
+  description = "COMPLIANCE-mode Object Lock retention for daily audit anchors. Cannot be shortened for written objects. Must cover the 3-year audit retention rule (SEC-LG-01)."
   type        = number
-  default     = 400
+  default     = 1096 # 3 years + 1 day leap-year headroom
+  validation {
+    condition     = var.audit_anchor_retention_days >= 1095
+    error_message = "audit_anchor_retention_days must be >= 1095 (3 years, SEC-LG-01)."
+  }
 }

@@ -56,6 +56,15 @@ def sniff_mime(head: bytes) -> str | None:
     return None
 
 
+def scan_gate(scan: str | None, require_scan: bool) -> None:
+    """Shared by the document and CT intake paths (same semantics and reason codes)."""
+    if require_scan:
+        if scan == "THREATS_FOUND":
+            raise Rejected("malware_detected")
+        if scan != "NO_THREATS_FOUND":
+            raise ScanPending("malware_scan_pending")
+
+
 def validate_upload(
     document_id: str,
     message: Mapping[str, object],
@@ -73,11 +82,7 @@ def validate_upload(
         raise Rejected("object_version_missing")
     if size > MAX_BYTES:
         raise Rejected("file_too_large")
-    if require_scan:
-        if scan == "THREATS_FOUND":
-            raise Rejected("malware_detected")
-        if scan != "NO_THREATS_FOUND":
-            raise ScanPending("malware_scan_pending")
+    scan_gate(scan, require_scan)
     data = store.read_upload(key, version_id)  # the exact version that was checked
     real = sniff_mime(data[:12])
     if real is None:

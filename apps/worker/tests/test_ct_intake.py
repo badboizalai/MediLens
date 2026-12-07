@@ -4,6 +4,7 @@ import io
 import json
 import zipfile
 
+import boto3
 import numpy as np
 import pytest
 from medilens_worker.imaging.segment import (
@@ -20,6 +21,8 @@ from medilens_worker.pipeline.runner import handle
 from medilens_worker.pipeline.state import DocStatus, StatusRepo
 from medilens_worker.queue.events import InMemoryEventSink
 from medilens_worker.queue.memory import InMemoryQueue
+from medilens_worker.storage.s3 import S3PageStore
+from moto import mock_aws
 from pydicom.uid import generate_uid
 
 DOC = "11111111-1111-4111-8111-111111111111"
@@ -227,3 +230,89 @@ def test_mesh_ready_emitted_only_after_real_segmentation(on, tmp_path):
     run(segmenter=FakeSegmenter(tmp_path, fail=True), emit=sink)
     run(segmenter=FakeSegmenter(tmp_path))  # no emitter: no crash
     assert len(sink.events) == 1
+
+
+# --- SEC-AP-07a follow-up (R17-22): read exactly the version that was checked ---
+PIN_GOOD = make_zip({"a/1.dcm": slice_bytes(), "a/2.dcm": slice_bytes(1)})
+PIN_EVIL = make_zip({"a/1.dcm": slice_bytes()})  # replacement: one slice only
+
+
+@pytest.fixture
+def s3_ct(monkeypatch):
+    for k in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"):
+        monkeypatch.setenv(k, "testing")
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
+    monkeypatch.setenv("WORKER_CT_ENABLED", "true")
+    monkeypatch.setenv("WORKER_CT_DEID_SALT", "test-salt-not-a-secret")
+    monkeypatch.setattr(ct_intake, "BURNED_IN_OCR", CleanOcr())
+    with mock_aws():
+        c = boto3.client("s3")
+        for b in ("raw", "processed"):
+            c.create_bucket(Bucket=b)
+        c.put_bucket_versioning(Bucket="raw", VersioningConfiguration={"Status": "Enabled"})
+        c.put_object(Bucket="raw", Key=KEY, Body=PIN_GOOD)
+        yield c
+
+
+class OverwriteAfterHead(S3PageStore):
+    def upload_info(self, key):
+        info = super().upload_info(key)
+        self._c.put_object(Bucket=self._raw_b, Key=key, Body=PIN_EVIL)  # new, unchecked version
+        return info
+
+
+def test_happy_path(s3_ct):
+    store = S3PageStore("processed", raw_bucket="raw")
+    assert ct_intake.run_ct_intake(DOC, {"storageKey": KEY}, store) == 2
+
+
+def test_overwrite_after_head_is_not_ingested(s3_ct):
+    store = OverwriteAfterHead("processed", raw_bucket="raw")
+    assert ct_intake.run_ct_intake(DOC, {"storageKey": KEY}, store) == 2  # not the 1-slice PIN_EVIL
+
+
+def test_unversioned_bucket_fails_closed(s3_ct):
+    s3_ct.put_bucket_versioning(Bucket="raw", VersioningConfiguration={"Status": "Suspended"})
+    s3_ct.put_object(Bucket="raw", Key=KEY, Body=PIN_GOOD)
+    store = S3PageStore("processed", raw_bucket="raw")
+    with pytest.raises(ct_intake.CtIntakeRejected) as e:
+        ct_intake.run_ct_intake(DOC, {"storageKey": KEY}, store)
+    assert e.value.reason == "object_version_missing"
+
+
+def scanned(tag):
+    store = store_with(make_zip({"a/1.dcm": slice_bytes(), "a/2.dcm": slice_bytes(1)}))
+    if tag:
+        store.scan[KEY] = tag
+    return store
+
+
+def test_scan_gate_on_rejects_threat_and_ingests_nothing(on, monkeypatch):
+    monkeypatch.setenv("WORKER_REQUIRE_MALWARE_SCAN", "true")
+    store = scanned("THREATS_FOUND")  # EICAR-tagged
+    with pytest.raises(ct_intake.CtIntakeRejected) as e:
+        run(store)
+    assert e.value.reason == "malware_detected"
+    assert store.ct == {}
+
+
+def test_scan_gate_on_clean_is_ingested(on, monkeypatch):
+    monkeypatch.setenv("WORKER_REQUIRE_MALWARE_SCAN", "true")
+    n, _ = run(scanned("NO_THREATS_FOUND"))
+    assert n == 2
+
+
+def test_scan_gate_on_pending_is_retryable(on, monkeypatch):
+    from medilens_worker.intake.validate import ScanPending
+
+    monkeypatch.setenv("WORKER_REQUIRE_MALWARE_SCAN", "true")
+    store = scanned(None)
+    with pytest.raises(ScanPending, match="malware_scan_pending"):
+        run(store)
+    assert store.ct == {}
+
+
+def test_scan_gate_off_ignores_tag(on, monkeypatch):
+    monkeypatch.delenv("WORKER_REQUIRE_MALWARE_SCAN", raising=False)
+    n, _ = run(scanned("THREATS_FOUND"))
+    assert n == 2

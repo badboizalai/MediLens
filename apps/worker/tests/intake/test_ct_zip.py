@@ -169,3 +169,11 @@ def test_dev_stub_scan_is_unscanned_and_rejected_when_scan_required(tmp_path, mo
     assert ct_zip.noop_scan(b"") == "unscanned"
     monkeypatch.setenv("WORKER_REQUIRE_MALWARE_SCAN", "true")
     assert _reason(_zip({"a.dcm": FAKE_DCM}), tmp_path) == "ct_malware_unscanned"
+
+
+def test_corrupt_central_directory_offset_is_zip_invalid(tmp_path):
+    # R13-D11: an end-of-central-directory offset past the real one made zipfile raise a bare
+    # ValueError("negative seek") on open, which escaped as a retryable crash
+    data = bytearray(_zip({"a/1.dcm": FAKE_DCM, "a/2.dcm": FAKE_DCM}))
+    struct.pack_into("<I", data, data.rfind(b"PK\x05\x06") + 16, 0x1000)
+    assert _reason(bytes(data), tmp_path) == "ct_zip_invalid"

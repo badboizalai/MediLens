@@ -1,26 +1,26 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { ApiError } from './client';
 
 /** Typed client for apps/api sharing router (S11-T103). Scope is fixed server-side to findings:read. */
 const share = z.object({
-  id: z.string().uuid(),
-  profile_id: z.string().uuid(),
-  grantee_user_id: z.string().uuid(),
+  id: z.uuid(),
+  profile_id: z.uuid(),
+  grantee_user_id: z.uuid(),
   scope: z.string(),
   expires_at: z.string(),
-  revoked_at: z.string().nullable(),
+  revoked_at: z.nullable(z.string()),
 });
 const sharedFinding = z.object({
   region_code: z.string(),
-  laterality: z.string().nullable(),
-  severity: z.string().nullable(),
-  unit_code: z.string().nullable(),
+  laterality: z.nullable(z.string()),
+  severity: z.nullable(z.string()),
+  unit_code: z.nullable(z.string()),
   is_metastasis: z.boolean(),
-  observed_at: z.string().nullable(),
-  label: z.string().nullable(),
+  observed_at: z.nullable(z.string()),
+  label: z.nullable(z.string()),
 });
-const findingsPage = z.object({ findings: z.array(sharedFinding), next_cursor: z.string().nullable() });
-const sharedShare = z.object({ share_id: z.string().uuid(), scope: z.string(), expires_at: z.string(), status: z.string() });
+const findingsPage = z.object({ findings: z.array(sharedFinding), next_cursor: z.nullable(z.string()) });
+const sharedShare = z.object({ share_id: z.uuid(), scope: z.string(), expires_at: z.string(), status: z.string() });
 const me = z.object({ sub: z.string() });
 export type ShareDto = z.infer<typeof share>;
 export type SharedFindingDto = z.infer<typeof sharedFinding>;

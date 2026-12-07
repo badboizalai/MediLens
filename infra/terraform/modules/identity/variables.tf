@@ -21,3 +21,13 @@ variable "tags" {
   type    = map(string)
   default = {}
 }
+variable "ses_source_arn" {
+  type        = string
+  default     = ""
+  description = "Verified SES identity ARN used to email takeover-risk alerts (SEC-ID-08). Empty (default) skips the risk configuration, so envs without an SES identity still apply."
+}
+variable "risk_email_from" {
+  type        = string
+  default     = null
+  description = "From address for risk alerts; must belong to the verified SES identity. Null uses the SES default."
+}

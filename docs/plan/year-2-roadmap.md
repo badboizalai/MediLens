@@ -105,3 +105,12 @@ T3 partner data / DSA can supply CT data for T4
 - Gate sign-offs wait on external parties (CSO, DPO, REG, hospital partners); their timing is unknown.
 - Real-data results may be worse than synthetic results; the plan must allow a decision to stop or narrow scope.
 - Licence surprises (LIC-002, LIC-003, LIC-014..018) can remove a data source or code system.
+
+## 7. After Run 11 (2026-12-06)
+Added by R11-10 from the Run 11 handovers. Same rules as above: no dates, no promised metrics.
+- Staging NFR-04 and k6 run (R53). #366 is a local run on a stub LLM, moto and WSL2, not a staging measurement.
+- Owner merge of #352 (CI bundle budget gate, `make bundle-check`; R55).
+- Cornerstone real DICOM loader: review the wasm and worker-src CSP (lesson of R54) and re-check the ADR-0008 CT group budget (1000 KB) before merge.
+- Worker coverage gaps: `ocr/preprocess` 1%, `queue/sqs` 0%.
+- Regenerate `packages/api-client` `schema.d.ts` after #364 (see `docs/qa/schemathesis-2026-12.md`, open items).
+- Tidy: zod validators made redundant by the OpenAPI patterns (#364).

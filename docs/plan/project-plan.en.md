@@ -1276,13 +1276,13 @@ apps/web/src/
 
 | Metric | Budget |
 | --- | --- |
-| Initial JS (app route) | ≤ 200 KB gzip; viewer chunk loaded separately ≤ 350 KB gzip |
+| Initial JS (app route) | Per [ADR-0008](../architecture/adr/0008-bundle-size-budget.md): first-load ≤ 180 KB gzip per route; each lazy chunk ≤ 150 KB gzip; CT `cornerstone*` group ≤ 1000 KB; codec wasm ≤ 700 KB. _Superseded by ADR-0008 (old figure: ≤ 200 KB gzip; viewer chunk ≤ 350 KB gzip)._ |
 | LCP / INP / CLS | ≤ 2.5 s / ≤ 200 ms / ≤ 0.1 (real-user p75 via web-vitals → CloudWatch RUM) |
 | 3D model | ≤ 5 MB, loads ≤ 3 s on 4G; 2D shown while loading |
 | FPS | ≥ 50 desktop, ≥ 30 mid-range mobile; ≤ 100 draw calls |
 | GPU memory | Dispose geometries/textures on leaving the page (avoid leaks) |
 
-CI blocks PRs that exceed bundle budgets (size-limit) or score < 90 in Lighthouse CI on public pages.
+CI blocks PRs that exceed bundle budgets (`make bundle-check`, ADR-0008; the CI step awaits owner merge, see R55; size-limit superseded) or score < 90 in Lighthouse CI on public pages.
 
 ### 18.5 Accessibility and content
 

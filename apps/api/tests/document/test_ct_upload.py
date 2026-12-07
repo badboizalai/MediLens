@@ -89,6 +89,10 @@ def test_happy_path(env: Env) -> None:
     }
     assert rows(env) == [("application/zip", "uploaded")]
     assert env.query("SELECT event_type FROM clinical.outbox") == [("CtUploaded",)]
+    # erase_user finds outbox rows by payload.profile_id: without it the row outlives the user
+    assert env.query("SELECT payload ->> 'profile_id' FROM clinical.outbox") == [
+        (str(env.alice_profile),)
+    ]
 
 
 def test_complete_is_idempotent(env: Env) -> None:
@@ -272,3 +276,14 @@ def test_represign_validation_is_400(env: Env, parts: list[dict[str, int]]) -> N
 def test_represign_flag_off_is_404(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(get_settings(), "ct_enabled", False)
     assert represign(env, uuid4(), (1, 5)).status_code == 404
+
+
+def test_represign_rate_limit_is_429_with_retry_after(
+    env: Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "upload_requests_per_minute", 1)
+    upload_id = create(env).json()["upload_id"]  # consumes the only hit of this minute
+    r = represign(env, upload_id, (1, 5))
+    assert r.status_code == 429
+    assert r.headers["content-type"].startswith("application/problem+json")
+    assert int(r.headers["retry-after"]) > 0

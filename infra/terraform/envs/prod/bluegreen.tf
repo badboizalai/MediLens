@@ -1,6 +1,7 @@
 # S14-T138: blue/green for the api via CodeDeploy (ECS native blue/green needs AWS provider >= 6.x; this
 # repo pins ~> 5.80, so CodeDeploy is the smaller change). Rollback runbook: docs/runbooks/rollback.md.
 resource "aws_vpc_security_group_ingress_rule" "alb_test_listener" {
+  description       = "alb test listener"
   security_group_id = aws_security_group.alb.id
   ip_protocol       = "tcp"
   from_port         = 8443

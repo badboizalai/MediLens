@@ -1,31 +1,31 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 /** GET /v1/profiles/{profile_id}/findings — keyset-paginated; observations come on the first page only. */
 const finding = z.object({
   region_code: z.string(),
-  laterality: z.string().nullable(),
-  severity: z.string().nullable(),
-  unit_code: z.string().nullable(),
+  laterality: z.nullable(z.string()),
+  severity: z.nullable(z.string()),
+  unit_code: z.nullable(z.string()),
   is_metastasis: z.boolean(),
-  observed_at: z.string().nullable(),
-  document_id: z.string().nullable(),
-  label: z.string().nullable(),
-  source: z.string().nullish(),
+  observed_at: z.nullable(z.string()),
+  document_id: z.nullable(z.string()),
+  label: z.nullable(z.string()),
+  source: z.nullish(z.string()),
 });
 const observation = z.object({
   name: z.string(),
-  value: z.string().nullable(),
-  unit: z.string().nullable(),
-  loinc_code: z.string().nullable(),
-  ref_low: z.number().nullable(),
-  ref_high: z.number().nullable(),
-  observed_at: z.string().nullable(),
-  document_id: z.string().nullable(),
+  value: z.nullable(z.string()),
+  unit: z.nullable(z.string()),
+  loinc_code: z.nullable(z.string()),
+  ref_low: z.nullable(z.number()),
+  ref_high: z.nullable(z.number()),
+  observed_at: z.nullable(z.string()),
+  document_id: z.nullable(z.string()),
 });
 const page = z.object({
   findings: z.array(finding),
   observations: z.array(observation),
-  next_cursor: z.string().nullable(),
+  next_cursor: z.nullable(z.string()),
 });
 export type FindingDto = z.infer<typeof finding>;
 export type ObservationDto = z.infer<typeof observation>;

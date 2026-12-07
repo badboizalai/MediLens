@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { call } from '@/lib/api/client';
 
 /** Version of regulatory/legal/consent.md the UI texts are taken from; sent with every grant. */
@@ -15,7 +15,7 @@ export type ConsentType = (typeof CONSENT_TYPES)[number]['type'];
 /** Must equal CONFIRM_PHRASE in apps/api identity/domain/dsr.py. */
 export const DELETE_PHRASE = 'DELETE MY ACCOUNT';
 
-const consentOut = z.object({ type: z.string(), withdrawn_at: z.string().nullable() });
+const consentOut = z.object({ type: z.string(), withdrawn_at: z.nullable(z.string()) });
 const enc = encodeURIComponent;
 
 /** Types currently agreed to (newest record not withdrawn). */
@@ -37,3 +37,5 @@ export const deleteAccount = () =>
 export const isAiConsentRequired = (e: unknown) =>
   typeof e === 'object' && e !== null && (e as { status?: number; type?: string }).status === 403 &&
   /ai-consent-required$/.test((e as { type?: string }).type ?? '');
+
+export const signOutAllDevices = () => call('/v1/me/sessions/revoke', { method: 'POST' });

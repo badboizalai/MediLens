@@ -6,6 +6,7 @@ terraform {
 }
 
 data "aws_availability_zones" "this" {
+  #checkov:skip=CKV_AWS_394:Accepted: AZ data source already filters state=available; pinning zone ids has no security impact.
   state = "available"
 }
 
@@ -143,6 +144,7 @@ resource "aws_route_table_association" "worker" {
 # ---------- Security groups ----------
 # Client SGs carry no rules of their own; attach to tasks that must reach endpoints.
 resource "aws_security_group" "app" {
+  #checkov:skip=CKV2_AWS_5:False positive: app/worker SGs are attached to ECS services in envs/*, not inside the network module.
   name_prefix = "${var.name}-app-"
   description = "App (api/web) tasks"
   vpc_id      = aws_vpc.this.id
@@ -153,6 +155,7 @@ resource "aws_security_group" "app" {
 }
 
 resource "aws_security_group" "worker" {
+  #checkov:skip=CKV2_AWS_5:False positive: app/worker SGs are attached to ECS services in envs/*, not inside the network module.
   name_prefix = "${var.name}-worker-"
   description = "Worker tasks (no inbound, no internet)"
   vpc_id      = aws_vpc.this.id
@@ -190,6 +193,36 @@ resource "aws_vpc_security_group_ingress_rule" "vpce_from_worker" {
   description                  = "HTTPS from worker"
 }
 
+# Worker egress allowlist (SEC-AP-06): 443 to the interface endpoints and the S3 gateway prefix list only.
+resource "aws_vpc_security_group_egress_rule" "worker_to_vpce" {
+  security_group_id            = aws_security_group.worker.id
+  referenced_security_group_id = aws_security_group.vpce.id
+  ip_protocol                  = "tcp"
+  from_port                    = 443
+  to_port                      = 443
+  description                  = "HTTPS to interface endpoints"
+}
+
+resource "aws_vpc_security_group_egress_rule" "worker_to_s3" {
+  security_group_id = aws_security_group.worker.id
+  prefix_list_id    = aws_vpc_endpoint.s3.prefix_list_id
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  description       = "HTTPS to S3 gateway endpoint"
+}
+
+# App tasks reach S3 (presigned upload/download, DSR export, audit anchor) via the gateway endpoint.
+# The envs' client_https rule only covers the VPC CIDR, which does not include S3 gateway addresses.
+resource "aws_vpc_security_group_egress_rule" "app_to_s3" {
+  security_group_id = aws_security_group.app.id
+  prefix_list_id    = aws_vpc_endpoint.s3.prefix_list_id
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  description       = "HTTPS to S3 gateway endpoint"
+}
+
 # ---------- VPC endpoints ----------
 resource "aws_vpc_endpoint" "s3" {
   vpc_id            = aws_vpc.this.id
@@ -212,6 +245,7 @@ resource "aws_vpc_endpoint" "interface" {
 
 # ---------- Flow logs ----------
 resource "aws_cloudwatch_log_group" "flow" {
+  #checkov:skip=CKV_AWS_338:Accepted: staging keeps 30 days for cost; prod sets 365.
   name              = "/medilens/${var.name}/vpc-flow"
   retention_in_days = var.flow_log_retention_days
   kms_key_id        = var.flow_log_kms_key_arn

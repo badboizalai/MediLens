@@ -52,7 +52,9 @@ def measure(img: np.ndarray) -> Metrics:
     # Ink is measured on a small copy so a blurred page still shows its text mass.
     small = cv2.resize(gray, (int(w * 250 / min(h, w)), 250), interpolation=cv2.INTER_AREA)
     ink = float(np.count_nonzero(_ink_small(small))) / small.size
-    return Metrics(blur=blur, brightness=float(gray.mean()), ink_ratio=ink)
+    # High-frequency energy left after a 3x3 median: text-edge sharpness plus grain; low when softened.
+    residual = float((norm.astype(np.float32) - cv2.medianBlur(norm, 3)).std())
+    return Metrics(blur=blur, brightness=float(gray.mean()), ink_ratio=ink, residual=residual)
 
 
 def _order(pts: np.ndarray) -> np.ndarray:

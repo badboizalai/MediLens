@@ -21,6 +21,24 @@ All Critical/High remaining are in the optional `ocr` extra (worker); none in th
 
 Tests: `uv sync` OK, `make lint` OK, `uv run pytest apps/worker/tests -q -x` passed. API tests not run (need Testcontainers; change to opentelemetry-api is a patch-level transitive bump).
 
+### Run 11 follow-up (R11-01c)
+
+Decided by AI under owner's full authority 2026-12-05, owner may revert.
+
+- Counts (same commands as above, severity by the same OSV method), `origin/main` lock vs this PR: before Critical 5, High 36, Medium 17, Low 1; after Critical 1, High 0, Medium 1, Low 1.
+- Eval gate: the offline bake-off (`ml/eval/ocr_bakeoff`, golden-v0 synthetic, 85 pages, CPU, no paid API) was re-run on the new stack, raw and with `--preprocess`, and compared per page with the committed results from the old stack (`results/golden-v0.json`, `results/preprocess-*-pre.json`): 170 rows each, 0 pages differ. CER is identical: raw paddle 15.63%, vietocr 4.40%; preprocess paddle 15.70%, vietocr 4.18%. The worker tests that need the `ocr` extra (`tests/ocr`, `imaging/test_burned_in.py`, `intake/test_validate.py`) were run against the new stack and pass with no skips. `uv run pytest apps/worker/tests` passes (some OCR tests skip without the extra).
+
+| Package | Action | Evidence |
+|---|---|---|
+| pillow 10.2.0 | Fixed: 12.3.0 (py<3.15 on 3.10; 13.0.0 on newer Python). `override-dependencies = ["pillow>=12.3"]` (root and bake-off `pyproject.toml`) overrides vietocr's exact `==10.2.0` pin; vietocr stays. | Eval identical (above). Audit: no pillow advisories left. |
+| paddlepaddle 2.6.2 | Fixed: upgraded to 3.3.1 in the worker `ocr` extra and the bake-off. | Eval identical to the digit (above). |
+| protobuf 3.20.2 | Fixed: 7.36.2 (`uv lock --upgrade-package protobuf`); the old pin came only from paddlepaddle 2.6.2. | Eval identical with protobuf 7.36.2; paddle imports and runs. |
+| gdown 4.4.0 | Fixed: 6.5.2 via `override-dependencies = ["gdown>=5.2.2"]` (vietocr pins 4.4.0). | VietOCR weight download is skipped when the file exists; the eval loaded cached weights, so a first-time download with gdown 6.x is not exercised. |
+| imgaug 0.4.0 | Not fixed, justified (CVE-2026-31235 / PYSEC-2026-356, Critical): no fixed release. It cannot be removed: `paddleocr` imports it at runtime (with imgaug uninstalled, both engines fail with `ModuleNotFoundError: imgaug`). The flaw is in `imgaug.multicore.BackgroundAugmenter` (pickle over a multiprocessing queue), which nothing in paddleocr, vietocr or our code references; only training augmentation uses it. Residual risk: low while the `ocr` extra runs inference only on our own pipeline input. Tracked as R51. |
+| setuptools 80.10.2 | Not fixed (Medium + Low): held `<81` because vietocr and paddle import `pkg_resources`, which later setuptools removes. Revisit when vietocr drops it. |
+
+Not exercised: GPU, Windows and macOS wheels (lock resolves them; CPU Linux only was run).
+
 ## JavaScript
 - Tool: pnpm 9.15.0 `pnpm audit` (npm advisory DB). Commands: `pnpm audit --json`, `pnpm audit --prod --json`.
 - Counts before (all): Critical 7, High 9, Moderate 28, Low 4. Prod only: Critical 1, High 3, Moderate 6.
@@ -49,3 +67,18 @@ Tests: `pnpm install --frozen-lockfile` OK, `tsc --noEmit` clean, `vitest run` 3
 - Counts after (all): Critical 0, High 1 (zod, R11-01b), Moderate 17, Low 1. Prod: unchanged (High 1 zod, Moderate 6).
 - Tests: `pnpm install --frozen-lockfile` OK; `tsc --noEmit` clean; vitest web 39 files / 267 tests, design-system 1 file / 16 tests (all pass; was 36 / 255 in web at the earlier audit); `build-storybook` OK; `make lint` OK.
 - Decision: decided by AI under owner's full authority 2026-12-05, owner may revert.
+
+## Run 11 follow-up (R11-01b): zod 3.24.1 -> 4.6.7
+- Changed: zod 3.24.1 -> 4.6.7 (apps/web only; no other package uses zod, no @hookform/resolvers in repo). One API fix: `z.record(z.string())` -> `z.record(z.string(), z.string())` in `lib/api/client.ts` (single-arg record removed in v4). `.uuid()`, `.default()`, `issue.message` usage needed no change; no validation behaviour changed, so no new test.
+- Counts before: all 19 (1 Low, 17 Moderate, 1 High); prod 7 (6 Moderate, 1 High zod GHSA-mrhx-c7xc-m3w5). After: all 18 (1 Low, 17 Moderate, 0 High, 0 Critical); prod 6 Moderate, 0 High, 0 Critical.
+- Bundle: worst route `/[locale]/(app)/documents/[id]/review` first-load 162.9 KB (R10-13) -> 174.3 KB gzip (+11.4 KB, zod 4 core is larger); within the ADR-0008 budget, `make bundle-check` exit 0. `zod/mini` not adopted (no speculative optimisation). Not reproducible; measured 237.4 KB on main, fixed to 157.9 KB by zod/mini (R11-D03, #358).
+- Tests: web 39 files / 267 tests pass; `tsc --noEmit` clean; web build OK; `make lint` OK.
+- Decision: decided by AI under owner's full authority 2026-12-05, owner may revert.
+- CSP fix (round 2): zod 4 probes JIT with `new Function`, which the production CSP (no unsafe-eval) reports as a violation; all web imports now go through `apps/web/src/lib/zod.ts`, which sets `z.config({ jitless: true })` (test: `src/__tests__/zod-jitless.test.ts`).
+
+## Run 12 (R12-03): scheduled `security` workflow failures
+- Scheduled runs failed on 2026-11-09/16/23/30 (last: 46421840927 at 3700d2d, jobs Semgrep SAST, pnpm audit, Image scan api; its logs have expired, so the exact findings are not recoverable). Causes were fixed in later merges: R10-14 (#330 high/critical advisories), R10-10 (#341 ZAP/CSP), R11-01a/b/c (#349, #354, #355 JS and worker advisories), R11-D06 (#369).
+- Fresh `workflow_dispatch` on main f77eba8 (run 47597139061): Semgrep 0 findings (141 rules, 1312 files); pip-audit api/worker/phi-service/ai-gateway "No known vulnerabilities found"; Trivy api HIGH/CRITICAL fixable: clean (exit 0); pnpm audit `--prod --audit-level high`: 8 moderate, 0 high/critical (matches local run).
+- No dependency, Dockerfile or ignore change was needed, so no new ignore entry (and no expiry) exists. Residual: 8 prod Moderates, below the workflow threshold (see R11-01 sections).
+- Owner action: none required. Note `sca-node` has `continue-on-error: true`, so it reports success even when it fails; make it blocking now that it is clean (workflow edit, out of scope here).
+- Base images pinned by digest (R12-X03, risk R33): `python:3.10-slim@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d` (api, worker), `node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293` (web); tags unchanged. Dependabot has no docker ecosystem entry (owner action).

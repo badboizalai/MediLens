@@ -117,7 +117,8 @@ class UploadService:
             self._reject(doc)
             raise DuplicateDocument("This file was already uploaded for this profile.")
         try:
-            self._repo.mark_uploaded(doc.id, digest)
+            if not self._repo.mark_uploaded(doc.id, digest):
+                return self.get(subject, doc.id)  # a concurrent complete won: it queued the event
         except DuplicateDocument:  # lost the race against a concurrent complete
             self._reject(doc)
             raise
@@ -208,9 +209,15 @@ class UploadService:
             self._reject(doc)
             raise UnsupportedFileType("File content is not a ZIP archive.")
         # No sha256 here: hashing 1 GiB in a request is too slow; dedup is not enforced for CT.
-        self._repo.mark_uploaded(doc.id, "")
+        if not self._repo.mark_uploaded(doc.id, ""):
+            return self.get(subject, doc.id)  # a concurrent complete won: it queued the event
         self._outbox.add(  # same transaction as mark_uploaded; a repeat complete returned early
-            EVENT_CT_UPLOADED, {"document_id": str(doc.id), "storage_key": doc.storage_key}
+            EVENT_CT_UPLOADED,
+            {
+                "document_id": str(doc.id),
+                "profile_id": str(doc.profile_id),  # DSR deletes outbox rows by profile_id
+                "storage_key": doc.storage_key,
+            },
         )
         return Document(doc.id, doc.profile_id, doc.storage_key, doc.mime, STATUS_UPLOADED)
 

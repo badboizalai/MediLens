@@ -1,4 +1,5 @@
 import io
+import struct
 import zipfile
 
 import pytest
@@ -161,3 +162,12 @@ def test_hidden_runs_never_reach_output(rpr: str) -> None:
 def test_vanish_turned_off_is_visible() -> None:
     body = f'<w:p><w:r><w:rPr><w:vanish w:val="false"/></w:rPr><w:t>{INJECTION}</w:t></w:r></w:p>'
     assert extract_docx_text(_body(body)) == [INJECTION]
+
+
+def test_corrupt_central_directory_offset_is_docx_invalid():
+    # R13-D11: zipfile raises a bare ValueError("negative seek") for an offset past the real one
+    data = bytearray(_docx())
+    struct.pack_into("<I", data, data.rfind(b"PK\x05\x06") + 16, 0x1000)
+    with pytest.raises(DocxRejected) as e:
+        extract_docx_text(bytes(data))
+    assert e.value.reason == "docx_invalid"

@@ -10,6 +10,7 @@ import {
   exportMyData,
   grantConsent,
   listActiveConsents,
+  signOutAllDevices,
   withdrawConsent,
   type ConsentType,
 } from './api';
@@ -24,6 +25,7 @@ export function PrivacySettings({ onDeleted }: { onDeleted: () => void | Promise
   const [failed, setFailed] = useState(false);
   const [typed, setTyped] = useState('');
   const [deleting, setDeleting] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   const load = useCallback(() => {
     listActiveConsents().then(setActive, () => setLoadFailed(true));
@@ -63,6 +65,15 @@ export function PrivacySettings({ onDeleted }: { onDeleted: () => void | Promise
     setDeleting(false);
   };
 
+  const signOutAll = async () => {
+    setSigningOut(true);
+    await run(async () => {
+      await signOutAllDevices();
+      await onDeleted();
+    });
+    setSigningOut(false);
+  };
+
   return (
     <div className="grid gap-6">
       {(failed || loadFailed) && (
@@ -100,6 +111,14 @@ export function PrivacySettings({ onDeleted }: { onDeleted: () => void | Promise
         <p className="mb-3">{t('settings.exportText')}</p>
         <Button variant="secondary" onClick={download}>
           {t('settings.exportButton')}
+        </Button>
+      </Card>
+
+      <Card>
+        <h2 className="ml-card__title">{t('settings.signOutAllTitle')}</h2>
+        <p className="mb-3">{t('settings.signOutAllText')}</p>
+        <Button variant="secondary" disabled={signingOut} onClick={signOutAll}>
+          {signingOut ? t('settings.signingOut') : t('settings.signOutAllButton')}
         </Button>
       </Card>
 

@@ -10,7 +10,7 @@ describe('CSP', () => {
 
   it('is locked down in production', () => {
     expect(dir(csp, 'default-src')).toBe("default-src 'self'");
-    expect(dir(csp, 'script-src')).toBe("script-src 'self' 'nonce-abc123' 'strict-dynamic'");
+    expect(dir(csp, 'script-src')).toBe("script-src 'self' 'nonce-abc123' 'strict-dynamic' 'wasm-unsafe-eval'");
     expect(dir(csp, 'object-src')).toBe("object-src 'none'");
     expect(dir(csp, 'frame-ancestors')).toBe("frame-ancestors 'none'");
     expect(dir(csp, 'base-uri')).toBe("base-uri 'self'");
@@ -31,8 +31,14 @@ describe('CSP', () => {
 
   it('dev relaxes eval and HMR only', () => {
     const dev: string = buildCsp({ prod: false, nonce: 'n' });
-    expect(dir(dev, 'script-src')).toBe("script-src 'self' 'nonce-n' 'strict-dynamic' 'unsafe-eval'");
+    expect(dir(dev, 'script-src')).toBe("script-src 'self' 'nonce-n' 'strict-dynamic' 'wasm-unsafe-eval' 'unsafe-eval'");
     expect(dir(dev, 'connect-src')).toContain('ws:');
+  });
+
+  it('upgrade-insecure-requests: on by default in prod, off with opt-out, never in dev', () => {
+    expect(csp.split('; ')).toContain('upgrade-insecure-requests');
+    expect(buildCsp({ ...prod, upgradeInsecure: false }).split('; ')).not.toContain('upgrade-insecure-requests');
+    expect(buildCsp({ prod: false, nonce: 'n' }).split('; ')).not.toContain('upgrade-insecure-requests');
   });
 
   it('ignores a malformed API origin', () => {

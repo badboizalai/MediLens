@@ -462,7 +462,11 @@
       "deleteWarning": "Không thể hoàn tác. Tài khoản và dữ liệu gắn với tài khoản sẽ bị xóa ngay.",
       "deleteLabel": "Nhập {phrase} để xác nhận",
       "deleteButton": "Xóa tài khoản của tôi",
-      "deleting": "Đang xóa..."
+      "deleting": "Đang xóa...",
+      "signOutAllTitle": "Đăng xuất khỏi mọi thiết bị",
+      "signOutAllText": "Kết thúc mọi phiên đăng nhập của tài khoản trên tất cả trình duyệt và điện thoại, kể cả thiết bị này. Bạn sẽ cần đăng nhập lại.",
+      "signOutAllButton": "Đăng xuất khỏi mọi thiết bị",
+      "signingOut": "Đang đăng xuất..."
     }
   },
   "ctViewer": {

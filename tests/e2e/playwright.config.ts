@@ -18,10 +18,12 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: 'pnpm --filter @medilens/web dev',
+        // Production server (build once, then the standalone server): `next dev` compiles on demand and flakes under parallel workers (R11-D01).
+        command: 'bash serve-prod.sh 3000',
+        cwd: '.',
         url: 'http://localhost:3000/en',
         reuseExistingServer: !process.env.CI,
-        timeout: 180_000,
+        timeout: 600_000,
         // Dummy OIDC values: Auth.js asserts a provider config; the e2e session is a minted JWT (no IdP call).
         env: {
           AUTH_SECRET,

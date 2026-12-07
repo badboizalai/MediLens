@@ -1157,3 +1157,14 @@ Base: main 8c2f7f3. Brief: run18-brief.md. Orchestrator opus; workers per brief.
 - SEC-AR-01 stays "partial" (not applied, PHI SQL repository still a stub, S4-T34b).
 
 RUN18: COMPLETE
+
+## Run 19 (2026-12-07 ~22:30 +07) — #466 follow-ups, worker-ocr CI, risk register
+Base: main adb313f (CI green). Brief: run19-brief.md. Orchestrator opus; 5 workers in parallel. Workflow PRs may be AI-merged after Opus review + green CI (owner grant in run19-brief).
+
+| ID | Task | Model/effort | Branch | PR | Status | Rounds |
+|---|---|---|---|---|---|---|
+| R19-01 | Rename PHI_KMS_KEY_ID → DOCS_KMS_KEY_ID (worker, TF env, docs) | sonnet/low | refactor/R19-01-docs-kms-key-id | — | in-progress | — |
+| R19-02 | PHI RDS alarms in observability.tf; smaller staging rds_phi class | sonnet/medium | feat/R19-02-phi-rds-alarms | — | in-progress | — |
+| R19-03 | #466 migration kit: re-encrypt phi bucket → phi_docs; PHI tables → rds_phi + drop grants (LocalStack/local PG only) | sonnet/medium | feat/R19-03-phi-migration-kit | — | in-progress | — |
+| R19-04 | CI worker-ocr: pinned/checksummed weights, drop continue-on-error | sonnet/medium | ci/R19-04-worker-ocr-weights | — | in-progress | — |
+| R19-05 | Risk register v1.1 (R30 re-score, #466 migration risk, worker-ocr risk) | haiku/low | docs/R19-05-risk-register-v1-1 | — | in-progress | — |
